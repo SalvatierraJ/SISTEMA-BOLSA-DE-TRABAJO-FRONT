@@ -35,10 +35,10 @@
 </template>
 
 <script>
-import Navbar from '../common/C_Navbar.vue';
-import Footer from '../common/C_Footer.vue';
-import SearchBar from './C_SearchBar.vue';
-import BusinessCard from './C_BusinessCard.vue';
+import Navbar from '../components/Navbar.vue';
+import Footer from '../components/Footer.vue';
+import SearchBar from './SearchBar.vue';
+import BusinessCard from './BusinessCard.vue';
 
 export default {
   name: 'Companies',

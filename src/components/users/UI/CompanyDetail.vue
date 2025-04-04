@@ -37,15 +37,15 @@
   
     
   <script>
-  import Navbar from '../common/C_Navbar.vue'; // Importamos el Navbar
-  import Footer from '../common/C_Footer.vue'; // Importamos el Footer
-  import C_HeroSection from '../home/C_HeroSection.vue';
+  import Navbar from '../components/Navbar.vue'; // Importamos el Navbar
+  import Footer from '../components/Footer.vue'; // Importamos el Footer
+  import HeroSection from '../components/HeroSection.vue';
   export default {
     name: 'CompaniesDetail',
     components: {
       Header,
       Navbar,
-      C_HeroSection,
+      HeroSection,
       Footer
     },
     data() {

@@ -1,4 +1,3 @@
-<!-- src/pages/companies/C_CompanyList.vue -->
 <template>
     <div class="py-8"> <!-- Aumentamos el padding vertical -->
       <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6"> <!-- Cambiamos a 3 columnas -->
@@ -14,7 +13,7 @@
   </template>
   
   <script>
-  import BusinessCard from './C_BusinessCard.vue';
+  import BusinessCard from './BusinessCard.vue';
   
   export default {
     name: 'CompanyList',

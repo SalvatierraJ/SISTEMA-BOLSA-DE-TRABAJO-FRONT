@@ -44,7 +44,7 @@
   
   <script>
   import { RouterLink } from 'vue-router';
-  import Login from "../../login/C_login_flotante.vue";
+  import Login from "../../components/Login_flotante.vue";
   
   export default {
     name: 'Navbar',
