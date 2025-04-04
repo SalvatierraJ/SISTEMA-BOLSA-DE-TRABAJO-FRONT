@@ -15,7 +15,7 @@
         <!-- Links del menú principal -->
         <div class="hidden md:flex items-center space-x-4">
           <router-link to="/" class="text-gray-700 hover:text-blue-600 px-4">Inicio</router-link>
-          <router-link to="/internships" class="text-gray-700 hover:text-blue-600 px-4">Pasantías</router-link>
+          <router-link to="../UI/internships" class="text-gray-700 hover:text-blue-600 px-4">Pasantías</router-link>
           <router-link to="/companies" class="text-gray-700 hover:text-blue-600 px-4">Empresas</router-link>
           <router-link to="/testimonials" class="text-gray-700 hover:text-blue-600 px-4">Testimonios</router-link>
           <router-link to="/faq" class="text-gray-700 hover:text-blue-600 px-4">FAQ</router-link>
