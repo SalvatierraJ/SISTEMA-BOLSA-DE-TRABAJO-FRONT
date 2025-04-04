@@ -52,9 +52,71 @@ export default {
     Navbar,
     Footer,
     InternshipsHeroSection,
-    InternshipCard,
+    InternshipsList,
   },
-  // ... rest of the existing code remains the same
+  data() {
+    return {
+      allInternships: [],
+      displayedInternships: [],
+      itemsPerPage: 10,
+      currentPage: 1,
+      loading: false,
+      showScrollTopButton: false,
+    };
+  },
+  mounted() {
+    fetch("/data.json")
+      .then((response) => response.json())
+      .then((data) => {
+        this.allInternships = data.Internship.slice(0, 20); // Limitar a 20 pasantías
+        this.loadMoreItems();
+      })
+      .catch((error) => {
+        console.error("Error al cargar las pasantías:", error);
+      });
+    window.addEventListener("scroll", this.onScroll);
+  },
+  beforeUnmount() {
+    window.removeEventListener("scroll", this.onScroll);
+  },
+  methods: {
+    onScroll() {
+      const bottomOfPage =
+        window.innerHeight + window.scrollY >=
+        document.documentElement.scrollHeight - 10;
+
+      if (bottomOfPage && !this.loading) {
+        this.loadMoreItems();
+      }
+
+      this.showScrollTopButton = window.scrollY > 300;
+    },
+    loadMoreItems() {
+      this.loading = true;
+      const startIndex = (this.currentPage - 1) * this.itemsPerPage;
+      const nextItems = this.allInternships.slice(
+        startIndex,
+        startIndex + this.itemsPerPage
+      );
+
+      if (nextItems.length > 0) {
+        setTimeout(() => {
+          this.displayedInternships = [
+            ...this.displayedInternships,
+            ...nextItems,
+          ];
+          this.currentPage++;
+          this.loading = false;
+        }, 100); // Retardo de 100 ms
+      } else {
+        this.loading = false;
+      }
+    },
+
+    scrollToTop() {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    },
+  },
 };
 </script>
 
