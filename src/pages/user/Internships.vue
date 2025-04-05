@@ -1,7 +1,6 @@
 <template>
   <div>
-    <Header />
-    <Navbar />
+    <NavbarC />
     <div class="bg-gray-100 w-full min-h-screen flex flex-col items-center">
       <InternshipsHeroSection />
       <div class="mb-5 w-full max-w-6xl px-4">
@@ -27,7 +26,7 @@
         </div>
       </div>
     </div>
-    <Footer />
+    <FooterC />
     <button
       v-show="showScrollTopButton"
       @click="scrollToTop"
@@ -39,20 +38,18 @@
 </template>
 
 <script>
-import Header from "../common/C_Header.vue";
-import Navbar from "../common/C_Navbar.vue";
-import Footer from "../common/C_Footer.vue";
-import InternshipsHeroSection from "./C_InternshipsHeroSection.vue";
-import InternshipCard from "@/components/users/UI/InternshipCard.vue";
+import Navbar from "../../components/user/UI/Nabvar.vue";
+import FooterC from "@/components/user/UI/Footer.vue";
+import InternshipsHeroSection from "@/components/user/UI/InternshipsHeroSection.vue";
+import InternshipCard from "@/components/user/UI/InternshipCard.vue";
 
 export default {
   name: "Internships",
   components: {
-    Header,
     Navbar,
-    Footer,
+    FooterC,
     InternshipsHeroSection,
-    InternshipsList,
+    InternshipCard
   },
   data() {
     return {
@@ -121,16 +118,5 @@ export default {
 </script>
 
 <style scoped>
-.spinner {
-  @apply border-t-4 border-blue-500 rounded-full w-12 h-12 animate-spin;
-}
 
-.scroll-to-top {
-  @apply fixed bottom-5 right-5 bg-blue-500 text-white p-3 rounded-full shadow-lg hover:bg-blue-700 transition duration-300;
-}
-
-p {
-  @apply text-left mb-4 mt-4 px-4 text-lg font-normal;
-  font-weight: normal;
-}
 </style>

@@ -1,28 +1,25 @@
 <!-- src/pages/internships/C_InternshipDetail.vue -->
 <template>
     <div>
-      <Header /> <!-- Agregamos el Header aquí -->
       <Navbar /> <!-- Agregamos el Navbar aquí -->
-      <div class="content-container">
+      <div class="m-1">
         <h1 class="text-3xl font-bold mb-4">{{ internship.title }}</h1>
         <img :src="internship.image" alt="Imagen de la pasantía" class="w-full h-auto mb-4">
         <p class="text-gray-700 text-base">{{ internship.description }}</p>
       </div>
-      <Footer /> <!-- Agregamos el Footer aquí -->
+      <FooterC /> <!-- Agregamos el Footer aquí -->
     </div>
   </template>
   
   <script>
-  import Header from '../common/C_Header.vue'; // Importamos el Header
-  import Navbar from '../common/C_Navbar.vue'; // Importamos el Navbar
-  import Footer from '../common/C_Footer.vue'; // Importamos el Footer
-  
+  import Navbar from '@/components/user/UI/Nabvar.vue'; // Importamos el Navbar
+  import FooterC from '@/components/user/UI/Footer.vue'; 
+
   export default {
     name: 'InternshipDetail',
     components: {
-      Header,
       Navbar,
-      Footer
+      FooterC
     },
     data() {
       return {
@@ -44,7 +41,4 @@
   </script>
   
   <style scoped>
-  .content-container {
-    margin: 1cm;
-  }
   </style>

@@ -43,11 +43,12 @@
   </template>
   
   <script>
-  import { RouterLink } from 'vue-router';
-  import Login from "../../components/Login_flotante.vue";
+  // import { RouterLink } from 'vue-router';
+  import Login from "@/components/user/UI/Login_flotante.vue";
   
   export default {
     name: 'Navbar',
+    
     data() {
       return {
         isMenuOpen: false,

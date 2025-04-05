@@ -30,21 +30,21 @@
 
       </div>
     </div>
-    <Footer />
+    <FooterC />
   </div>
 </template>
 
 <script>
-import Navbar from '../components/Navbar.vue';
-import Footer from '../components/Footer.vue';
-import SearchBar from './SearchBar.vue';
-import BusinessCard from './BusinessCard.vue';
+import Navbar from '@/components/user/UI/Nabvar.vue';
+import FooterC from '@/components/user/UI/Footer.vue';
+import SearchBar from '@/components/user/UI/SearchBar.vue';
+import BusinessCard from '@/components/user/UI/BussinessCard.vue';
 
 export default {
   name: 'Companies',
   components: {
     Navbar,
-    Footer,
+    FooterC,
     SearchBar,
     BusinessCard
   },
@@ -97,5 +97,4 @@ export default {
 </script>
 
 <style scoped>
-
 </style>

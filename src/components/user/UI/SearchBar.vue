@@ -51,7 +51,5 @@ export default {
 </script>
 
 <style scoped>
-.search-bar {
-    @apply: w-full max-w-4xl mt-3 grid grid-cols-1 md:grid-cols-3 gap-6 bg-white p-4 rounded-md shadow-md
-}
+
 </style>

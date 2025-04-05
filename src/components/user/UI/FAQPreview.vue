@@ -18,7 +18,7 @@
   </template>
   
   <script>
-  import FAQItem from '../faq/C_FAQItem.vue';
+  import FAQItem from '@/components/user/UI/FAQItem.vue';
   
   export default {
     name: 'FAQPreview',

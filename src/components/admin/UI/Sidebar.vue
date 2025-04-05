@@ -38,7 +38,7 @@
 <script setup>
 import { defineComponent, ref } from 'vue';
 import { useRouter } from 'vue-router';
-import { useSidebar } from './usidebar.js';
+import { useSidebar } from '@/compasables/usidebar';
 
 const router = useRouter();
 const { isOpen } = useSidebar();

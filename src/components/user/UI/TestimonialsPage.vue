@@ -25,7 +25,7 @@
 
 <script>
 export default {
-  name: 'C_TestimonialsPage',
+  name: 'TestimonialsPage',
   data() {
     return {
       testimonials: []

@@ -13,12 +13,11 @@
 </template>
 
 <script>
-import C_InternshipCard from '../internships/C_InternshipCard.vue';
-
+import InternshipCard from '@/components/user/UI/InternshipCard.vue'; //C_InternshipCard.vue
 export default {
   name: 'LatestInternships',
   components: {
-    C_InternshipCard
+    InternshipCard
   },
   data() {
     return {
