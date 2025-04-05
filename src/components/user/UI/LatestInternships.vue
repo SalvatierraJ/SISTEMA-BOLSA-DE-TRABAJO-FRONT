@@ -1,10 +1,9 @@
-<!-- src/pages/home/C_LatestInternships.vue -->
  <!-- Ultimas pasantías visualizadas en el home -->
  <template>
   <div class="my-8">
     <h2 class="text-2xl font-bold text-center mb-4">Últimas Pasantías</h2>
     <div class="grid grid-cols-1 lg:grid-cols-5 gap-4">
-      <C_InternshipCard v-for="internship in latestInternships" :key="internship.id" :internship="internship" />
+      <InternshipCard v-for="internship in latestInternships" :key="internship.id" :internship="internship" />
     </div>
     <div class="text-center mt-4">
       <router-link to="/internships" class="text-blue-500 hover:text-blue-700">Todas las pasantías &gt;&gt;&gt;</router-link>

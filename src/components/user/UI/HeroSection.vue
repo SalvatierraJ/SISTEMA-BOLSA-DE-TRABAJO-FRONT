@@ -15,7 +15,8 @@ export default {
 
 <style scoped>
 .hero-section {
-  background-image: url('/public/banners/pasantia-principal.jpg');
+  background-image: url('@/assets/banners/pasantia-banner.jpg');
+  background-repeat: no-repeat;
   background-size: cover;
   background-position: center;
 }

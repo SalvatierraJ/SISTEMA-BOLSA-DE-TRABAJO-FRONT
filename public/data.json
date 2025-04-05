@@ -1,0 +1,328 @@
+{
+  "testimonials": [
+    {
+      "id": 1,
+      "name": "Juan Pérez",
+      "title": "Ingeniería de Sistemas",
+      "message": "La pasantía fue una experiencia increíble. Aprendí mucho sobre desarrollo de software y conocí a profesionales muy talentosos.",
+      "avatar": "src/public/profiles/perfil_juan_perez.jpg"
+    },
+    {
+      "id": 2,
+      "name": "María García",
+      "title": "Ingeniería Financiera",
+      "message": "Recomiendo esta plataforma a todos los estudiantes. Las oportunidades que ofrece son invaluables para nuestro crecimiento profesional.",
+      "avatar": "src/public/profiles/perfil_maria_garcia.jpg"
+    },
+    {
+      "id": 3,
+      "name": "Carlos López",
+      "title": "Ingeniería Industrial y Comercial",
+      "message": "Gracias a esta pasantía, conseguí mi primer trabajo. La experiencia práctica fue fundamental para mi carrera.",
+      "avatar": "src/public/profiles/perfil_carlos_lopez.jpg"
+    },
+    {
+      "id": 4,
+      "name": "Ana Torres",
+      "title": "Psicología",
+      "message": "La experiencia fue enriquecedora y los mentores fueron muy amables. Aprendí mucho sobre el campo de la psicología aplicada.",
+      "avatar": "src/public/profiles/perfil_ana_torres.jpg"
+    },
+    {
+      "id": 5,
+      "name": "Luis Fernández",
+      "title": "Derecho",
+      "message": "Aprendí mucho y conocí a personas increíbles durante la pasantía. Fue una oportunidad única para aplicar mis conocimientos en un entorno real.",
+      "avatar": "src/public/profiles/perfil_luis_fernandez.jpg"
+    }
+  ],
+  
+  "Internship":
+    [
+      {
+        "id": 1,
+        "subtitle": "Ingeniería de Sistemas",
+        "title": "Desarrollador Web",
+        "descriptionDate": "20/03/2025",
+        "descriptionEndDate": "24/03/2025",
+        "descriptionLocation": "Santa Cruz",
+        "descriptionTime": "Medio Tiempo",
+        "status": "Oferta expirada",
+        "image": "https://www.itconsultors.com/images/blog/web-dev.jpg"
+      },
+      {
+        "id": 2,
+        "subtitle": "Ingeniería en Redes y Telecomunicaciones",
+        "title": "Técnico en Redes",
+        "descriptionDate": "18/03/2025",
+        "descriptionEndDate": "25/03/2025",
+        "descriptionLocation": "Santa Cruz",
+        "descriptionTime": "Tiempo Completo",
+        "status": "Oferta expirada",
+        "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRtb7rDubCMd6PMG1esDQq-pD4_QnxH6kNvyw&s"
+      },
+      {
+        "id": 3,
+        "subtitle": "Ingeniería Industrial y Comercial",
+        "title": "Asistente de Producción",
+        "descriptionDate": "16/03/2025",
+        "descriptionEndDate": "23/03/2025",
+        "descriptionLocation": "Santa Cruz",
+        "descriptionTime": "4 Horas",
+        "status": "Oferta expirada",
+        "image": "https://cdn.careeronestop.org/OccVids/OccupationVideos/51-9198.00.jpg"
+      },
+      {
+        "id": 4,
+        "subtitle": "Ingeniería Mecánica y Automotriz",
+        "title": "Practicante Técnico",
+        "descriptionDate": "14/03/2025",
+        "descriptionEndDate": "21/03/2025",
+        "descriptionLocation": "Santa Cruz",
+        "descriptionTime": "Medio Tiempo",
+        "status": "Oferta expirada",
+        "image": "https://cdn.prod.website-files.com/62cd9366ec85a7c22af5bc6f/63f558c842fa7121fa01ab8e_pexels-mikhail-nilov-9241727.jpg"
+      },
+      {
+        "id": 5,
+        "subtitle": "Ingeniería Electrónica y Sistemas",
+        "title": "Técnico Automatizado",
+        "descriptionDate": "12/03/2025",
+        "descriptionEndDate": "19/03/2025",
+        "descriptionLocation": "Santa Cruz",
+        "descriptionTime": "Tiempo Completo",
+        "status": "Oferta expirada",
+        "image": "https://lh4.googleusercontent.com/proxy/WWSvUvFlKehrA6ytZNgGcFz2oTLPiu2dT_R5liOFBAixKQCwlVbQtI46H2_aUAJdns--yWb2Fs3SklRuj-I5reeeB8BNf_SClVgvARJX2BZciCO55JipXHc2U8j_lLVxNLjCI2yy6VwJZ_xH5jhQOORuc5FnM8KK"
+      },
+      {
+        "id": 6,
+        "subtitle": "Ingeniería Petrolera",
+        "title": "Asistente de Campo",
+        "descriptionDate": "10/03/2025",
+        "descriptionEndDate": "17/03/2025",
+        "descriptionLocation": "Santa Cruz",
+        "descriptionTime": "5 Horas",
+        "status": "Oferta expirada",
+        "image": "https://plus.unsplash.com/premium_photo-1682148275574-d9c303caeca3?fm=jpg&q=60&w=3000&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1yZWxhdGVkfDR8fHxlbnwwfHx8fHw%3D"
+      },
+      {
+        "id": 7,
+        "subtitle": "Ingeniería Eléctrica",
+        "title": "Técnico en Energía",
+        "descriptionDate": "08/03/2025",
+        "descriptionEndDate": "15/03/2025",
+        "descriptionLocation": "Santa Cruz",
+        "descriptionTime": "Medio Tiempo",
+        "status": "Oferta expirada",
+        "image": "https://cypes.grupoeurohispana.com/img/profesion/1764/recurso-principal-352201254.jpg"
+      },
+      {
+        "id": 8,
+        "subtitle": "Ingeniería Financiera",
+        "title": "Analista Financiero Jr.",
+        "descriptionDate": "06/03/2025",
+        "descriptionEndDate": "13/03/2025",
+        "descriptionLocation": "Santa Cruz",
+        "descriptionTime": "Tiempo Completo",
+        "status": "Oferta expirada",
+        "image": "https://dinerobolsa.com/wp-content/uploads/2015/10/analista-financiero-indicadores-1.jpg"
+      },
+      {
+        "id": 9,
+        "subtitle": "Ingeniería Comercial",
+        "title": "Asist. de Ventas",
+        "descriptionDate": "Publicación: 04/03/2025",
+        "descriptionEndDate": "Expiración: 11/03/2025",
+        "descriptionLocation": "Ubicación: Santa Cruz",
+        "descriptionTime": "Tiempo: 8 Horas",
+        "status": "Oferta expirada",
+        "image": "https://esp.webfindyou.com/images/452/asistente-ejecutivo-bilingue.jpg"
+      },
+      {
+        "id": 10,
+        "subtitle": "Ingeniería en Marketing y Publicidad",
+        "title": "Community Manager",
+        "descriptionDate": "Publicación: 02/03/2025",
+        "descriptionEndDate": "Expiración: 09/03/2025",
+        "descriptionLocation": "Ubicación: Santa Cruz",
+        "descriptionTime": "Tiempo: Medio Tiempo",
+        "status": "Oferta expirada",
+        "image": "https://webescuela.com/wp-content/uploads/2017/11/community-manager-que-es-un.png"
+      },
+      {
+        "id": 11,
+        "subtitle": "Administración General",
+        "title": "Asist. Administrativo",
+        "descriptionDate": "Publicación: 28/02/2025",
+        "descriptionEndDate": "Expiración: 07/03/2025",
+        "descriptionLocation": "Ubicación: Santa Cruz",
+        "descriptionTime": "Tiempo: Tiempo Completo",
+        "status": "Oferta expirada",
+        "image": "https://blog.edutin.com/wp-content/uploads/2025/02/descarga-2025-02-10T160631.701-min-scaled.webp"
+      },
+      {
+        "id": 12,
+        "subtitle": "Comunicación Estratégica y Digital",
+        "title": "Redactor Creativo",
+        "descriptionDate": "Publicación: 26/02/2025",
+        "descriptionEndDate": "Expiración: 05/03/2025",
+        "descriptionLocation": "Ubicación: Santa Cruz",
+        "descriptionTime": "Tiempo: 4 Horas",
+        "status": "Oferta expirada",
+        "image": "https://media.licdn.com/dms/image/v2/C4D12AQHrnjP-s6ZlRg/article-cover_image-shrink_600_2000/article-cover_image-shrink_600_2000/0/1526850086042?e=2147483647&v=beta&t=OZpZt6YxotuZTMKv96kqxFsAF82Ve_rTTjghOCbqHV8"
+      },
+      {
+        "id": 13,
+        "subtitle": "Contaduría Pública",
+        "title": "Asistente Contable",
+        "descriptionDate": "ublicación: 24/02/2025",
+        "descriptionEndDate": "Expiración: 03/03/2025",
+        "descriptionLocation": "Ubicación: Santa Cruz",
+        "descriptionTime": "Tiempo: Medio Tiempo",
+        "status": "Oferta expirada",
+        "image": "https://despachocontablemexico.com.mx/wp-content/uploads/2021/11/curso-auxiliar-contable-2.jpg"
+      },
+      {
+        "id": 14,
+        "subtitle": "Comercio Internacional",
+        "title": "Gestor Importaciones",
+        "descriptionDate": "Publicación: 22/02/2025",
+        "descriptionEndDate": "Expiración: 01/03/2025",
+        "descriptionLocation": "Ubicación: Santa Cruz",
+        "descriptionTime": "Tiempo: Tiempo Completo",
+        "status": "Oferta expirada",
+        "image": "https://www.unir.net/wp-content/uploads/2022/08/ezgif.com-gif-maker-30.jpg"
+      },
+      {
+        "id": 15,
+        "subtitle": "Psicología",
+        "title": "Psicólogo Laboral",
+        "descriptionDate": "Publicación: 18/02/2025",
+        "descriptionEndDate": "Expiración: 22/02/2025",
+        "descriptionLocation": "Ubicación: Santa Cruz",
+        "descriptionTime": "Tiempo: Medio Tiempo",
+        "status": "Oferta expirada",
+        "image": "https://cdn.aicad.es/asset/img/2/blog-aicad---copia-37-1.jpg"
+      },
+      {
+        "id": 16,
+        "subtitle": "Derecho",
+        "title": "Asesor Legal Jr.",
+        "descriptionDate": "Publicación: 16/02/2025",
+        "descriptionEndDate": "Expiración: 23/02/2025",
+        "descriptionLocation": "Ubicación: Santa Cruz",
+        "descriptionTime": "Tiempo: Tiempo Completo",
+        "status": "Oferta expirada",
+        "image": "https://cdn.euroinnova.edu.es/img/subidasEditor/asesor%20juridico%20(2)-1624916152.webp"
+      },
+      {
+        "id": 17,
+        "subtitle": "Relaciones Internacionales",
+        "title": "Analista Comercial",
+        "descriptionDate": "Publicación: 14/02/2025",
+        "descriptionEndDate": "Expiración: 21/02/2025",
+        "descriptionLocation": "Ubicación: Santa Cruz",
+        "descriptionTime": "Tiempo: 4 Horas",
+        "status": "Oferta expirada",
+        "image": "https://www.ort.edu.uy/innovaportal/file/95816/1/estudiar-analista-en-comercio-exterior.jpg"
+      },
+      {
+        "id": 18,
+        "subtitle": "Ingeniería de Sistemas",
+        "title": "Desarrollador Web",
+        "descriptionDate": "Publicación: 20/03/2025",
+        "descriptionEndDate": "Expiración: 27/03/2025",
+        "descriptionLocation": "Ubicación: Santa Cruz",
+        "descriptionTime": "Tiempo: Medio Tiempo",
+        "status": "Oferta expirada",
+        "image": "https://www.itconsultors.com/images/blog/web-dev.jpg"
+      },
+      {
+        "id": 19,
+        "subtitle": "Ingeniería Ambiental",
+        "title": "Asistente de Investigación",
+        "descriptionDate": "Publicación: 18/03/2025",
+        "descriptionEndDate": "Expiración: 25/03/2025",
+        "descriptionLocation": "Ubicación: Santa Cruz",
+        "descriptionTime": "Tiempo: Medio Tiempo",
+        "status": "Oferta expirada",
+        "image": "https://www.unir.net/wp-content/uploads/2022/08/ezgif.com-gif-maker-30.jpg"
+      },
+      {
+        "id": 20,
+        "subtitle": "Psicología",
+        "title": "Psicólogo Laboral",
+        "descriptionDate": "Publicación: 18/02/2025",
+        "descriptionEndDate": "Expiración: 25/02/2025",
+        "descriptionLocation": "Ubicación: Santa Cruz",
+        "descriptionTime": "Tiempo: Medio Tiempo",
+        "status": "Oferta expirada",
+        "image": "https://cdn.aicad.es/asset/img/2/blog-aicad---copia-37-1.jpg"
+      }
+    ],  
+  
+  "faqs": [
+    {
+      "question": "¿Qué es una pasantía?",
+      "answer": "Una pasantía es una experiencia laboral temporal que permite a los estudiantes o recién graduados adquirir experiencia en su campo de estudio o interés. Las pasantías pueden ser remuneradas o no remuneradas, y suelen durar entre 3 y 6 meses."
+    },
+    {
+      "question": "¿Cómo puedo postularme a una pasantía?",
+      "answer": "Para postularte, debes registrarte en nuestro sitio, completar tu perfil con tu currículum y postularte a las ofertas de pasantías disponibles. Cada oferta de pasantía tendrá instrucciones específicas sobre cómo aplicar."
+    },
+    {
+      "question": "¿Qué tipo de pasantías están disponibles?",
+      "answer": "Ofrecemos pasantías en una amplia variedad de sectores, incluyendo tecnología, marketing, finanzas, ingeniería, diseño, entre otros. Puedes buscar pasantías por área de interés o ubicación en nuestro portal."
+    },
+    {
+      "question": "¿Necesito experiencia previa para postularme a una pasantía?",
+      "answer": "La mayoría de las pasantías están diseñadas para estudiantes o recién graduados, por lo que no siempre es necesario tener experiencia previa. Sin embargo, algunas pasantías pueden requerir conocimientos básicos en ciertos temas. Revisa los requisitos de cada oferta para obtener más información."
+    },
+    {
+      "question": "¿Qué documentos necesito para postularme a una pasantía?",
+      "answer": "Generalmente, necesitarás un currículum actualizado y, en algunos casos, una carta de motivación. También podría ser útil incluir tu portafolio o trabajos anteriores si la pasantía es en un campo creativo."
+    },
+    {
+      "question": "¿Las pasantías ofrecen flexibilidad de horario?",
+      "answer": "La flexibilidad de horario varía según la empresa y la pasantía. Algunas pasantías ofrecen horarios flexibles o la opción de trabajo remoto, mientras que otras pueden tener un horario fijo."
+    },
+    {
+      "question": "¿Puedo aplicar a más de una pasantía a la vez?",
+      "answer": "Sí, puedes aplicar a múltiples pasantías simultáneamente. Te recomendamos personalizar tu solicitud para cada empresa para aumentar tus posibilidades de ser seleccionado."
+    },
+    {
+      "question": "¿Cómo puedo saber si fui seleccionado para una pasantía?",
+      "answer": "Las empresas se pondrán en contacto contigo directamente a través de los datos de contacto proporcionados en tu perfil. También puedes revisar el estado de tus aplicaciones en la sección de 'Mis Aplicaciones' en tu perfil."
+    },
+    {
+      "question": "¿Qué debo hacer si tengo problemas para iniciar sesión?",
+      "answer": "Si tienes problemas para iniciar sesión, asegúrate de estar utilizando las credenciales correctas de tu cuenta institucional. Si el problema persiste, contacta al soporte técnico de la universidad para obtener ayuda."
+    },
+    {
+      "question": "¿Las pasantías son remuneradas?",
+      "answer": "La remuneración de las pasantías depende de la empresa que las ofrece. Algunas pasantías son remuneradas, mientras que otras pueden ofrecer beneficios no monetarios como experiencia laboral y oportunidades de networking."
+    }
+  ],
+  "companies": [
+    { "id": 1, "name": "TechCorp", "description": "Empresa líder en tecnología.", "logo": "https://static.vecteezy.com/system/resources/previews/006/332/578/non_2x/digital-tech-business-logo-design-vector.jpg" },
+    { "id": 2, "name": "DataSolutions", "description": "Soluciones avanzadas de datos.", "logo": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS3HXgvVdSkEIgsb7CB4mTSqdGVBbIo3tYOpA&sm" },
+    { "id": 3, "name": "Tigo Bolivia", "description": "Empresa de telecomunicaciones.", "logo": "https://certificaciones.greatplacetowork.com.bo/hubfs/6a0b1553-8dc4-4d9b-9943-052ce6f876c7.jpg" },
+    { "id": 4, "name": "Banco Mercantil", "description": "Banco líder en servicios financieros.", "logo": "https://quanam.com/wp-content/uploads/2019/06/logo_mercantil_bolivia_gde.png" },
+    { "id": 5, "name": "YPFB", "description": "Empresa nacional de hidrocarburos.", "logo": "https://logodownload.org/wp-content/uploads/2020/03/ypfb-logo-0.png" },
+    { "id": 6, "name": "Boliviana de Aviación", "description": "Aerolínea nacional de Bolivia.", "logo": "https://www.guiadoimigrante.com.br/wp-content/uploads/2023/01/ICO-BOA.jpg" },
+    { "id": 7, "name": "Hotel Radisson", "description": "Cadena hotelera internacional.", "logo": "https://cdn.freebiesupply.com/logos/thumbs/2x/radisson-1-logo.png" },
+    { "id": 8, "name": "Dima", "description": "Empresa de soluciones industriales.", "logo": "https://trabajando.com.bo/sites/default/files/2023-03/Dima%20Logo%20.png" },
+    { "id": 9, "name": "TechCorp", "description": "Empresa líder en tecnología.", "logo": "https://static.vecteezy.com/system/resources/previews/006/332/578/non_2x/digital-tech-business-logo-design-vector.jpg" },
+    { "id": 10, "name": "DataSolutions", "description": "Soluciones avanzadas de datos.", "logo": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS3HXgvVdSkEIgsb7CB4mTSqdGVBbIo3tYOpA&sm" },
+    { "id": 11, "name": "Tigo Bolivia", "description": "Empresa de telecomunicaciones.", "logo": "https://certificaciones.greatplacetowork.com.bo/hubfs/6a0b1553-8dc4-4d9b-9943-052ce6f876c7.jpg" },
+    { "id": 12, "name": "Banco Mercantil", "description": "Banco líder en servicios financieros.", "logo": "https://quanam.com/wp-content/uploads/2019/06/logo_mercantil_bolivia_gde.png" },
+    { "id": 13, "name": "YPFB", "description": "Empresa nacional de hidrocarburos.", "logo": "https://logodownload.org/wp-content/uploads/2020/03/ypfb-logo-0.png" },
+    { "id": 14, "name": "Boliviana de Aviación ", "description": "Aerolínea nacional de Bolivia.", "logo": "https://www.guiadoimigrante.com.br/wp-content/uploads/2023/01/ICO-BOA.jpg" },
+    { "id": 15, "name": "Hotel Radisson", "description": "Cadena hotelera internacional.", "logo": "https://cdn.freebiesupply.com/logos/thumbs/2x/radisson-1-logo.png" },
+    { "id": 16, "name": "Dima", "description": "Empresa de soluciones industriales.", "logo": "https://trabajando.com.bo/sites/default/files/2023-03/Dima%20Logo%20.png" },
+    { "id": 17, "name": "TechCorp", "description": "Empresa líder en tecnología.", "logo": "https://static.vecteezy.com/system/resources/previews/006/332/578/non_2x/digital-tech-business-logo-design-vector.jpg" },
+    { "id": 18, "name": "DataSolutions", "description": "Soluciones avanzadas de datos.", "logo": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS3HXgvVdSkEIgsb7CB4mTSqdGVBbIo3tYOpA&sm" },
+    { "id": 19, "name": "Tigo Bolivia", "description": "Empresa de telecomunicaciones.", "logo": "https://certificaciones.greatplacetowork.com.bo/hubfs/6a0b1553-8dc4-4d9b-9943-052ce6f876c7.jpg" },
+    { "id": 20, "name": "Banco Mercantil", "description": "Banco líder en servicios financieros.", "logo": "https://quanam.com/wp-content/uploads/2019/06/logo_mercantil_bolivia_gde.png" }
+  ]
+}
