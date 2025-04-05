@@ -2,15 +2,18 @@
   <div>
     <NavbarC />
     <div class="bg-gray-100 w-full min-h-screen flex flex-col items-center">
-      <InternshipsHeroSection />
+      <HeroSection 
+        title="Pasantías Disponibles"
+        description="Explora las oportunidades de pasantías con empresas líderes y desarrolla tus habilidades profesionales."
+        bannerType="custom"
+        bannerImage="@/assets/banners/pasantia-banner.jpg"
+      />
       <div class="mb-5 w-full max-w-6xl px-4">
         <div>
           <p class="text-left mb-4 mt-4 px-4 text-lg font-normal">
             Existen 20 pasantías disponibles:
           </p>
-          <div
-            class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4"
-          >
+          <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4">
             <InternshipCard
               v-for="internship in displayedInternships"
               :key="internship.id"
@@ -20,9 +23,7 @@
           </div>
         </div>
         <div v-if="loading" class="flex justify-center mt-5 overflow-hidden">
-          <div
-            class="spinner border-t-4 border-blue-500 rounded-full w-12 h-12 animate-spin"
-          ></div>
+          <div class="spinner border-t-4 border-blue-500 rounded-full w-12 h-12 animate-spin"></div>
         </div>
       </div>
     </div>
@@ -38,17 +39,17 @@
 </template>
 
 <script>
-import Navbar from "../../components/user/UI/Nabvar.vue";
+import NavbarC from "@/components/user/UI/Nabvar.vue";
 import FooterC from "@/components/user/UI/Footer.vue";
-import InternshipsHeroSection from "@/components/user/UI/InternshipsHeroSection.vue";
+import HeroSection from "@/components/user/UI/HeroSection.vue";
 import InternshipCard from "@/components/user/UI/InternshipCard.vue";
 
 export default {
   name: "Internships",
   components: {
-    Navbar,
+    NavbarC,
     FooterC,
-    InternshipsHeroSection,
+    HeroSection,
     InternshipCard
   },
   data() {
