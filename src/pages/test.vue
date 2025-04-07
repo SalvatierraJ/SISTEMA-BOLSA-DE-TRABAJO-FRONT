@@ -1,17 +1,35 @@
 <template>
-    <div>
-        <h1>Test Page</h1>
-        <p>This is a test page for the project.</p>
-    </div>
-    <LatestInternships />
-    <TestimonialsPage />
+  <div>
+    <InternshipCard v-for="internship in internships" :key="internship.id" :internship="internship" />
+    
+  </div>
 </template>
 
-<script setup>
-import LatestInternships from '@/components/user/UI/LatestInternships.vue';
-import TestimonialItem from '@/components/user/UI/TestimonialItem.vue';
+<script>
+import InternshipCard from '@/components/user/UI/InternshipCard.vue';
+import FooterC from '@/components/user/UI/Footer.vue';
+
+export default {
+  components: {
+    InternshipCard,
+    FooterC,
+  },
+  data() {
+    return {
+      internships: [],
+    };
+  },
+  mounted() {
+    fetch('/data.json')
+      .then((response) => response.json())
+      .then((data) => {
+        this.internships = data.Internship;
+        console.log(this.internships);
+        console.log('Exito');
+      })
+      .catch((error) => {
+        console.error('Error al cargar las pasantías:', error);
+      });
+  },
+};
 </script>
-
-<style scoped>
-
-</style>

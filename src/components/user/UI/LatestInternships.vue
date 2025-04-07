@@ -1,49 +1,37 @@
- <!-- Ultimas pasantías visualizadas en el home -->
- <template>
-  <div class="my-8">
-    <h2 class="text-2xl font-bold text-center mb-4">Últimas Pasantías</h2>
-    <div class="grid grid-cols-1 lg:grid-cols-5 gap-4">
-      <InternshipCard v-for="internship in latestInternships" :key="internship.id" :internship="internship" />
-    </div>
-    <div class="text-center mt-4">
-      <router-link to="/internships" class="text-blue-500 hover:text-blue-700">Todas las pasantías &gt;&gt;&gt;</router-link>
-    </div>
+<template>
+  <h2 class="text-4xl font-bold text-gray-800 text-center mb-12">📢 Pasantías Disponibles</h2>
+  <div class="grid grid-cols-1 p-4 overflow-hidden sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4">
+    <InternshipCard v-for="internship in internship" :key="internship.id" :internship="internship"
+      class="animate-fadeIn" />
   </div>
+
 </template>
 
 <script>
-import InternshipCard from '@/components/user/UI/InternshipCard.vue'; //C_InternshipCard.vue
+import InternshipCard from './InternshipCard.vue';
 export default {
   name: 'LatestInternships',
-  components: {
+  components:{
     InternshipCard
   },
   data() {
     return {
-      internships: [],
-      latestInternships: []
+      internship: []
     }
   },
   mounted() {
     fetch('/data.json') // Ruta al archivo JSON en la carpeta public
       .then(response => response.json())
       .then(data => {
-        this.internships = data.Internship;
-        this.latestInternships = this.getLatestInternships();
+        this.internship = data.Internship.slice(0, 6);
       })
       .catch(error => {
         console.error('Error al cargar las pasantías:', error);
       });
   },
-  methods: {
-    getLatestInternships() {
-      return this.internships
-        .sort((a, b) => new Date(b.descriptionDate.split(': ')[1]) - new Date(a.descriptionDate.split(': ')[1]))
-        .slice(0, 5);
-    }
-  }
 }
 </script>
+
 
 <style scoped>
 /* Estilos adicionales si los necesitas */

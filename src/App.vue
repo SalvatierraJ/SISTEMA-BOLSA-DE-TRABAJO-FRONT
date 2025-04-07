@@ -1,8 +1,6 @@
 <template>
   <div class="app-background flex flex-col min-h-screen">
-
-    <router-view class="flex-grow" />
-
+    <router-view/>
   </div>
 </template>
 

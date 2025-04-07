@@ -11,7 +11,7 @@
             isPreview ? 'shadow-lg flex items-start' : 'border-b border-slate-200 accordion-item mb-0 cursor-pointer'
           ]"
         >
-          <font-awesome-icon icon="question-circle" class="text-blue-500 mr-4" />
+          <!-- <font-awesome-icon icon="question-circle" class="text-blue-500 mr-4" /> -->
           <div class="w-full">
             <div :class="['font-semibold', { 'flex justify-between items-center': !isPreview }]">
               <h3>{{ faq.question }}</h3>

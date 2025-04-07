@@ -16,11 +16,11 @@
         </div>
       </div>
     
-      <footer class="mt-auto">
+      <div class="mt-auto">
         <a href="#" class="mt-4 inline-block bg-blue-500 text-white px-4 py-2 rounded-lg hover:bg-blue-600 transition">
           Ver Empresa
         </a>
-      </footer>
+      </div>
     </div>
     </template>
     

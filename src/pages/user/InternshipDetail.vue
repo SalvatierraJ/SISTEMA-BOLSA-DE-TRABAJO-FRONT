@@ -12,15 +12,10 @@
   </template>
   
   <script>
-  import Navbar from '@/components/user/UI/Nabvar.vue'; // Importamos el Navbar
-  import FooterC from '@/components/user/UI/Footer.vue'; 
-
   export default {
     name: 'InternshipDetail',
     components: {
-      Navbar,
-      FooterC
-    },
+      },
     data() {
       return {
         internship: {}

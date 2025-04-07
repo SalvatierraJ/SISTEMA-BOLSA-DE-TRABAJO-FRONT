@@ -10,12 +10,12 @@
         class="flex gap-4 w-full transition-transform duration-500 ease-in-out pt-10"
         :class="{'flex-col': isMobile, 'flex-row': !isMobile}"
         :name="animationType">
-        <C_TestimonialItem          v-for="testimonial in visibleTestimonials"
+        <TestimonialItem          v-for="testimonial in visibleTestimonials"
           :key="testimonial.id"
           :testimonial="testimonial"
           class="flex-shrink-0"
           :class="isMobile ? 'w-full' : 'w-1/3'">
-          </C_TestimonialItem>
+          </TestimonialItem>
           
       </transition-group>
     </div>

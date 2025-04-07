@@ -72,15 +72,5 @@
   </script>
   
   <style scoped>
-  /* Estilos adicionales si los necesitas */
-  .py-8 {
-    padding-top: 2rem; /* Espacio superior */
-    padding-bottom: 2rem; /* Espacio inferior */
-  }
-  .mt-8 {
-    margin-top: 2rem; /* Espacio adicional en la parte superior */
-  }
-  .mb-8 {
-    margin-bottom: 2rem; /* Espacio adicional en la parte inferior */
-  }
+
   </style>

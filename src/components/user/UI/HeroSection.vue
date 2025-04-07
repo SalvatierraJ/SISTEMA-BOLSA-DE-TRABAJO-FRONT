@@ -1,14 +1,37 @@
 <template>
-  <div :class="['relative w-full overflow-hidden', customClass]">
-    <div :class="[bannerType === 'image' ? 'hero-section' : '']">
-      <img v-if="bannerType === 'custom'" :src="bannerImage" :alt="title" class="w-full h-auto block">
-      <div class="absolute inset-0 flex flex-col justify-center items-center text-white text-center py-8">
-        <h1 class="text-3xl md:text-5xl font-bold uppercase mt-1 mb-1">{{ title }}</h1>
-        <p class="mt-2">{{ description }}</p>
-        <router-link v-if="buttonLink" :to="buttonLink" class="btn bg-white bg-opacity-80 text-[#3B82F6] font-bold py-2 px-4 rounded transition-transform duration-300 hover:bg-opacity-100 hover:scale-105 mt-4">
-          {{ buttonText }}
-        </router-link>
-      </div>
+  <div
+    :class="[
+      variant === 'fullscreen' ? 'h-screen' : 'h-56 ',
+      'relative w-full overflow-hidden',
+      customClass
+    ]"
+  >
+    <!-- Imagen de fondo -->
+    <img
+      v-if="bannerType === 'custom'"
+      :src="bannerImage"
+      :alt="title"
+      :class="[
+        'w-full h-full object-cover',
+        variant === 'fullscreen' ? '' : 'brightness-75'
+      ]"
+    />
+
+    <!-- Contenido encima -->
+    <div class="absolute inset-0 flex flex-col justify-center items-center overflow-hidden text-white text-center px-4">
+      <h1 :class="variant === 'fullscreen' ? 'text-3xl md:text-4xl font-extrabold mb-4 overflow-hidden' : 'text-2xl md:text-3xl font-bold overflow-hidden'">
+        {{ title }}
+      </h1>
+      <p class="text-lg" :class="variant === 'fullscreen' ? 'mb-6' : 'mt-2'">{{ description }}</p>
+
+      <!-- Botón opcional -->
+      <router-link
+        v-if="showButton"
+        :to="buttonLink"
+        class="bg-white text-blue-600 font-bold px-6 py-3 rounded-lg hover:bg-gray-200 transition mt-4"
+      >
+        {{ buttonText }}
+      </router-link>
     </div>
   </div>
 </template>
@@ -27,14 +50,10 @@ export default {
     },
     bannerType: {
       type: String,
-      default: 'image',
+      default: 'custom',
       validator: value => ['image', 'custom'].includes(value)
     },
     bannerImage: {
-      type: String,
-      default: ''
-    },
-    buttonLink: {
       type: String,
       default: ''
     },
@@ -42,26 +61,23 @@ export default {
       type: String,
       default: ''
     },
+    buttonLink: {
+      type: String,
+      default: ''
+    },
+    showButton: {
+      type: Boolean,
+      default: false
+    },
     customClass: {
       type: String,
       default: ''
+    },
+    variant: {
+      type: String,
+      default: 'normal', // 'fullscreen' o 'normal'
+      validator: value => ['fullscreen', 'normal'].includes(value)
     }
   }
 }
 </script>
-
-<style scoped>
-.hero-section {
-  background-image: url('@/assets/banners/pasantia-banner.jpg');
-  background-repeat: no-repeat;
-  background-size: cover;
-  background-position: center;
-  min-height: 300px;
-}
-
-h1 {
-  margin: 0;
-  padding: 0;
-  line-height: 1.2;
-}
-</style>
