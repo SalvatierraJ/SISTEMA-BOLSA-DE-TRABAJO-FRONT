@@ -31,14 +31,56 @@
       </div>
   
       <!-- Menú desplegable para móviles -->
-      <div v-if="isMenuOpen" class="md:hidden bg-white shadow-md">
-        <router-link to="/" class="text-gray-700 hover:text-blue-600 px-4">Inicio</router-link>
-        <router-link to="/internships" class="text-gray-700 hover:text-blue-600 px-4">Pasantías</router-link>
-        <router-link to="/companies" class="text-gray-700 hover:text-blue-600 px-4">Empresas</router-link>
-        <router-link to="/testimonials" class="text-gray-700 hover:text-blue-600 px-4">Testimonios</router-link>
-        <router-link to="/faq" class="text-gray-700 hover:text-blue-600 px-4">FAQ</router-link>
-        <a href="#" class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition">Login</a>
-      </div>
+      <transition name="slide-down">
+        <div v-if="isMenuOpen" class="md:hidden fixed top-[60px] left-0 w-full z-50 bg-white shadow-lg">
+          <div class="flex flex-col">
+            <router-link 
+              to="/" 
+              class="flex items-center px-6 py-4 text-gray-700 hover:bg-gray-50 hover:text-blue-600 border-b border-gray-100"
+              @click="toggleMenu"
+            >
+              <span class="text-lg">Inicio</span>
+            </router-link>
+            <router-link 
+              to="/internships" 
+              class="flex items-center px-6 py-4 text-gray-700 hover:bg-gray-50 hover:text-blue-600 border-b border-gray-100"
+              @click="toggleMenu"
+            >
+              <span class="text-lg">Pasantías</span>
+            </router-link>
+            <router-link 
+              to="/companies" 
+              class="flex items-center px-6 py-4 text-gray-700 hover:bg-gray-50 hover:text-blue-600 border-b border-gray-100"
+              @click="toggleMenu"
+            >
+              <span class="text-lg">Empresas</span>
+            </router-link>
+            <router-link 
+              to="/testimonials" 
+              class="flex items-center px-6 py-4 text-gray-700 hover:bg-gray-50 hover:text-blue-600 border-b border-gray-100"
+              @click="toggleMenu"
+            >
+              <span class="text-lg">Testimonios</span>
+            </router-link>
+            <router-link 
+              to="/faq" 
+              class="flex items-center px-6 py-4 text-gray-700 hover:bg-gray-50 hover:text-blue-600 border-b border-gray-100"
+              @click="toggleMenu"
+            >
+              <span class="text-lg">FAQ</span>
+            </router-link>
+            <div class="p-4">
+              <a 
+                href="#" 
+                class="block w-full text-center bg-blue-600 text-white py-4 rounded-lg hover:bg-blue-700 text-lg font-medium transition-colors duration-200"
+                @click.prevent="mobileLoginClick"
+              >
+                Login
+              </a>
+            </div>
+          </div>
+        </div>
+      </transition>
     </nav>
   </template>
   
@@ -48,22 +90,14 @@
   
   export default {
     name: 'Navbar',
-    
+    components: {
+      Login
+    },
     data() {
       return {
         isMenuOpen: false,
         isLogin: false,
       };
-    },
-    mounted() {
-      // Agregar el event listener después de que el DOM se haya actualizado
-      this.$nextTick(() => {
-        document.addEventListener('click', this.handleClickOutside);
-      });
-    },
-    beforeDestroy() {
-      // Eliminar el event listener cuando el componente se destruya
-      document.removeEventListener('click', this.handleClickOutside);
     },
     methods: {
       toggleMenu() {
@@ -72,28 +106,49 @@
       toggleLogin() {
         this.isLogin = !this.isLogin;
       },
-      handleClickOutside(event) {
-        const loginElement = this.$refs.login ? this.$refs.login.$el : null; // Accede al DOM del componente Login
-        const loginButton = this.$refs.loginButton; // Accede al botón de Login
-  
-        // Verifica si el clic no ocurrió dentro del componente Login ni en el botón de Login
-        if (loginElement && loginButton && !loginElement.contains(event.target) && !loginButton.contains(event.target)) {
-          this.isLogin = false; // Cerrar el login cuando se hace clic fuera
-        }
+      mobileLoginClick() {
+        this.toggleMenu();
+        setTimeout(() => {
+          this.toggleLogin();
+        }, 300); // Espera a que termine la animación del menú
       }
     },
-    components: {
-      Login
+    mounted() {
+      this.$nextTick(() => {
+        document.addEventListener('click', this.handleClickOutside);
+      });
     },
+    beforeDestroy() {
+      document.removeEventListener('click', this.handleClickOutside);
+    }
   };
   </script>
   
   <style scoped>
-  /* Estilos de la transición */
-  .fade-enter-active, .fade-leave-active {
+  .slide-down-enter-active,
+  .slide-down-leave-active {
+    transition: all 0.3s ease-out;
+  }
+  
+  .slide-down-enter-from,
+  .slide-down-leave-to {
+    transform: translateY(-20px);
+    opacity: 0;
+  }
+  
+  .slide-down-enter-to,
+  .slide-down-leave-from {
+    transform: translateY(0);
+    opacity: 1;
+  }
+  
+  .fade-enter-active, 
+  .fade-leave-active {
     transition: opacity 0.5s;
   }
-  .fade-enter, .fade-leave-to /* .fade-leave-active en <2.1.8 */ {
+  
+  .fade-enter, 
+  .fade-leave-to {
     opacity: 0;
   }
   </style>
