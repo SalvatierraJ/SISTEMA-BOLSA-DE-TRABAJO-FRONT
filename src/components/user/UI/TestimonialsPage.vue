@@ -48,7 +48,7 @@ export default {
     fetch("/data.json")
       .then((response) => response.json())
       .then((data) => {
-        this.testimonials = data.testimonials.slice(0, 10); // Obtener solo 10 testimonios
+        this.testimonials = data.testimonials.slice(0, 10);
         this.startAutoSlide();
         console.log("Testimonios cargados:", this.testimonials);
       })

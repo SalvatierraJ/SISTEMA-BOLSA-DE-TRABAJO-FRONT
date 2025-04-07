@@ -7,6 +7,9 @@ import Home from '@/pages/user/Home.vue';
 import Internships from '@/pages/user/Internships.vue';
 import InternshipDetail from '@/pages/user/InternshipDetail.vue';
 import Companies from '@/pages/user/Companies.vue';
+import FAQ from '@/components/user/UI/FAQ.vue';
+import Curriculum from '@/pages/user/Curriculum.vue';
+import Testimonials from '@/components/user/UI/TestimonialsPage.vue';
 
 //ADM
 import Admin from '@/pages/admin/Admin.vue';
@@ -23,7 +26,7 @@ import Test from '@/pages/test.vue';
 // Puedes descomentar e importar los demás igual
 //import Curriculum from '@/components/admin/UI/Curriculum.vue';
 // import Login from '@/login/P_Login.vue';
-// import FAQ from '@/pages/faq/P_FAQ.vue';
+
 // import Resume from '@/pages/resume/P_Resume.vue';
 //import Profile from '@/pages/user/Profile.vue';
 
@@ -37,6 +40,9 @@ const routes = [
         { path: 'internships', component: Internships, meta: { title: 'Pasantías' } },
         { path: 'internships/:id', component: InternshipDetail, meta: { title: 'Detalle de Pasantía' } },
         { path: 'companies', component: Companies, meta: { title: 'Empresas' } },
+        { path: 'testimonials', component: Testimonials, meta: { title: 'Testimonios' } },
+        { path: 'faq', component: FAQ, meta: { title: 'Preguntas Frecuentes' } },
+        { path: 'curriculum', component: Curriculum, meta: { title: 'Currículum' } },
         //{ path: 'profile', component: Profile, meta: { title: 'Perfil' } },
         { path: 'test', component: Test, meta: { title: 'Prueba' } },
       ]
