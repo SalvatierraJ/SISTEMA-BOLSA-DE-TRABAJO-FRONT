@@ -17,8 +17,8 @@
           <router-link to="/" class="text-gray-700 hover:text-blue-600 px-4">Inicio</router-link>
           <router-link to="/internships" class="text-gray-700 hover:text-blue-600 px-4">Pasantías</router-link>
           <router-link to="/companies" class="text-gray-700 hover:text-blue-600 px-4">Empresas</router-link>
-          <router-link to="/testimonials" class="text-gray-700 hover:text-blue-600 px-4">Testimonios</router-link>
-          <router-link to="/faq" class="text-gray-700 hover:text-blue-600 px-4">FAQ</router-link>
+          <router-link to="/Profile" class="text-gray-700 hover:text-blue-600 px-4">Perfil</router-link>
+          <!-- <router-link to="/faq" class="text-gray-700 hover:text-blue-600 px-4">FAQ</router-link> -->
           <a href="#" class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition" @click="toggleLogin" ref="loginButton">Login</a>
         </div>
       </div>
@@ -56,19 +56,19 @@
               <span class="text-lg">Empresas</span>
             </router-link>
             <router-link 
-              to="/testimonials" 
+              to="/Profile" 
               class="flex items-center px-6 py-4 text-gray-700 hover:bg-gray-50 hover:text-blue-600 border-b border-gray-100"
               @click="toggleMenu"
             >
-              <span class="text-lg">Testimonios</span>
+              <span class="text-lg">Perfil</span>
             </router-link>
-            <router-link 
+            <!-- <router-link 
               to="/faq" 
               class="flex items-center px-6 py-4 text-gray-700 hover:bg-gray-50 hover:text-blue-600 border-b border-gray-100"
               @click="toggleMenu"
             >
               <span class="text-lg">FAQ</span>
-            </router-link>
+            </router-link> -->
             <div class="p-4">
               <a 
                 href="#" 
