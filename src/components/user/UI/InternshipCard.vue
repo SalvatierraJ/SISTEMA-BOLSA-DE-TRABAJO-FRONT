@@ -1,6 +1,6 @@
 <template>
   <div class="bg-white rounded-lg shadow-md overflow-hidden transform transition hover:scale-105 flex flex-col h-full">
-    <img :src="internship.image" alt="Imagen Pasantía" class="w-full h-36 object-cover">
+    <img :src="internship.Image" alt="Imagen Pasantía" class="w-full h-36 object-cover">
     
     <!-- Contenido -->
     <div class="flex flex-col flex-1 p-4">
@@ -11,9 +11,12 @@
       <!-- Pie: Empresa + botón -->
       <div class="flex items-center justify-between mt-auto pt-2">
         <span class="text-gray-500 text-sm">{{ internship.Company }}</span>
-        <a href="#" class="bg-blue-500 text-white px-4 py-2 rounded-lg text-sm hover:bg-blue-600 transition">
+        <router-link
+          :to="`/internships/${internship.Id}`"
+          class="bg-blue-500 text-white px-4 py-2 rounded-lg text-sm hover:bg-blue-600 transition"
+        >
           Ver más
-        </a>
+        </router-link>
       </div>
     </div>
   </div>

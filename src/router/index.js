@@ -10,6 +10,7 @@ import Companies from '@/pages/user/Companies.vue';
 import FAQ from '@/components/user/UI/FAQ.vue';
 import Curriculum from '@/pages/user/Curriculum.vue';
 import Testimonials from '@/components/user/UI/TestimonialsPage.vue';
+import Profile from '@/pages/user/Profile.vue';
 
 //ADM
 import Admin from '@/pages/admin/Admin.vue';
@@ -28,7 +29,6 @@ import Test from '@/pages/test.vue';
 // import Login from '@/login/P_Login.vue';
 
 // import Resume from '@/pages/resume/P_Resume.vue';
-//import Profile from '@/pages/user/Profile.vue';
 
 
 const routes = [
@@ -43,7 +43,7 @@ const routes = [
         { path: 'testimonials', component: Testimonials, meta: { title: 'Testimonios' } },
         { path: 'faq', component: FAQ, meta: { title: 'Preguntas Frecuentes' } },
         { path: 'curriculum', component: Curriculum, meta: { title: 'Currículum' } },
-        //{ path: 'profile', component: Profile, meta: { title: 'Perfil' } },
+        { path: 'profile', component: Profile, meta: { title: 'Perfil' } },
         { path: 'test', component: Test, meta: { title: 'Prueba' } },
       ]
     },
