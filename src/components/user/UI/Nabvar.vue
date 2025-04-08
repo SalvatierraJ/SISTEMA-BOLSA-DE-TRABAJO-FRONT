@@ -26,13 +26,19 @@
       <!-- Mostrar el componente de Login con una transición -->
       <div class="flex justify-end">
         <transition name="fade">
-          <Login v-show="isLogin" class="absolute z-10 flex mt-0.5 px-10 bg-white shadow-2xl" ref="login" />
+          <Login 
+            v-show="isLogin" 
+            class="absolute z-10 flex mt-0.5 px-10 bg-white shadow-2xl
+                   md:right-0 
+                   max-md:absolute max-md:top-1/3 max-md:left-1/2 max-md:-translate-x-1/2 max-md:-translate-y-1/2 max-md:mx-1" 
+            ref="login" 
+          />
         </transition>
       </div>
   
       <!-- Menú desplegable para móviles -->
       <transition name="slide-down">
-        <div v-if="isMenuOpen" class="md:hidden fixed top-[60px] left-0 w-full z-50 bg-white shadow-lg">
+        <div v-if="isMenuOpen" class="md:hidden absolute top-[60px] left-0 w-full z-50 bg-white shadow-lg">
           <div class="flex flex-col">
             <router-link 
               to="/" 
@@ -85,7 +91,6 @@
   </template>
   
   <script>
-  // import { RouterLink } from 'vue-router';
   import Login from "@/components/user/UI/Login_flotante.vue";
   
   export default {
@@ -111,12 +116,23 @@
         setTimeout(() => {
           this.toggleLogin();
         }, 300); // Espera a que termine la animación del menú
+      },
+      // Añadimos la implementación de handleClickOutside
+      handleClickOutside(event) {
+        if (!this.isLogin) return; // Si el login no está visible, no hacemos nada
+        
+        const loginComponent = this.$refs.login?.$el;
+        const loginButton = this.$refs.loginButton;
+        
+        if (loginComponent && 
+            !loginComponent.contains(event.target) && 
+            !loginButton.contains(event.target)) {
+          this.isLogin = false;
+        }
       }
     },
     mounted() {
-      this.$nextTick(() => {
-        document.addEventListener('click', this.handleClickOutside);
-      });
+      document.addEventListener('click', this.handleClickOutside);
     },
     beforeDestroy() {
       document.removeEventListener('click', this.handleClickOutside);

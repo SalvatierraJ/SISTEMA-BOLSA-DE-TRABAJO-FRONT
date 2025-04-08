@@ -1,6 +1,7 @@
 <template>
     <div
-      class="flex flex-col items-center gap-y-4 py-6 mx-4 md:mx-32 p-4 md:p-8 shadow-xl rounded-md max-w-sm w-full login border-gray-200 bg-white">
+      class="flex flex-col items-center gap-y-4 py-6 mx-4 md:mx-32 p-4 md:p-8 shadow-xl rounded-md max-w-sm w-full login border-gray-200 bg-white"
+      @click.stop>
       <form @submit.prevent="handleLogin" class="w-full">
         <div class="w-full mb-4">
           <label for="usuario" class="block text-sm font-medium text-gray-700 mb-2">Nombre de usuario</label>
@@ -81,6 +82,7 @@
     console.log('El usuario olvidó la contraseña.');
     alert('Funcionalidad de recuperar contraseña no implementada aún.');
   };
+  const emit = defineEmits(['close']);
   </script>
   
   <style scoped></style>
