@@ -9,11 +9,25 @@
     <section class="container mx-auto px-6 py-16 overflow-x-hidden">
       <LatestInternships />
     </section>
-    <section>
 
+    <!-- Nueva sección de video -->
+    <section class="bg-gray-50 py-16">
+      <div class="container mx-auto px-4">
+        <h2 class="text-3xl font-bold text-center mb-8">¿Cómo funciona nuestra bolsa de trabajo?</h2>
+        <div class="max-w-4xl mx-auto aspect-video rounded-xl overflow-hidden shadow-2xl">
+          <video 
+            controls 
+            class="w-full h-full object-cover"
+          >
+            <source src="/videos/video.mp4" type="video/mp4">
+            Tu navegador no soporta el elemento de video.
+          </video>
+        </div>
+      </div>
     </section>
+
     <section class="h-1/2">
-      <TestimonialsPage /> <!-- Llamamos al componente de testimonios aquí -->
+      <TestimonialsPage />
     </section>
     <div class="content-container">
       <FAQ />

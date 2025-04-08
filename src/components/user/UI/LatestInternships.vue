@@ -20,7 +20,7 @@
       <!-- Carrusel de Pasantías -->
       <transition-group
         tag="div"
-        class="flex gap-4 sm:gap-6 md:gap-8 w-full transition-transform duration-500 ease-in-out pt-10"
+        class="flex justify-center items-center gap-4 sm:gap-6 md:gap-8 w-full transition-transform duration-500 ease-in-out pt-10"
         :name="animationType"
       >
         <div
@@ -69,7 +69,7 @@ export default {
       return [
         ...this.internships,
         ...this.internships.slice(0, 3),
-      ].slice(this.currentIndex, this.currentIndex + 10);
+      ].slice(this.currentIndex, this.currentIndex + 3);
     },
   },
   mounted() {
