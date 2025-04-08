@@ -7,6 +7,7 @@ import Home from '@/pages/user/Home.vue';
 import Internships from '@/pages/user/Internships.vue';
 import InternshipDetail from '@/pages/user/InternshipDetail.vue';
 import Companies from '@/pages/user/Companies.vue';
+import CompanyDetail from '@/components/user/UI/CompanyDetail.vue';
 import FAQ from '@/components/user/UI/FAQ.vue';
 import Curriculum from '@/pages/user/Curriculum.vue';
 import Testimonials from '@/components/user/UI/TestimonialsPage.vue';
@@ -40,6 +41,7 @@ const routes = [
         { path: 'internships', component: Internships, meta: { title: 'Pasantías' } },
         { path: 'internships/:id', component: InternshipDetail, meta: { title: 'Detalle de Pasantía' } },
         { path: 'companies', component: Companies, meta: { title: 'Empresas' } },
+        { path: 'companies/:id', component: CompanyDetail, meta: { title: 'Detalle de empresas' } },
         { path: 'testimonials', component: Testimonials, meta: { title: 'Testimonios' } },
         { path: 'faq', component: FAQ, meta: { title: 'Preguntas Frecuentes' } },
         { path: 'curriculum', component: Curriculum, meta: { title: 'Currículum' } },
