@@ -1,8 +1,8 @@
-<!-- src/pages/companies/CompaniesDetail.vue -->
+<!-- src/pages/companies/C_CompaniesDetail.vue -->
 <template>
-  <div class="bg-gray-100">
+  <div>
     <Navbar /> <!-- Agregamos el Navbar aquí -->
-    <HeroSection />
+    <C_HeroSection />
     <section class="container mx-auto px-6 py-8">
       <div class="bg-white p-6 rounded-lg shadow-lg">
         <h3 class="text-2xl font-bold text-gray-800 mb-4">📌 Información General</h3>
@@ -38,19 +38,19 @@
 
 
 <script>
-import HeroSection from '../../user/UI/HeroSection.vue';
+import HeroSection from '../UI/HeroSection.vue';
 export default {
   name: 'CompaniesDetail',
   components: {
-  HeroSection,
-},
+    HeroSection,
+  },
   data() {
     return {
       company: {}
     };
   },
   mounted() {
-    const companiesId = parseInt(this.$route.params.id);
+    const companiesId = this.$route.params.id;
     // Aquí puedes hacer una llamada a la API para obtener los detalles de la pasantía
     // Por ahora, usaremos datos estáticos como ejemplo
     const companies = [
