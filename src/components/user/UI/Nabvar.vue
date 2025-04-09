@@ -18,6 +18,7 @@
           <router-link to="/internships" class="text-gray-700 hover:text-blue-600 px-4">Pasantías</router-link>
           <router-link to="/companies" class="text-gray-700 hover:text-blue-600 px-4">Empresas</router-link>
           <router-link to="/Profile" class="text-gray-700 hover:text-blue-600 px-4">Perfil</router-link>
+          <router-link to="/curriculum" class="text-gray-700 hover:text-blue-600 px-4">Curriculum</router-link>
           <!-- <router-link to="/faq" class="text-gray-700 hover:text-blue-600 px-4">FAQ</router-link> -->
           <a href="#" class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition" @click="toggleLogin" ref="loginButton">Login</a>
         </div>

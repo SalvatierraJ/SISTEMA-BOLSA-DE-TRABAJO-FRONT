@@ -1,18 +1,11 @@
 <!-- src/pages/dmin/P_Admin.vue -->
- <!-- Pagina admin -->
-<template>
-    <div class="flex">
-      <C_Sidebar />
-      <div class="flex-grow p-4">
-        <router-view />
-      </div>
-    </div>
-</template>
-
+<!-- Pagina admin -->
 <script setup>
-import C_Sidebar from '@/components/admin/UI/Sidebar.vue';
+import StatsWidget from '@/components/admin/UI/StatsWidget.vue';
 </script>
 
-<style scoped>
-  /* Estilos adicionales si los necesitas */
-</style>
+<template>
+  <div class="grid grid-cols-12 gap-8">
+    <StatsWidget />
+  </div>
+</template>
