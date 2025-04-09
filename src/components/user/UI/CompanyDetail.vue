@@ -1,44 +1,70 @@
 <!-- src/pages/companies/C_CompaniesDetail.vue -->
 <template>
   <div>
-    <Navbar /> <!-- Agregamos el Navbar aquí -->
-    <C_HeroSection />
+    <Navbar />
+    <HeroSection />
+
+    <!-- INFORMACIÓN GENERAL -->
     <section class="container mx-auto px-6 py-8">
       <div class="bg-white p-6 rounded-lg shadow-lg">
         <h3 class="text-2xl font-bold text-gray-800 mb-4">📌 Información General</h3>
         <div class="grid md:grid-cols-2 gap-6">
           <div>
-            <p class="text-gray-700"><strong>📍 Dirección:</strong> {{ company.address }} </p>
-            <p class="text-gray-700"><strong>📞 Teléfono:</strong> {{ company.phone }} </p>
-            <p class="text-gray-700"><strong>📧 Correo:</strong> {{ company.mail }} </p>
-            <p class="text-gray-700"><strong>🌍 Sitio Web:</strong> {{ company.website }} <a href=""
-                class="text-blue-500 hover:underline"></a></p>
+            <p class="text-gray-700"><strong>📍 Dirección:</strong> {{ company.address }}</p>
+            <p class="text-gray-700"><strong>📞 Teléfono:</strong> {{ company.phone }}</p>
+            <p class="text-gray-700"><strong>📧 Correo:</strong> {{ company.mail }}</p>
+            <p class="text-gray-700"><strong>🌍 Sitio Web:</strong> {{ company.website }}</p>
           </div>
           <div>
-            <p class="text-gray-700"><strong>🏭 Industria Primaria:</strong> {{ company.primaryIndustry }} </p>
-            <p class="text-gray-700"><strong>📢 Empleos Abiertos:</strong> {{ company.openJobs }} </p>
-            <p class="text-gray-700"><strong>🔗 Redes Sociales:</strong> {{ company.socialNetworks }} </p>
+            <p class="text-gray-700"><strong>🏭 Industria Primaria:</strong> {{ company.primaryIndustry }}</p>
+            <p class="text-gray-700"><strong>📢 Empleos Abiertos:</strong> {{ company.openJobs }}</p>
+            <p class="text-gray-700"><strong>🔗 Redes Sociales:</strong> {{ company.socialNetworks }}</p>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- DESCRIPCIÓN DE LA EMPRESA -->
+    <!-- DESCRIPCIÓN -->
     <section class="container mx-auto px-6 py-8">
       <div class="bg-white p-6 rounded-lg shadow-lg">
         <h3 class="text-2xl font-bold text-gray-800 mb-4">📝 Acerca de la Empresa</h3>
-        <p class="text-gray-600 leading-relaxed"> {{ company.description_1 }} </p>
-        <p class="text-gray-600 leading-relaxed mt-4"> {{ company.description_2 }} </p>
-        <p class="text-gray-600 leading-relaxed mt-4"> {{ company.description_3 }} </p>
+        <p class="text-gray-600 leading-relaxed">{{ company.description_1 }}</p>
+        <p class="text-gray-600 leading-relaxed mt-4">{{ company.description_2 }}</p>
+        <p class="text-gray-600 leading-relaxed mt-4">{{ company.description_3 }}</p>
       </div>
     </section>
-    <Footer /> <!-- Agregamos el Footer aquí -->
+
+    <!-- PASANTÍAS DISPONIBLES -->
+    <section class="container mx-auto px-6 py-8">
+      <h3 class="text-2xl font-bold text-gray-800 text-center mb-6">🎓 Pasantías Disponibles</h3>
+      <div class="grid md:grid-cols-3 gap-8">
+        <div
+          v-for="internship in internships"
+          :key="internship.id"
+          class="bg-white rounded-lg shadow-lg overflow-hidden transition transform hover:scale-105"
+        >
+          <img :src="internship.image" alt="Imagen Pasantía" class="w-full h-48 object-cover" />
+          <div class="p-6">
+            <h6 class="text-blue-500 font-semibold uppercase text-sm mb-2">{{ internship.area }}</h6>
+            <h4 class="text-xl font-bold text-gray-900 mb-4">{{ internship.title }}</h4>
+            <p class="text-gray-600">📅 Fecha de Publicación: {{ internship.date }}</p>
+            <p class="text-gray-600">📍 Ubicación: {{ internship.location }}</p>
+            <p class="text-gray-600">🕒 Tipo: {{ internship.type }}</p>
+            <div class="mt-4">
+              <a href="#" class="bg-blue-500 text-white px-5 py-2 rounded-lg font-semibold text-sm hover:bg-blue-600 transition">
+                Postularme
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
   </div>
 </template>
 
-
 <script>
 import HeroSection from '../UI/HeroSection.vue';
+
 export default {
   name: 'CompaniesDetail',
   components: {
@@ -46,20 +72,61 @@ export default {
   },
   data() {
     return {
-      company: {}
+      company: {},
+      internships: [
+        {
+          id: 1,
+          image: 'https://images.unsplash.com/photo-1598257006626-3b1d4d8d3b53?ixlib=rb-4.0.3&auto=format&fit=crop&w=1471&q=80',
+          area: 'Agroindustria',
+          title: 'Auxiliar Contable',
+          date: '12/02/2025',
+          location: 'Santa Cruz',
+          type: 'Tiempo Completo',
+        },
+        {
+          id: 2,
+          image: 'https://images.unsplash.com/photo-1612197553891-b5eb6b7cfd7c?ixlib=rb-4.0.3&auto=format&fit=crop&w=1470&q=80',
+          area: 'Tecnología',
+          title: 'Desarrollador Web Jr.',
+          date: '15/03/2025',
+          location: 'Santa Cruz',
+          type: 'Medio Tiempo',
+        },
+        {
+          id: 3,
+          image: 'https://images.unsplash.com/photo-1612197553891-b5eb6b7cfd7c?ixlib=rb-4.0.3&auto=format&fit=crop&w=1470&q=80',
+          area: 'Tecnología',
+          title: 'Desarrollador Web Jr.',
+          date: '15/03/2025',
+          location: 'Santa Cruz',
+          type: 'Medio Tiempo',
+        },
+        // Agregá más pasantías si querés
+      ],
     };
   },
   mounted() {
     const companiesId = this.$route.params.id;
-    // Aquí puedes hacer una llamada a la API para obtener los detalles de la pasantía
-    // Por ahora, usaremos datos estáticos como ejemplo
     const companies = [
-      { id: 1, address: 'Parque Industrial - MZ 16, Santa Cruz', phone: '*911', mail: '*@gmail.com', website: 'inolsa.com.bo', primaryIndustry: 'Industria Alimentaria', openJobs: '1', socialNetworks: 'Linkedin | Facebook', description_1: 'En Inolsa SRL trabajamos en la comercialización de granos de soya a través de servicios de recepción, almacenamiento ,y maquila de soya, dándole un valor agregado al transformar la producción en harina integral y expeller de soya.', description_2: 'En 2015, sumamos tecnología de punta para iniciar el proceso de refinación de aceite crudo de soya y lanzar nuestras marcas INOLSA y SELECTO, ofreciendo aceites de primera calidad fortificados con vitamina A.', description_3: 'Si quieres formar parte de nuestro equipo, ¡únete y hagamos juntos la diferencia! 💪' },
-      // Más pasantías...
+      {
+        id: 1,
+        address: 'Parque Industrial - MZ 16, Santa Cruz',
+        phone: '*911',
+        mail: '*@gmail.com',
+        website: 'inolsa.com.bo',
+        primaryIndustry: 'Industria Alimentaria',
+        openJobs: '1',
+        socialNetworks: 'Linkedin | Facebook',
+        description_1:
+          'En Inolsa SRL trabajamos en la comercialización de granos de soya...',
+        description_2:
+          'En 2015, sumamos tecnología de punta para refinar aceite de soya...',
+        description_3:
+          'Si quieres formar parte de nuestro equipo, ¡únete y hagamos juntos la diferencia! 💪',
+      },
     ];
-    this.company = companies.find(company => company.id === parseInt(companiesId));
-    console.log(this.company);
-  }
+    this.company = companies.find((company) => company.id === parseInt(companiesId));
+  },
 };
 </script>
 
