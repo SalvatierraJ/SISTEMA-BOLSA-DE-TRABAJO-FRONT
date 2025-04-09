@@ -1,5 +1,5 @@
 <template>
-  <div class="bg-white rounded-lg shadow-md overflow-hidden transform transition hover:scale-105 flex flex-col h-full">
+  <div class="bg-white rounded-lg shadow-md overflow-hidden transform transition hover:scale-105">
     <img :src="internship.Image" alt="Imagen Pasantía" class="w-full h-36 object-cover">
     
     <!-- Contenido -->
@@ -9,7 +9,7 @@
       <p class="text-gray-600 text-sm mb-4">{{ internship.Description }}</p>
 
       <!-- Pie: Empresa + botón -->
-      <div class="flex items-center justify-between mt-auto pt-2">
+      <div class="flex items-center justify-between ">
         <span class="text-gray-500 text-sm">{{ internship.Company }}</span>
         <router-link
           :to="`/internships/${internship.Id}`"

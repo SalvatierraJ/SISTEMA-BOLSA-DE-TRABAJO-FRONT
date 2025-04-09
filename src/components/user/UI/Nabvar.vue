@@ -1,7 +1,10 @@
 <template>
     <nav class="bg-white shadow-md md:px-10">
       <div class="container mx-auto px-3 py-4 flex justify-between items-center">
-        <h1 class="text-2xl font-bold text-blue-600">🎓 Pasantías UTEPSA</h1>
+        <section class="flex items-center space-x-2">
+          <img src="@/assets/svg/Logo2.svg" alt="logo" class="h-10 w-10 p-0 m-0">
+          <h1 class="text-2xl font-bold text-red-600">Bolsa de Trabajo</h1>
+        </section>
   
         <!-- Botón del menú móvil -->
         <div class="md:hidden">
