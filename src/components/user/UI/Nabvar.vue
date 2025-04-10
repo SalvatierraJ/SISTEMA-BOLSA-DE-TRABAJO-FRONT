@@ -137,7 +137,8 @@
           this.isLoggedIn = false; // Cambia el estado de isLoggedIn
           this.isLogin = false; // Cierra el modal de login
           this.contentButton = "Login";
-          this.isAdmin = !this.isAdmin;
+          if (localStorage.getItem('rol') == "admin") {
+          this.isAdmin = !this.isAdmin; } 
           $this.$router.push('/'); // Redirige a la página de inicio
         }
       },
