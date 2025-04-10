@@ -36,585 +36,248 @@
       "avatar": "src/public/profiles/perfil_luis_fernandez.jpg"
     }
   ],
-  "Internship": [
-    {
-      "Id": 1,
-      "Category": "Tecnologia",
-      "Title": "Desarrollador Web",
-      "Date": "20/03/2025",
-      "EndDate": "24/03/2025",
-      "Location": "Santa Cruz",
-      "Tipo": "Medio Tiempo",
-      "Company": "Google",
-      "Description": "Buscamos un desarrollador web con experiencia en HTML, CSS y JavaScript para unirse a nuestro equipo.",
-      "Image": "https://www.itconsultors.com/images/blog/web-dev.jpg",
-      "Telefono": "123456789",
-      "Correo": "ejemplo@gmail.com",
-      "RedSocial": "https://www.ajegroup.com/",
-      "competencias": [
-        "Orientación al detalle y pensamiento analítico.",
-        "Habilidad para trabajar bajo presión.",
-        "Organización y planificación efectiva.",
-        "Comunicación efectiva y trabajo en equipo.",
-        "Alta capacidad de adaptación cultural."
-      ],
-      "requisitos": [
-        "Licenciatura en Contaduría, Auditoría, Administración de Empresas, Economía o carreras afines.",
-        "Mínimo 3 años en auditoría interna, externa o control de procesos.",
-        "Auditoría, mejora de procesos, contabilidad y economía.",
-        "Paquetes Microsoft Office, Big Data Analysis - ACL.",
-        "Para viajar y flexibilidad de horarios."
-      ]
-    },
-    {
-      "Id": 2,
-      "Category": "Ingeniería en Redes y Telecomunicaciones",
-      "Title": "Técnico en Redes",
-      "Date": "18/03/2025",
-      "EndDate": "25/03/2025",
-      "Location": "Santa Cruz",
-      "Tipo": "Tiempo Completo",
-      "Company": "UTEPSA",
-      "Description": "Oferta expirada.",
-      "Image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRtb7rDubCMd6PMG1esDQq-pD4_QnxH6kNvyw&s","Telefono": "123456789",
-      "Correo": "ejemplo@gmail.com",
-      "RedSocial": "https://www.ajegroup.com/",
-      "competencias": [
-        "Orientación al detalle y pensamiento analítico.",
-        "Habilidad para trabajar bajo presión.",
-        "Organización y planificación efectiva.",
-        "Comunicación efectiva y trabajo en equipo.",
-        "Alta capacidad de adaptación cultural."
-      ],
-      "requisitos": [
-        "Formación: Licenciatura en Contaduría, Auditoría, Administración de Empresas, Economía o carreras afines.",
-        "Experiencia: Mínimo 3 años en auditoría interna, externa o control de procesos.",
-        "Conocimientos: Auditoría, mejora de procesos, contabilidad y economía.",
-        "Dominio: Paquetes Microsoft Office, Big Data Analysis - ACL.",
-        "Disponibilidad: Para viajar y flexibilidad de horarios."
-      ]
-    },
-    {
-      "Id": 3,
-      "Category": "Ingeniería Industrial y Comercial",
-      "Title": "Asistente de Producción",
-      "Date": "16/03/2025",
-      "EndDate": "23/03/2025",
-      "Location": "Santa Cruz",
-      "Tipo": "4 Horas",
-      "Company": "UTEPSA",
-      "Description": "Oferta expirada.",
-      "Image": "https://cdn.careeronestop.org/OccVids/OccupationVideos/51-9198.00.jpg",
-      "Telefono": "123456789",
-      "Correo": "ejemplo@gmail.com",
-      "RedSocial": "https://www.ajegroup.com/",
-      "competencias": [
-        "Orientación al detalle y pensamiento analítico.",
-        "Habilidad para trabajar bajo presión.",
-        "Organización y planificación efectiva.",
-        "Comunicación efectiva y trabajo en equipo.",
-        "Alta capacidad de adaptación cultural."
-      ],
-      "requisitos": [
-        "Formación: Licenciatura en Contaduría, Auditoría, Administración de Empresas, Economía o carreras afines.",
-        "Experiencia: Mínimo 3 años en auditoría interna, externa o control de procesos.",
-        "Conocimientos: Auditoría, mejora de procesos, contabilidad y economía.",
-        "Dominio: Paquetes Microsoft Office, Big Data Analysis - ACL.",
-        "Disponibilidad: Para viajar y flexibilidad de horarios."
-      ]
-    },
-    {
-      "Id": 4,
-      "Category": "Ingeniería Mecánica y Automotriz",
-      "Title": "Practicante Técnico",
-      "Date": "14/03/2025",
-      "EndDate": "21/03/2025",
-      "Location": "Santa Cruz",
-      "Tipo": "Medio Tiempo",
-      "Company": "UTEPSA",
-      "Description": "Oferta expirada.",
-      "Image": "https://cdn.prod.website-files.com/62cd9366ec85a7c22af5bc6f/63f558c842fa7121fa01ab8e_pexels-mikhail-nilov-9241727.jpg",
-      "Telefono": "123456789",
-      "Correo": "ejemplo@gmail.com",
-      "RedSocial": "https://www.ajegroup.com/",
-      "competencias": [
-        "Orientación al detalle y pensamiento analítico.",
-        "Habilidad para trabajar bajo presión.",
-        "Organización y planificación efectiva.",
-        "Comunicación efectiva y trabajo en equipo.",
-        "Alta capacidad de adaptación cultural."
-      ],
-      "requisitos": [
-        "Formación: Licenciatura en Contaduría, Auditoría, Administración de Empresas, Economía o carreras afines.",
-        "Experiencia: Mínimo 3 años en auditoría interna, externa o control de procesos.",
-        "Conocimientos: Auditoría, mejora de procesos, contabilidad y economía.",
-        "Dominio: Paquetes Microsoft Office, Big Data Analysis - ACL.",
-        "Disponibilidad: Para viajar y flexibilidad de horarios."
-      ]
-    },
-    {
-      "Id": 5,
-      "Category": "Ingeniería Electrónica y Sistemas",
-      "Title": "Técnico Automatizado",
-      "Date": "12/03/2025",
-      "EndDate": "19/03/2025",
-      "Location": "Santa Cruz",
-      "Tipo": "Tiempo Completo",
-      "Company": "UTEPSA",
-      "Description": "Oferta expirada.",
-      "Image": "https://lh4.googleusercontent.com/proxy/WWSvUvFlKehrA6ytZNgGcFz2oTLPiu2dT_R5liOFBAixKQCwlVbQtI46H2_aUAJdns--yWb2Fs3SklRuj-I5reeeB8BNf_SClVgvARJX2BZciCO55JipXHc2U8j_lLVxNLjCI2yy6VwJZ_xH5jhQOORuc5FnM8KK",
-      "Telefono": "123456789",
-      "Correo": "ejemplo@gmail.com",
-      "RedSocial": "https://www.ajegroup.com/",
-      "competencias": [
-        "Orientación al detalle y pensamiento analítico.",
-        "Habilidad para trabajar bajo presión.",
-        "Organización y planificación efectiva.",
-        "Comunicación efectiva y trabajo en equipo.",
-        "Alta capacidad de adaptación cultural."
-      ],
-      "requisitos": [
-        "Formación: Licenciatura en Contaduría, Auditoría, Administración de Empresas, Economía o carreras afines.",
-        "Experiencia: Mínimo 3 años en auditoría interna, externa o control de procesos.",
-        "Conocimientos: Auditoría, mejora de procesos, contabilidad y economía.",
-        "Dominio: Paquetes Microsoft Office, Big Data Analysis - ACL.",
-        "Disponibilidad: Para viajar y flexibilidad de horarios."
-      ]
-    },
-    {
-      "Id": 6,
-      "Category": "Ingeniería Petrolera",
-      "Title": "Asistente de Campo",
-      "Date": "10/03/2025",
-      "EndDate": "17/03/2025",
-      "Location": "Santa Cruz",
-      "Tipo": "5 Horas",
-      "Company": "UTEPSA",
-      "Description": "Oferta expirada.",
-      "Image": "https://plus.unsplash.com/premium_photo-1682148275574-d9c303caeca3?fm=jpg&q=60&w=3000&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1yZWxhdGVkfDR8fHxlbnwwfHx8fHw%3D","Telefono": "123456789",
-      "Correo": "ejemplo@gmail.com",
-      "RedSocial": "https://www.ajegroup.com/",
-      "competencias": [
-        "Orientación al detalle y pensamiento analítico.",
-        "Habilidad para trabajar bajo presión.",
-        "Organización y planificación efectiva.",
-        "Comunicación efectiva y trabajo en equipo.",
-        "Alta capacidad de adaptación cultural."
-      ],
-      "requisitos": [
-        "Formación: Licenciatura en Contaduría, Auditoría, Administración de Empresas, Economía o carreras afines.",
-        "Experiencia: Mínimo 3 años en auditoría interna, externa o control de procesos.",
-        "Conocimientos: Auditoría, mejora de procesos, contabilidad y economía.",
-        "Dominio: Paquetes Microsoft Office, Big Data Analysis - ACL.",
-        "Disponibilidad: Para viajar y flexibilidad de horarios."
-      ]
-    },
-    {
-      "Id": 7,
-      "Category": "Ingeniería Eléctrica",
-      "Title": "Técnico en Energía",
-      "Date": "08/03/2025",
-      "EndDate": "15/03/2025",
-      "Location": "Santa Cruz",
-      "Tipo": "Medio Tiempo",
-      "Company": "UTEPSA",
-      "Description": "Oferta expirada.",
-      "Image": "https://cypes.grupoeurohispana.com/img/profesion/1764/recurso-principal-352201254.jpg",
-      "Telefono": "123456789",
-      "Correo": "ejemplo@gmail.com",
-      "RedSocial": "https://www.ajegroup.com/",
-      "competencias": [
-        "Orientación al detalle y pensamiento analítico.",
-        "Habilidad para trabajar bajo presión.",
-        "Organización y planificación efectiva.",
-        "Comunicación efectiva y trabajo en equipo.",
-        "Alta capacidad de adaptación cultural."
-      ],
-      "requisitos": [
-        "Formación: Licenciatura en Contaduría, Auditoría, Administración de Empresas, Economía o carreras afines.",
-        "Experiencia: Mínimo 3 años en auditoría interna, externa o control de procesos.",
-        "Conocimientos: Auditoría, mejora de procesos, contabilidad y economía.",
-        "Dominio: Paquetes Microsoft Office, Big Data Analysis - ACL.",
-        "Disponibilidad: Para viajar y flexibilidad de horarios."
-      ]
-    },
-    {
-      "Id": 8,
-      "Category": "Ingeniería Financiera",
-      "Title": "Analista Financiero Jr.",
-      "Date": "06/03/2025",
-      "EndDate": "13/03/2025",
-      "Location": "Santa Cruz",
-      "Tipo": "Tiempo Completo",
-      "Company": "UTEPSA",
-      "Description": "Oferta expirada.",
-      "Image": "https://dinerobolsa.com/wp-content/uploads/2015/10/analista-financiero-indicadores-1.jpg",
-      "Telefono": "123456789",
-      "Correo": "ejemplo@gmail.com",
-      "RedSocial": "https://www.ajegroup.com/",
-      "competencias": [
-        "Orientación al detalle y pensamiento analítico.",
-        "Habilidad para trabajar bajo presión.",
-        "Organización y planificación efectiva.",
-        "Comunicación efectiva y trabajo en equipo.",
-        "Alta capacidad de adaptación cultural."
-      ],
-      "requisitos": [
-        "Formación: Licenciatura en Contaduría, Auditoría, Administración de Empresas, Economía o carreras afines.",
-        "Experiencia: Mínimo 3 años en auditoría interna, externa o control de procesos.",
-        "Conocimientos: Auditoría, mejora de procesos, contabilidad y economía.",
-        "Dominio: Paquetes Microsoft Office, Big Data Analysis - ACL.",
-        "Disponibilidad: Para viajar y flexibilidad de horarios."
-      ]
-    },
-    {
-      "Id": 9,
-      "Category": "Ingeniería Comercial",
-      "Title": "Asist. de Ventas",
-      "Date": "04/03/2025",
-      "EndDate": "11/03/2025",
-      "Location": "Santa Cruz",
-      "Tipo": "8 Horas",
-      "Company": "UTEPSA",
-      "Description": "Oferta expirada.",
-      "Image": "https://esp.webfindyou.com/images/452/asistente-ejecutivo-bilingue.jpg",
-      "Telefono": "123456789",
-      "Correo": "ejemplo@gmail.com",
-      "RedSocial": "https://www.ajegroup.com/",
-      "competencias": [
-        "Orientación al detalle y pensamiento analítico.",
-        "Habilidad para trabajar bajo presión.",
-        "Organización y planificación efectiva.",
-        "Comunicación efectiva y trabajo en equipo.",
-        "Alta capacidad de adaptación cultural."
-      ],
-      "requisitos": [
-        "Formación: Licenciatura en Contaduría, Auditoría, Administración de Empresas, Economía o carreras afines.",
-        "Experiencia: Mínimo 3 años en auditoría interna, externa o control de procesos.",
-        "Conocimientos: Auditoría, mejora de procesos, contabilidad y economía.",
-        "Dominio: Paquetes Microsoft Office, Big Data Analysis - ACL.",
-        "Disponibilidad: Para viajar y flexibilidad de horarios."
-      ]
-    },
-    {
-      "Id": 10,
-      "Category": "Ingeniería en Marketing y Publicidad",
-      "Title": "Community Manager",
-      "Date": "02/03/2025",
-      "EndDate": "09/03/2025",
-      "Location": "Santa Cruz",
-      "Tipo": "Medio Tiempo",
-      "Company": "UTEPSA",
-      "Description": "Oferta expirada.",
-      "Image": "https://webescuela.com/wp-content/uploads/2017/11/community-manager-que-es-un.png",
-      "Telefono": "123456789",
-      "Correo": "ejemplo@gmail.com",
-      "RedSocial": "https://www.ajegroup.com/",
-      "competencias": [
-        "Orientación al detalle y pensamiento analítico.",
-        "Habilidad para trabajar bajo presión.",
-        "Organización y planificación efectiva.",
-        "Comunicación efectiva y trabajo en equipo.",
-        "Alta capacidad de adaptación cultural."
-      ],
-      "requisitos": [
-        "Formación: Licenciatura en Contaduría, Auditoría, Administración de Empresas, Economía o carreras afines.",
-        "Experiencia: Mínimo 3 años en auditoría interna, externa o control de procesos.",
-        "Conocimientos: Auditoría, mejora de procesos, contabilidad y economía.",
-        "Dominio: Paquetes Microsoft Office, Big Data Analysis - ACL.",
-        "Disponibilidad: Para viajar y flexibilidad de horarios."
-      ]
-    },
-    {
-      "Id": 11,
-      "Category": "Administración General",
-      "Title": "Asist. Administrativo",
-      "Date": "28/02/2025",
-      "EndDate": "07/03/2025",
-      "Location": "Santa Cruz",
-      "Tipo": "Tiempo Completo",
-      "Company": "UTEPSA",
-      "Description": "Oferta expirada.",
-      "Image": "https://blog.edutin.com/wp-content/uploads/2025/02/descarga-2025-02-10T160631.701-min-scaled.webp",
-      "Telefono": "123456789",
-      "Correo": "ejemplo@gmail.com",
-      "RedSocial": "https://www.ajegroup.com/",
-      "competencias": [
-        "Orientación al detalle y pensamiento analítico.",
-        "Habilidad para trabajar bajo presión.",
-        "Organización y planificación efectiva.",
-        "Comunicación efectiva y trabajo en equipo.",
-        "Alta capacidad de adaptación cultural."
-      ],
-      "requisitos": [
-        "Formación: Licenciatura en Contaduría, Auditoría, Administración de Empresas, Economía o carreras afines.",
-        "Experiencia: Mínimo 3 años en auditoría interna, externa o control de procesos.",
-        "Conocimientos: Auditoría, mejora de procesos, contabilidad y economía.",
-        "Dominio: Paquetes Microsoft Office, Big Data Analysis - ACL.",
-        "Disponibilidad: Para viajar y flexibilidad de horarios."
-      ]
-    },
-    {
-      "Id": 12,
-      "Category": "Comunicación Estratégica y Digital",
-      "Title": "Redactor Creativo",
-      "Date": "26/02/2025",
-      "EndDate": "05/03/2025",
-      "Location": "Santa Cruz",
-      "Tipo": "4 Horas",
-      "Company": "UTEPSA",
-      "Description": "Oferta expirada.",
-      "Image": "https://media.licdn.com/dms/image/v2/C4D12AQHrnjP-s6ZlRg/article-cover_image-shrink_600_2000/article-cover_image-shrink_600_2000/0/1526850086042?e=2147483647&v=beta&t=OZpZt6YxotuZTMKv96kqxFsAF82Ve_rTTjghOCbqHV8",
-      "Telefono": "123456789",
-      "Correo": "ejemplo@gmail.com",
-      "RedSocial": "https://www.ajegroup.com/",
-      "competencias": [
-        "Orientación al detalle y pensamiento analítico.",
-        "Habilidad para trabajar bajo presión.",
-        "Organización y planificación efectiva.",
-        "Comunicación efectiva y trabajo en equipo.",
-        "Alta capacidad de adaptación cultural."
-      ],
-      "requisitos": [
-        "Formación: Licenciatura en Contaduría, Auditoría, Administración de Empresas, Economía o carreras afines.",
-        "Experiencia: Mínimo 3 años en auditoría interna, externa o control de procesos.",
-        "Conocimientos: Auditoría, mejora de procesos, contabilidad y economía.",
-        "Dominio: Paquetes Microsoft Office, Big Data Analysis - ACL.",
-        "Disponibilidad: Para viajar y flexibilidad de horarios."
-      ]
-    },
-    {
-      "Id": 13,
-      "Category": "Contaduría Pública",
-      "Title": "Asistente Contable",
-      "Date": "24/02/2025",
-      "EndDate": "03/03/2025",
-      "Location": "Santa Cruz",
-      "Tipo": "Medio Tiempo",
-      "Company": "UTEPSA",
-      "Description": "Oferta expirada.",
-      "Image": "https://despachocontablemexico.com.mx/wp-content/uploads/2021/11/curso-auxiliar-contable-2.jpg",
-      "Telefono": "123456789",
-      "Correo": "ejemplo@gmail.com",
-      "RedSocial": "https://www.ajegroup.com/",
-      "competencias": [
-        "Orientación al detalle y pensamiento analítico.",
-        "Habilidad para trabajar bajo presión.",
-        "Organización y planificación efectiva.",
-        "Comunicación efectiva y trabajo en equipo.",
-        "Alta capacidad de adaptación cultural."
-      ],
-      "requisitos": [
-        "Formación: Licenciatura en Contaduría, Auditoría, Administración de Empresas, Economía o carreras afines.",
-        "Experiencia: Mínimo 3 años en auditoría interna, externa o control de procesos.",
-        "Conocimientos: Auditoría, mejora de procesos, contabilidad y economía.",
-        "Dominio: Paquetes Microsoft Office, Big Data Analysis - ACL.",
-        "Disponibilidad: Para viajar y flexibilidad de horarios."
-      ]
-    },
-    {
-      "Id": 14,
-      "Category": "Comercio Internacional",
-      "Title": "Gestor Importaciones",
-      "Date": "22/02/2025",
-      "EndDate": "01/03/2025",
-      "Location": "Santa Cruz",
-      "Tipo": "Tiempo Completo",
-      "Company": "UTEPSA",
-      "Description": "Oferta expirada.",
-      "Image": "https://www.unir.net/wp-content/uploads/2022/08/ezgif.com-gif-maker-30.jpg",
-      "Telefono": "123456789",
-      "Correo": "ejemplo@gmail.com",
-      "RedSocial": "https://www.ajegroup.com/",
-      "competencias": [
-        "Orientación al detalle y pensamiento analítico.",
-        "Habilidad para trabajar bajo presión.",
-        "Organización y planificación efectiva.",
-        "Comunicación efectiva y trabajo en equipo.",
-        "Alta capacidad de adaptación cultural."
-      ],
-      "requisitos": [
-        "Formación: Licenciatura en Contaduría, Auditoría, Administración de Empresas, Economía o carreras afines.",
-        "Experiencia: Mínimo 3 años en auditoría interna, externa o control de procesos.",
-        "Conocimientos: Auditoría, mejora de procesos, contabilidad y economía.",
-        "Dominio: Paquetes Microsoft Office, Big Data Analysis - ACL.",
-        "Disponibilidad: Para viajar y flexibilidad de horarios."
-      ]
-    },
-    {
-      "Id": 15,
-      "Category": "Psicología",
-      "Title": "Psicólogo Laboral",
-      "Date": "18/02/2025",
-      "EndDate": "22/02/2025",
-      "Location": "Santa Cruz",
-      "Tipo": "Medio Tiempo",
-      "Company": "UTEPSA",
-      "Description": "Oferta expirada.",
-      "Image": "https://cdn.aicad.es/asset/img/2/blog-aicad---copia-37-1.jpg",
-      "Telefono": "123456789",
-      "Correo": "ejemplo@gmail.com",
-      "RedSocial": "https://www.ajegroup.com/",
-      "competencias": [
-        "Orientación al detalle y pensamiento analítico.",
-        "Habilidad para trabajar bajo presión.",
-        "Organización y planificación efectiva.",
-        "Comunicación efectiva y trabajo en equipo.",
-        "Alta capacidad de adaptación cultural."
-      ],
-      "requisitos": [
-        "Formación: Licenciatura en Contaduría, Auditoría, Administración de Empresas, Economía o carreras afines.",
-        "Experiencia: Mínimo 3 años en auditoría interna, externa o control de procesos.",
-        "Conocimientos: Auditoría, mejora de procesos, contabilidad y economía.",
-        "Dominio: Paquetes Microsoft Office, Big Data Analysis - ACL.",
-        "Disponibilidad: Para viajar y flexibilidad de horarios."
-      ]
-    },
-    {
-      "Id": 16,
-      "Category": "Derecho",
-      "Title": "Asesor Legal Jr.",
-      "Date": "16/02/2025",
-      "EndDate": "23/02/2025",
-      "Location": "Santa Cruz",
-      "Tipo": "Tiempo Completo",
-      "Company": "UTEPSA",
-      "Description": "Oferta expirada.",
-      "Image": "https://cdn.euroinnova.edu.es/img/subidasEditor/asesor%20juridico%20(2)-1624916152.webp","Telefono": "123456789",
-      "Correo": "ejemplo@gmail.com",
-      "RedSocial": "https://www.ajegroup.com/",
-      "competencias": [
-        "Orientación al detalle y pensamiento analítico.",
-        "Habilidad para trabajar bajo presión.",
-        "Organización y planificación efectiva.",
-        "Comunicación efectiva y trabajo en equipo.",
-        "Alta capacidad de adaptación cultural."
-      ],
-      "requisitos": [
-        "Formación: Licenciatura en Contaduría, Auditoría, Administración de Empresas, Economía o carreras afines.",
-        "Experiencia: Mínimo 3 años en auditoría interna, externa o control de procesos.",
-        "Conocimientos: Auditoría, mejora de procesos, contabilidad y economía.",
-        "Dominio: Paquetes Microsoft Office, Big Data Analysis - ACL.",
-        "Disponibilidad: Para viajar y flexibilidad de horarios."
-      ]
-    },
-    {
-      "Id": 17,
-      "Category": "Relaciones Internacionales",
-      "Title": "Analista Comercial",
-      "Date": "14/02/2025",
-      "EndDate": "21/02/2025",
-      "Location": "Santa Cruz",
-      "Tipo": "4 Horas",
-      "Company": "UTEPSA",
-      "Description": "Oferta expirada.",
-      "Image": "https://www.ort.edu.uy/innovaportal/file/95816/1/estudiar-analista-en-comercio-exterior.jpg",
-      "Telefono": "123456789",
-      "Correo": "ejemplo@gmail.com",
-      "RedSocial": "https://www.ajegroup.com/",
-      "competencias": [
-        "Orientación al detalle y pensamiento analítico.",
-        "Habilidad para trabajar bajo presión.",
-        "Organización y planificación efectiva.",
-        "Comunicación efectiva y trabajo en equipo.",
-        "Alta capacidad de adaptación cultural."
-      ],
-      "requisitos": [
-        "Formación: Licenciatura en Contaduría, Auditoría, Administración de Empresas, Economía o carreras afines.",
-        "Experiencia: Mínimo 3 años en auditoría interna, externa o control de procesos.",
-        "Conocimientos: Auditoría, mejora de procesos, contabilidad y economía.",
-        "Dominio: Paquetes Microsoft Office, Big Data Analysis - ACL.",
-        "Disponibilidad: Para viajar y flexibilidad de horarios."
-      ]
-    },
-    {
-      "Id": 18,
-      "Category": "Ingeniería de Sistemas",
-      "Title": "Desarrollador Web",
-      "Date": "20/03/2025",
-      "EndDate": "27/03/2025",
-      "Location": "Santa Cruz",
-      "Tipo": "Medio Tiempo",
-      "Company": "UTEPSA",
-      "Description": "Oferta expirada.",
-      "Image": "https://www.itconsultors.com/images/blog/web-dev.jpg",
-      "Telefono": "123456789",
-      "Correo": "ejemplo@gmail.com",
-      "RedSocial": "https://www.ajegroup.com/",
-      "competencias": [
-        "Orientación al detalle y pensamiento analítico.",
-        "Habilidad para trabajar bajo presión.",
-        "Organización y planificación efectiva.",
-        "Comunicación efectiva y trabajo en equipo.",
-        "Alta capacidad de adaptación cultural."
-      ],
-      "requisitos": [
-        "Formación: Licenciatura en Contaduría, Auditoría, Administración de Empresas, Economía o carreras afines.",
-        "Experiencia: Mínimo 3 años en auditoría interna, externa o control de procesos.",
-        "Conocimientos: Auditoría, mejora de procesos, contabilidad y economía.",
-        "Dominio: Paquetes Microsoft Office, Big Data Analysis - ACL.",
-        "Disponibilidad: Para viajar y flexibilidad de horarios."
-      ]
-    },
-    {
-      "Id": 19,
-      "Category": "Ingeniería Ambiental",
-      "Title": "Asistente de Investigación",
-      "Date": "18/03/2025",
-      "EndDate": "25/03/2025",
-      "Location": "Santa Cruz",
-      "Tipo": "Medio Tiempo",
-      "Company": "UTEPSA",
-      "Description": "Oferta expirada.",
-      "Image": "https://www.unir.net/wp-content/uploads/2022/08/ezgif.com-gif-maker-30.jpg",
-      "Telefono": "123456789",
-      "Correo": "ejemplo@gmail.com",
-      "RedSocial": "https://www.ajegroup.com/",
-      "competencias": [
-        "Orientación al detalle y pensamiento analítico.",
-        "Habilidad para trabajar bajo presión.",
-        "Organización y planificación efectiva.",
-        "Comunicación efectiva y trabajo en equipo.",
-        "Alta capacidad de adaptación cultural."
-      ],
-      "requisitos": [
-        "Formación: Licenciatura en Contaduría, Auditoría, Administración de Empresas, Economía o carreras afines.",
-        "Experiencia: Mínimo 3 años en auditoría interna, externa o control de procesos.",
-        "Conocimientos: Auditoría, mejora de procesos, contabilidad y economía.",
-        "Dominio: Paquetes Microsoft Office, Big Data Analysis - ACL.",
-        "Disponibilidad: Para viajar y flexibilidad de horarios."
-      ]
-    },
-    {
-      "Id": 20,
-      "Category": "Psicología",
-      "Title": "Psicólogo Laboral",
-      "Date": "18/02/2025",
-      "EndDate": "25/02/2025",
-      "Location": "Santa Cruz",
-      "Tipo": "Medio Tiempo",
-      "Company": "UTEPSA",
-      "Description": "Oferta expirada.",
-      "Image": "https://cdn.aicad.es/asset/img/2/blog-aicad---copia-37-1.jpg",
-      "Telefono": "123456789",
-      "Correo": "ejemplo@gmail.com",
-      "RedSocial": "https://www.ajegroup.com/",
-      "competencias": [
-        "Orientación al detalle y pensamiento analítico.",
-        "Habilidad para trabajar bajo presión.",
-        "Organización y planificación efectiva.",
-        "Comunicación efectiva y trabajo en equipo.",
-        "Alta capacidad de adaptación cultural."
-      ],
-      "requisitos": [
-        "Formación: Licenciatura en Contaduría, Auditoría, Administración de Empresas, Economía o carreras afines.",
-        "Experiencia: Mínimo 3 años en auditoría interna, externa o control de procesos.",
-        "Conocimientos: Auditoría, mejora de procesos, contabilidad y economía.",
-        "Dominio: Paquetes Microsoft Office, Big Data Analysis - ACL.",
-        "Disponibilidad: Para viajar y flexibilidad de horarios."
-      ]
-    }
-  ],
+    "Internship": [
+      {
+        "Id": 1,
+        "Category": "Ingenieria de Sistemas",
+        "Title": "Desarrollador Web",
+        "Date": "20/03/2025",
+        "EndDate": "24/03/2025",
+        "Location": "Santa Cruz",
+        "Tipo": "Medio Tiempo",
+        "Company": "Google",
+        "Description": "Buscamos un desarrollador web con experiencia en HTML, CSS y JavaScript para unirse a nuestro equipo.",
+        "Image": "https://www.itconsultors.com/images/blog/web-dev.jpg"
+      },
+      {
+        "Id": 2,
+        "Category": "Ingeniería en Redes y Telecomunicaciones",
+        "Title": "Técnico en Redes",
+        "Date": "18/03/2025",
+        "EndDate": "25/03/2025",
+        "Location": "Santa Cruz",
+        "Tipo": "Tiempo Completo",
+        "Company": "UTEPSA",
+        "Description": "Oferta expirada.",
+        "Image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRtb7rDubCMd6PMG1esDQq-pD4_QnxH6kNvyw&s"
+      },
+      {
+        "Id": 3,
+        "Category": "Ingeniería Industrial y Comercial",
+        "Title": "Asistente de Producción",
+        "Date": "16/03/2025",
+        "EndDate": "23/03/2025",
+        "Location": "Santa Cruz",
+        "Tipo": "4 Horas",
+        "Company": "UTEPSA",
+        "Description": "Oferta expirada.",
+        "Image": "https://cdn.careeronestop.org/OccVids/OccupationVideos/51-9198.00.jpg"
+      },
+      {
+        "Id": 4,
+        "Category": "Ingeniería Mecánica y Automotriz",
+        "Title": "Practicante Técnico",
+        "Date": "14/03/2025",
+        "EndDate": "21/03/2025",
+        "Location": "Santa Cruz",
+        "Tipo": "Medio Tiempo",
+        "Company": "UTEPSA",
+        "Description": "Oferta expirada.",
+        "Image": "https://cdn.prod.website-files.com/62cd9366ec85a7c22af5bc6f/63f558c842fa7121fa01ab8e_pexels-mikhail-nilov-9241727.jpg"
+      },
+      {
+        "Id": 5,
+        "Category": "Ingeniería Electrónica y Sistemas",
+        "Title": "Técnico Automatizado",
+        "Date": "12/03/2025",
+        "EndDate": "19/03/2025",
+        "Location": "Santa Cruz",
+        "Tipo": "Tiempo Completo",
+        "Company": "UTEPSA",
+        "Description": "Oferta expirada.",
+        "Image": "https://lh4.googleusercontent.com/proxy/WWSvUvFlKehrA6ytZNgGcFz2oTLPiu2dT_R5liOFBAixKQCwlVbQtI46H2_aUAJdns--yWb2Fs3SklRuj-I5reeeB8BNf_SClVgvARJX2BZciCO55JipXHc2U8j_lLVxNLjCI2yy6VwJZ_xH5jhQOORuc5FnM8KK"
+      },
+      {
+        "Id": 6,
+        "Category": "Ingeniería Petrolera",
+        "Title": "Asistente de Campo",
+        "Date": "10/03/2025",
+        "EndDate": "17/03/2025",
+        "Location": "Santa Cruz",
+        "Tipo": "5 Horas",
+        "Company": "UTEPSA",
+        "Description": "Oferta expirada.",
+        "Image": "https://plus.unsplash.com/premium_photo-1682148275574-d9c303caeca3?fm=jpg&q=60&w=3000&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1yZWxhdGVkfDR8fHxlbnwwfHx8fHw%3D"
+      },
+      {
+        "Id": 7,
+        "Category": "Ingeniería Eléctrica",
+        "Title": "Técnico en Energía",
+        "Date": "08/03/2025",
+        "EndDate": "15/03/2025",
+        "Location": "Santa Cruz",
+        "Tipo": "Medio Tiempo",
+        "Company": "UTEPSA",
+        "Description": "Oferta expirada.",
+        "Image": "https://cypes.grupoeurohispana.com/img/profesion/1764/recurso-principal-352201254.jpg"
+      },
+      {
+        "Id": 8,
+        "Category": "Ingeniería Financiera",
+        "Title": "Analista Financiero Jr.",
+        "Date": "06/03/2025",
+        "EndDate": "13/03/2025",
+        "Location": "Santa Cruz",
+        "Tipo": "Tiempo Completo",
+        "Company": "UTEPSA",
+        "Description": "Oferta expirada.",
+        "Image": "https://dinerobolsa.com/wp-content/uploads/2015/10/analista-financiero-indicadores-1.jpg"
+      },
+      {
+        "Id": 9,
+        "Category": "Ingeniería Comercial",
+        "Title": "Asist. de Ventas",
+        "Date": "04/03/2025",
+        "EndDate": "11/03/2025",
+        "Location": "Santa Cruz",
+        "Tipo": "8 Horas",
+        "Company": "UTEPSA",
+        "Description": "Oferta expirada.",
+        "Image": "https://esp.webfindyou.com/images/452/asistente-ejecutivo-bilingue.jpg"
+      },
+      {
+        "Id": 10,
+        "Category": "Ingeniería en Marketing y Publicidad",
+        "Title": "Community Manager",
+        "Date": "02/03/2025",
+        "EndDate": "09/03/2025",
+        "Location": "Santa Cruz",
+        "Tipo": "Medio Tiempo",
+        "Company": "UTEPSA",
+        "Description": "Oferta expirada.",
+        "Image": "https://webescuela.com/wp-content/uploads/2017/11/community-manager-que-es-un.png"
+      },
+      {
+        "Id": 11,
+        "Category": "Administración General",
+        "Title": "Asist. Administrativo",
+        "Date": "28/02/2025",
+        "EndDate": "07/03/2025",
+        "Location": "Santa Cruz",
+        "Tipo": "Tiempo Completo",
+        "Company": "UTEPSA",
+        "Description": "Oferta expirada.",
+        "Image": "https://blog.edutin.com/wp-content/uploads/2025/02/descarga-2025-02-10T160631.701-min-scaled.webp"
+      },
+      {
+        "Id": 12,
+        "Category": "Comunicación Estratégica y Digital",
+        "Title": "Redactor Creativo",
+        "Date": "26/02/2025",
+        "EndDate": "05/03/2025",
+        "Location": "Santa Cruz",
+        "Tipo": "4 Horas",
+        "Company": "UTEPSA",
+        "Description": "Oferta expirada.",
+        "Image": "https://media.licdn.com/dms/image/v2/C4D12AQHrnjP-s6ZlRg/article-cover_image-shrink_600_2000/article-cover_image-shrink_600_2000/0/1526850086042?e=2147483647&v=beta&t=OZpZt6YxotuZTMKv96kqxFsAF82Ve_rTTjghOCbqHV8"
+      },
+      {
+        "Id": 13,
+        "Category": "Contaduría Pública",
+        "Title": "Asistente Contable",
+        "Date": "24/02/2025",
+        "EndDate": "03/03/2025",
+        "Location": "Santa Cruz",
+        "Tipo": "Medio Tiempo",
+        "Company": "UTEPSA",
+        "Description": "Oferta expirada.",
+        "Image": "https://despachocontablemexico.com.mx/wp-content/uploads/2021/11/curso-auxiliar-contable-2.jpg"
+      },
+      {
+        "Id": 14,
+        "Category": "Comercio Internacional",
+        "Title": "Gestor Importaciones",
+        "Date": "22/02/2025",
+        "EndDate": "01/03/2025",
+        "Location": "Santa Cruz",
+        "Tipo": "Tiempo Completo",
+        "Company": "UTEPSA",
+        "Description": "Oferta expirada.",
+        "Image": "https://www.unir.net/wp-content/uploads/2022/08/ezgif.com-gif-maker-30.jpg"
+      },
+      {
+        "Id": 15,
+        "Category": "Psicología",
+        "Title": "Psicólogo Laboral",
+        "Date": "18/02/2025",
+        "EndDate": "22/02/2025",
+        "Location": "Santa Cruz",
+        "Tipo": "Medio Tiempo",
+        "Company": "UTEPSA",
+        "Description": "Oferta expirada.",
+        "Image": "https://cdn.aicad.es/asset/img/2/blog-aicad---copia-37-1.jpg"
+      },
+      {
+        "Id": 16,
+        "Category": "Derecho",
+        "Title": "Asesor Legal Jr.",
+        "Date": "16/02/2025",
+        "EndDate": "23/02/2025",
+        "Location": "Santa Cruz",
+        "Tipo": "Tiempo Completo",
+        "Company": "UTEPSA",
+        "Description": "Oferta expirada.",
+        "Image": "https://cdn.euroinnova.edu.es/img/subidasEditor/asesor%20juridico%20(2)-1624916152.webp"
+      },
+      {
+        "Id": 17,
+        "Category": "Relaciones Internacionales",
+        "Title": "Analista Comercial",
+        "Date": "14/02/2025",
+        "EndDate": "21/02/2025",
+        "Location": "Santa Cruz",
+        "Tipo": "4 Horas",
+        "Company": "UTEPSA",
+        "Description": "Oferta expirada.",
+        "Image": "https://www.ort.edu.uy/innovaportal/file/95816/1/estudiar-analista-en-comercio-exterior.jpg"
+      },
+      {
+        "Id": 18,
+        "Category": "Ingeniería de Sistemas",
+        "Title": "Desarrollador Web",
+        "Date": "20/03/2025",
+        "EndDate": "27/03/2025",
+        "Location": "Santa Cruz",
+        "Tipo": "Medio Tiempo",
+        "Company": "UTEPSA",
+        "Description": "Oferta expirada.",
+        "Image": "https://www.itconsultors.com/images/blog/web-dev.jpg"
+      },
+      {
+        "Id": 19,
+        "Category": "Ingeniería Ambiental",
+        "Title": "Asistente de Investigación",
+        "Date": "18/03/2025",
+        "EndDate": "25/03/2025",
+        "Location": "Santa Cruz",
+        "Tipo": "Medio Tiempo",
+        "Company": "UTEPSA",
+        "Description": "Oferta expirada.",
+        "Image": "https://www.unir.net/wp-content/uploads/2022/08/ezgif.com-gif-maker-30.jpg"
+      },
+      {
+        "Id": 20,
+        "Category": "Psicología",
+        "Title": "Psicólogo Laboral",
+        "Date": "18/02/2025",
+        "EndDate": "25/02/2025",
+        "Location": "Santa Cruz",
+        "Tipo": "Medio Tiempo",
+        "Company": "UTEPSA",
+        "Description": "Oferta expirada.",
+        "Image": "https://cdn.aicad.es/asset/img/2/blog-aicad---copia-37-1.jpg"
+      }
+    ],
   "faqs": [
     {
       "question": "¿Qué es una pasantía?",
@@ -658,125 +321,25 @@
     }
   ],
   "companies": [
-    {
-      "id": 1,
-      "name": "TechCorp",
-      "description": "Empresa líder en tecnología.",
-      "logo": "https://static.vecteezy.com/system/resources/previews/006/332/578/non_2x/digital-tech-business-logo-design-vector.jpg"
-    },
-    {
-      "id": 2,
-      "name": "DataSolutions",
-      "description": "Soluciones avanzadas de datos.",
-      "logo": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS3HXgvVdSkEIgsb7CB4mTSqdGVBbIo3tYOpA&sm"
-    },
-    {
-      "id": 3,
-      "name": "Tigo Bolivia",
-      "description": "Empresa de telecomunicaciones.",
-      "logo": "https://certificaciones.greatplacetowork.com.bo/hubfs/6a0b1553-8dc4-4d9b-9943-052ce6f876c7.jpg"
-    },
-    {
-      "id": 4,
-      "name": "Banco Mercantil",
-      "description": "Banco líder en servicios financieros.",
-      "logo": "https://quanam.com/wp-content/uploads/2019/06/logo_mercantil_bolivia_gde.png"
-    },
-    {
-      "id": 5,
-      "name": "YPFB",
-      "description": "Empresa nacional de hidrocarburos.",
-      "logo": "https://logodownload.org/wp-content/uploads/2020/03/ypfb-logo-0.png"
-    },
-    {
-      "id": 6,
-      "name": "Boliviana de Aviación",
-      "description": "Aerolínea nacional de Bolivia.",
-      "logo": "https://www.guiadoimigrante.com.br/wp-content/uploads/2023/01/ICO-BOA.jpg"
-    },
-    {
-      "id": 7,
-      "name": "Hotel Radisson",
-      "description": "Cadena hotelera internacional.",
-      "logo": "https://cdn.freebiesupply.com/logos/thumbs/2x/radisson-1-logo.png"
-    },
-    {
-      "id": 8,
-      "name": "Dima",
-      "description": "Empresa de soluciones industriales.",
-      "logo": "https://trabajando.com.bo/sites/default/files/2023-03/Dima%20Logo%20.png"
-    },
-    {
-      "id": 9,
-      "name": "TechCorp",
-      "description": "Empresa líder en tecnología.",
-      "logo": "https://static.vecteezy.com/system/resources/previews/006/332/578/non_2x/digital-tech-business-logo-design-vector.jpg"
-    },
-    {
-      "id": 10,
-      "name": "DataSolutions",
-      "description": "Soluciones avanzadas de datos.",
-      "logo": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS3HXgvVdSkEIgsb7CB4mTSqdGVBbIo3tYOpA&sm"
-    },
-    {
-      "id": 11,
-      "name": "Tigo Bolivia",
-      "description": "Empresa de telecomunicaciones.",
-      "logo": "https://certificaciones.greatplacetowork.com.bo/hubfs/6a0b1553-8dc4-4d9b-9943-052ce6f876c7.jpg"
-    },
-    {
-      "id": 12,
-      "name": "Banco Mercantil",
-      "description": "Banco líder en servicios financieros.",
-      "logo": "https://quanam.com/wp-content/uploads/2019/06/logo_mercantil_bolivia_gde.png"
-    },
-    {
-      "id": 13,
-      "name": "YPFB",
-      "description": "Empresa nacional de hidrocarburos.",
-      "logo": "https://logodownload.org/wp-content/uploads/2020/03/ypfb-logo-0.png"
-    },
-    {
-      "id": 14,
-      "name": "Boliviana de Aviación ",
-      "description": "Aerolínea nacional de Bolivia.",
-      "logo": "https://www.guiadoimigrante.com.br/wp-content/uploads/2023/01/ICO-BOA.jpg"
-    },
-    {
-      "id": 15,
-      "name": "Hotel Radisson",
-      "description": "Cadena hotelera internacional.",
-      "logo": "https://cdn.freebiesupply.com/logos/thumbs/2x/radisson-1-logo.png"
-    },
-    {
-      "id": 16,
-      "name": "Dima",
-      "description": "Empresa de soluciones industriales.",
-      "logo": "https://trabajando.com.bo/sites/default/files/2023-03/Dima%20Logo%20.png"
-    },
-    {
-      "id": 17,
-      "name": "TechCorp",
-      "description": "Empresa líder en tecnología.",
-      "logo": "https://static.vecteezy.com/system/resources/previews/006/332/578/non_2x/digital-tech-business-logo-design-vector.jpg"
-    },
-    {
-      "id": 18,
-      "name": "DataSolutions",
-      "description": "Soluciones avanzadas de datos.",
-      "logo": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS3HXgvVdSkEIgsb7CB4mTSqdGVBbIo3tYOpA&sm"
-    },
-    {
-      "id": 19,
-      "name": "Tigo Bolivia",
-      "description": "Empresa de telecomunicaciones.",
-      "logo": "https://certificaciones.greatplacetowork.com.bo/hubfs/6a0b1553-8dc4-4d9b-9943-052ce6f876c7.jpg"
-    },
-    {
-      "id": 20,
-      "name": "Banco Mercantil",
-      "description": "Banco líder en servicios financieros.",
-      "logo": "https://quanam.com/wp-content/uploads/2019/06/logo_mercantil_bolivia_gde.png"
-    }
+    { "id": 1, "name": "TechCorp", "description": "Empresa líder en tecnología.", "logo": "https://static.vecteezy.com/system/resources/previews/006/332/578/non_2x/digital-tech-business-logo-design-vector.jpg" },
+    { "id": 2, "name": "DataSolutions", "description": "Soluciones avanzadas de datos.", "logo": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS3HXgvVdSkEIgsb7CB4mTSqdGVBbIo3tYOpA&sm" },
+    { "id": 3, "name": "Tigo Bolivia", "description": "Empresa de telecomunicaciones.", "logo": "https://certificaciones.greatplacetowork.com.bo/hubfs/6a0b1553-8dc4-4d9b-9943-052ce6f876c7.jpg" },
+    { "id": 4, "name": "Banco Mercantil", "description": "Banco líder en servicios financieros.", "logo": "https://quanam.com/wp-content/uploads/2019/06/logo_mercantil_bolivia_gde.png" },
+    { "id": 5, "name": "YPFB", "description": "Empresa nacional de hidrocarburos.", "logo": "https://logodownload.org/wp-content/uploads/2020/03/ypfb-logo-0.png" },
+    { "id": 6, "name": "Boliviana de Aviación", "description": "Aerolínea nacional de Bolivia.", "logo": "https://www.guiadoimigrante.com.br/wp-content/uploads/2023/01/ICO-BOA.jpg" },
+    { "id": 7, "name": "Hotel Radisson", "description": "Cadena hotelera internacional.", "logo": "https://cdn.freebiesupply.com/logos/thumbs/2x/radisson-1-logo.png" },
+    { "id": 8, "name": "Dima", "description": "Empresa de soluciones industriales.", "logo": "https://trabajando.com.bo/sites/default/files/2023-03/Dima%20Logo%20.png" },
+    { "id": 9, "name": "TechCorp", "description": "Empresa líder en tecnología.", "logo": "https://static.vecteezy.com/system/resources/previews/006/332/578/non_2x/digital-tech-business-logo-design-vector.jpg" },
+    { "id": 10, "name": "DataSolutions", "description": "Soluciones avanzadas de datos.", "logo": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS3HXgvVdSkEIgsb7CB4mTSqdGVBbIo3tYOpA&sm" },
+    { "id": 11, "name": "Tigo Bolivia", "description": "Empresa de telecomunicaciones.", "logo": "https://certificaciones.greatplacetowork.com.bo/hubfs/6a0b1553-8dc4-4d9b-9943-052ce6f876c7.jpg" },
+    { "id": 12, "name": "Banco Mercantil", "description": "Banco líder en servicios financieros.", "logo": "https://quanam.com/wp-content/uploads/2019/06/logo_mercantil_bolivia_gde.png" },
+    { "id": 13, "name": "YPFB", "description": "Empresa nacional de hidrocarburos.", "logo": "https://logodownload.org/wp-content/uploads/2020/03/ypfb-logo-0.png" },
+    { "id": 14, "name": "Boliviana de Aviación ", "description": "Aerolínea nacional de Bolivia.", "logo": "https://www.guiadoimigrante.com.br/wp-content/uploads/2023/01/ICO-BOA.jpg" },
+    { "id": 15, "name": "Hotel Radisson", "description": "Cadena hotelera internacional.", "logo": "https://cdn.freebiesupply.com/logos/thumbs/2x/radisson-1-logo.png" },
+    { "id": 16, "name": "Dima", "description": "Empresa de soluciones industriales.", "logo": "https://trabajando.com.bo/sites/default/files/2023-03/Dima%20Logo%20.png" },
+    { "id": 17, "name": "TechCorp", "description": "Empresa líder en tecnología.", "logo": "https://static.vecteezy.com/system/resources/previews/006/332/578/non_2x/digital-tech-business-logo-design-vector.jpg" },
+    { "id": 18, "name": "DataSolutions", "description": "Soluciones avanzadas de datos.", "logo": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS3HXgvVdSkEIgsb7CB4mTSqdGVBbIo3tYOpA&sm" },
+    { "id": 19, "name": "Tigo Bolivia", "description": "Empresa de telecomunicaciones.", "logo": "https://certificaciones.greatplacetowork.com.bo/hubfs/6a0b1553-8dc4-4d9b-9943-052ce6f876c7.jpg" },
+    { "id": 20, "name": "Banco Mercantil", "description": "Banco líder en servicios financieros.", "logo": "https://quanam.com/wp-content/uploads/2019/06/logo_mercantil_bolivia_gde.png" }
   ]
 }
