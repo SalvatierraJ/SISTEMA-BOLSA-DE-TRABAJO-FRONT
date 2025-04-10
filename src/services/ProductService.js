@@ -364,6 +364,97 @@ export const ProductService = {
         ];
     },
 
+    getJobsData() {
+        return [
+                {
+                  id: "TRB001",
+                  code: "JOB-2025-001",
+                  titulo: "Desarrollador Web Frontend",
+                  descripcion: "Buscamos un desarrollador frontend con experiencia en React para unirse a nuestro equipo.",
+                  requisitos: ["Experiencia en HTML, CSS, JavaScript", "Conocimiento de React", "Manejo de Git"],
+                  competencias: ["Trabajo en equipo", "Resolución de problemas", "Comunicación"],
+                  ubicacion: "Santa Cruz de la Sierra",
+                  salario: 5000,
+                  categoria: "Tecnología",
+                  modalidad: "Remoto",
+                  fecha_inicio: "2025-05-01",
+                  fecha_final: "2025-05-31",
+                  duracion: "Indefinido",
+                  nombre_imagen: "frontend-developer.jpg",
+                  tipo: "Empleo",
+                  id_empresa: "EMP001",
+                  orders: [
+                    {
+                      id: "POST-001-TRB001",
+                      productCode: "JOB-2025-001",
+                      date: "2025-04-15",
+                      amount: null,
+                      quantity: 1,
+                      customer: "Ana Pérez",
+                      status: "PENDIENTE"
+                    },
+                    {
+                      id: "POST-002-TRB001",
+                      productCode: "JOB-2025-001",
+                      date: "2025-04-18",
+                      amount: null,
+                      quantity: 1,
+                      customer: "Carlos López",
+                      status: "REVISADO"
+                    }
+                  ]
+                },
+                {
+                  id: "TRB002",
+                  code: "JOB-2025-002",
+                  titulo: "Diseñador Gráfico",
+                  descripcion: "Se necesita un diseñador gráfico creativo para la creación de material visual.",
+                  requisitos: ["Manejo de Adobe Photoshop, Illustrator", "Conocimiento de principios de diseño"],
+                  competencias: ["Creatividad", "Atención al detalle", "Comunicación visual"],
+                  ubicacion: "Cochabamba",
+                  salario: 4000,
+                  categoria: "Diseño",
+                  modalidad: "Presencial",
+                  fecha_inicio: "2025-05-15",
+                  fecha_final: "2025-06-15",
+                  duracion: "3 meses",
+                  nombre_imagen: "graphic-designer.png",
+                  tipo: "Pasantia",
+                  id_empresa: "EMP002",
+                  orders: [
+                    {
+                      id: "POST-001-TRB002",
+                      productCode: "JOB-2025-002",
+                      date: "2025-04-20",
+                      amount: null,
+                      quantity: 1,
+                      customer: "Laura Vargas",
+                      status: "SELECCIONADO"
+                    }
+                  ]
+                },
+                {
+                  id: "TRB003",
+                  code: "JOB-2025-003",
+                  titulo: "Analista de Marketing Digital",
+                  descripcion: "Buscamos un analista para la gestión de campañas online y análisis de datos.",
+                  requisitos: ["Conocimiento de Google Analytics, Google Ads", "Experiencia en SEO/SEM"],
+                  competencias: ["Análisis de datos", "Estrategia digital", "Orientación a resultados"],
+                  ubicacion: "La Paz",
+                  salario: 6000,
+                  categoria: "Marketing",
+                  modalidad: "Hibrido",
+                  fecha_inicio: "2025-06-01",
+                  fecha_final: "2025-06-30",
+                  duracion: "Indefinido",
+                  nombre_imagen: "digital-marketing.jpg",
+                  tipo: "Empleo",
+                  id_empresa: "EMP001",
+                  orders: []
+                }
+        ];
+    },
+
     getProductsWithOrdersData() {
         return [
             {
@@ -1197,7 +1288,15 @@ export const ProductService = {
             }
         ];
     },
-
+    getJobs() {
+        return Promise.resolve(this.getJobsData());
+    },
+    getJobsSmall() {
+        return Promise.resolve(this.getJobsData().slice(0, 5));
+    },
+    getJobsMedium() {
+        return Promise.resolve(this.getJobsData().slice(0, 10));
+    },
     getProductsMini() {
         return Promise.resolve(this.getProductsData().slice(0, 5));
     },

@@ -2,6 +2,7 @@
 import { ref } from 'vue';
 
 import AppMenuItem from './AppMenuItem.vue';
+import { label } from '@primeuix/themes/aura/metergroup';
 
 const model = ref([
     {
@@ -17,6 +18,16 @@ const model = ref([
             { label: 'Actualizar Empresa', icon: 'pi pi-fw pi-pencil', to: '/empresa/actualizar' }
         ]
     },
+
+    {
+        label: 'Trabajos',
+        icon: 'pi pi-fw pi-briefcase',
+        items:[
+            { label: 'Lista General', icon: 'pi pi-fw pi-list', to: '/Trabajos'},
+            { label: 'Crear Trabajo', icon: 'pi pi-fw pi-plus', to: '/Trabajos/crear' },
+            { label: 'Actualizar Trabajo', icon: 'pi pi-fw pi-pencil', to: '/Trabajos/actualizar' }
+        ]
+    },
     {
         label: 'Usuario',
         icon: 'pi pi-fw pi-user',
@@ -24,6 +35,7 @@ const model = ref([
             {label: 'LogOut', icon: 'pi pi-fw pi-sign-out', to: '/logout'},
         ]
     }
+
 ]);
 </script>
 

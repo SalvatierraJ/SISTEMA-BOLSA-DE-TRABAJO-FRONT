@@ -63,7 +63,6 @@ function saveProduct() {
         product.value = {};
     }
 }
-
 function editProduct(prod) {
     product.value = { ...prod };
     productDialog.value = true;

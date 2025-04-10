@@ -78,6 +78,11 @@ const routes = [
         path:"/Empresas",
         name:"Empresas",
         component:()=> import("@/pages/admin/companies.vue")
+      },
+      {
+        path: "/Trabajos",
+        name: "Trabajos",
+        component: () => import("@/pages/admin/Jobs.vue")
       }
     ],
   },
