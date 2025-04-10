@@ -17,6 +17,10 @@
           <router-link to="/" class="text-gray-700 hover:text-blue-600 px-4">Inicio</router-link>
           <router-link to="/internships" class="text-gray-700 hover:text-blue-600 px-4" v-if="isLoggedIn">Pasantías</router-link>
           <router-link to="/companies" class="text-gray-700 hover:text-blue-600 px-4" v-if="isLoggedIn">Empresas</router-link>
+          <router-link   to="/admin"  v-if="isAdmin"
+  class="flex items-center px-6 py-4 text-gray-700 hover:bg-gray-50 hover:text-blue-600 border-b border-white">
+  <span class="text-lg">admin</span>
+</router-link>
           <router-link to="/Profile" class="text-gray-700 hover:text-blue-600 px-4" v-if="isLoggedIn">Perfil</router-link>
           <!-- <router-link to="/faq" class="text-gray-700 hover:text-blue-600 px-4">FAQ</router-link> -->
           <a href="#" class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition" @click="toggleLogin" ref="loginButton" >{{ contentButton }}</a>
@@ -68,6 +72,12 @@
             >
               <span class="text-lg">Perfil</span>
             </router-link>
+
+            <router-link   to="/admin"  v-if="isAdmin"
+  class="flex items-center px-6 py-4 text-gray-700 hover:bg-gray-50 hover:text-blue-600 border-b border-gray-100">
+  <span class="text-lg">admin</span>
+</router-link>
+
             <!-- <router-link 
               to="/faq" 
               class="flex items-center px-6 py-4 text-gray-700 hover:bg-gray-50 hover:text-blue-600 border-b border-gray-100"
@@ -92,7 +102,8 @@
   
   <script>
   import Login from "@/components/user/UI/Login_flotante.vue";
-  
+  import { useAuthStore } from "@/stores/auth";
+
   export default {
     name: 'Navbar',
     components: {
@@ -103,7 +114,9 @@
         isMenuOpen: false,
         isLogin: false,
         isLoggedIn: false, 
-        contentButton: "Login"// nueva variable
+        contentButton: "Login",
+        isAdmin : false, // nueva variable
+        // nueva variable
       };
     },
     methods: {
@@ -113,13 +126,18 @@
       toggleLogin() {
         if (this.contentButton === "Login") {
 
-        this.isLogin = !this.isLogin; } 
-        else if (this.contentButton === "log out") { 
-          localStorage.removeItem('token');
-          this.isLoggedIn = false;
-          this.isLogin = false;
-          this.toggleMenu();
+        this.isLogin = !this.isLogin; 
+      
+      } 
+        else { 
+          localStorage.removeItem('token'); // Elimina el token del localStorage
+
+          this.auth.logout();
+
+          this.isLoggedIn = false; // Cambia el estado de isLoggedIn
+          this.isLogin = false; // Cierra el modal de login
           this.contentButton = "Login";
+          $this.$router.push('/'); // Redirige a la página de inicio
         }
       },
       mobileLoginClick() {
@@ -143,6 +161,13 @@
       }, 
       finOutToken() { 
       const token = localStorage.getItem('token');
+      this.isLogin = !this.isLogin;
+      const rol = localStorage.getItem('rol');
+        if (rol == "admin") {
+          this.isAdmin = true;
+        } else {
+          this.isAdmin = false;
+        }
       if (token) {
         this.isLoggedIn = true;
         this.contentButton = "log out";
@@ -153,6 +178,7 @@
     }
     },
     mounted() {
+       this.auth = useAuthStore();
       document.addEventListener('click', this.handleClickOutside);
       window.addEventListener('storage', this.finOutToken); // Detecta cambios externos
       this.finOutToken();

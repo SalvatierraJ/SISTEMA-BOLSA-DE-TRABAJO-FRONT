@@ -13,6 +13,8 @@ import Curriculum from "@/pages/user/Curriculum.vue";
 import Testimonials from "@/components/user/UI/TestimonialsPage.vue";
 import Profile from "@/pages/user/Profile.vue";
 
+//apis
+import { useAuthStore } from "@/stores/auth";
 //ADM
 import Admin from "@/pages/admin/Admin.vue";
 import Dashboard from "@/components/admin/UI/Dashboard.vue";
@@ -35,6 +37,7 @@ const routes = [
   {
     path: "/",
     component: MainLayout,
+    name: "Home",
     children: [
       { path: "", component: Home, meta: { title: "Inicio" } },
       {
@@ -88,7 +91,11 @@ const routes = [
   {
     path: "/admin",
     component: Admin,
-    meta: { title: "Administración", requiresAuth: true },
+    meta: {
+      title: "Administración",
+      requiresAuth: true,
+      allowedRoles: ["admin"],
+    },
     children: [
       { path: "", component: Dashboard, meta: { title: "Dashboard" } },
       { path: "dashboard", component: Dashboard, meta: { title: "Dashboard" } },
@@ -130,16 +137,39 @@ const router = createRouter({
   routes,
 });
 
-router.beforeEach((to, from, next) => {
+router.beforeEach(async (to, from, next) => {
   document.title = to.meta.title || "Bolsa de Trabajo Utepsa";
   const requiresAuth = to.matched.some((record) => record.meta.requiresAuth);
   const isAuthenticated = localStorage.getItem("token") !== null;
+  const rol =
+    localStorage.getItem("rol") !== null ? localStorage.getItem("rol") : null;
+  //verifica si necesita admin
   if (requiresAuth && !isAuthenticated) {
-    next("/"); // o redirige a /login si tienes una ruta de login
-  } else {
-    next();
+    return next("/");
   }
-  next();
+  let userRole = null;
+  if (isAuthenticated) {
+    const auth = useAuthStore();
+    // Se asume que fetchUser es asíncrono y retorna un objeto con datos (por ejemplo, { data: { rol } }).
+    try {
+      userRole = localStorage.getItem("rol");
+    } catch (error) {
+      console.error("Error al obtener los datos del usuario", error);
+      // En caso de error, se puede redirigir a login o simplemente limpiar la sesión.
+      return next("/");
+    }
+  }
+  // Verifica si la ruta tiene restricciones de rol
+  const allowedRoles = to.meta.allowedRoles;
+  if (allowedRoles && allowedRoles.length > 0) {
+    // Si no hay rol o el rol del usuario no está en la lista permitida, redirige
+    if (!userRole || !allowedRoles.includes(userRole)) {
+      return next("/"); // O redirigir a una página de "acceso denegado"
+    }
+  }
+
+  // Si pasa todas las validaciones, continúa la navegación
+  return next();
 });
 
 export default router;

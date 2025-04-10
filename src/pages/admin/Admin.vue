@@ -11,6 +11,7 @@
 
 <script setup>
 import C_Sidebar from '@/components/admin/UI/Sidebar.vue';
+
 </script>
 
 <style scoped>

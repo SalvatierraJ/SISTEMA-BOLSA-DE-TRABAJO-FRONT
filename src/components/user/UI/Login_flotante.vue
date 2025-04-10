@@ -53,6 +53,7 @@
   <script setup>
   import { ref } from 'vue';
   import { useAuthStore } from '@/stores/auth';
+  import mitt from 'mitt';
   import { useRouter } from 'vue-router';
   const Usuario = ref('');
   const Clave = ref('');
@@ -68,6 +69,8 @@
   
     try {
       const resp = await auth.login(Usuario.value, Clave.value);
+      Clave.value = '';
+      Usuario.value = '';
     } catch (err) {
       error.value = err;
     } finally {
