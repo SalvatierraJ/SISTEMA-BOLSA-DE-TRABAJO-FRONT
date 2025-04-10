@@ -1,4 +1,4 @@
-<!-- src/pages/dmin/P_Admin.vue -->
+<!-- src/pages/admin/Admin.vue -->
 <!-- Pagina admin -->
 <script setup>
 import StatsWidget from '@/components/admin/UI/StatsWidget.vue';
