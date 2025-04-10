@@ -67,9 +67,7 @@
     error.value = '';
   
     try {
-      await auth.login(Usuario.value, Clave.value);
-      alert(`Accediendo como: ${Usuario.value}`);
-      // router.push('/dashboard');
+      const resp = await auth.login(Usuario.value, Clave.value);
     } catch (err) {
       error.value = err;
     } finally {

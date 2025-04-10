@@ -15,11 +15,11 @@
         <!-- Links del menú principal -->
         <div class="hidden md:flex items-center space-x-4">
           <router-link to="/" class="text-gray-700 hover:text-blue-600 px-4">Inicio</router-link>
-          <router-link to="/internships" class="text-gray-700 hover:text-blue-600 px-4">Pasantías</router-link>
-          <router-link to="/companies" class="text-gray-700 hover:text-blue-600 px-4">Empresas</router-link>
-          <router-link to="/Profile" class="text-gray-700 hover:text-blue-600 px-4">Perfil</router-link>
+          <router-link to="/internships" class="text-gray-700 hover:text-blue-600 px-4" v-if="isLoggedIn">Pasantías</router-link>
+          <router-link to="/companies" class="text-gray-700 hover:text-blue-600 px-4" v-if="isLoggedIn">Empresas</router-link>
+          <router-link to="/Profile" class="text-gray-700 hover:text-blue-600 px-4" v-if="isLoggedIn">Perfil</router-link>
           <!-- <router-link to="/faq" class="text-gray-700 hover:text-blue-600 px-4">FAQ</router-link> -->
-          <a href="#" class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition" @click="toggleLogin" ref="loginButton">Login</a>
+          <a href="#" class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition" @click="toggleLogin" ref="loginButton" >{{ contentButton }}</a>
         </div>
       </div>
   
@@ -102,6 +102,8 @@
       return {
         isMenuOpen: false,
         isLogin: false,
+        isLoggedIn: false, 
+        contentButton: "Login"// nueva variable
       };
     },
     methods: {
@@ -109,7 +111,16 @@
         this.isMenuOpen = !this.isMenuOpen;
       },
       toggleLogin() {
-        this.isLogin = !this.isLogin;
+        if (this.contentButton === "Login") {
+
+        this.isLogin = !this.isLogin; } 
+        else if (this.contentButton === "log out") { 
+          localStorage.removeItem('token');
+          this.isLoggedIn = false;
+          this.isLogin = false;
+          this.toggleMenu();
+          this.contentButton = "Login";
+        }
       },
       mobileLoginClick() {
         this.toggleMenu();
@@ -129,13 +140,26 @@
             !loginButton.contains(event.target)) {
           this.isLogin = false;
         }
+      }, 
+      finOutToken() { 
+      const token = localStorage.getItem('token');
+      if (token) {
+        this.isLoggedIn = true;
+        this.contentButton = "log out";
+      } else {
+        this.isLoggedIn = false;
+        this.contentButton = "Login";
       }
+    }
     },
     mounted() {
       document.addEventListener('click', this.handleClickOutside);
+      window.addEventListener('storage', this.finOutToken); // Detecta cambios externos
+      this.finOutToken();
     },
-    beforeDestroy() {
+    beforeUnmount() { 
       document.removeEventListener('click', this.handleClickOutside);
+      window.removeEventListener('storage', this.finOutToken);
     }
   };
   </script>

@@ -12,12 +12,17 @@ export const useAuthStore = defineStore('auth', {
       try {
         const res = await api.post('/login', {
           Usuario: usuario,
-          Clave: clave,
+          password: clave,
         });
+        if (!res.data.token || !res.data) {
+          throw new Error('No se recibió token');
+        }
         this.token = res.data.token;
         this.user = res.data.user;
         localStorage.setItem('token', res.data.token);
-        return true;
+        window.dispatchEvent(new Event('storage'))
+
+        return true;    
       } catch (err) {
         throw err.response?.data?.error || 'Error de login';
       }
