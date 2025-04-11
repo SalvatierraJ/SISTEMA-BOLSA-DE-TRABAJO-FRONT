@@ -1,289 +1,273 @@
 <script setup>
-import { ProductService } from '@/services/ProductService';
-import { FilterMatchMode } from '@primevue/core/api';
-import { useToast } from 'primevue/usetoast';
 import { onMounted, ref } from 'vue';
-
-onMounted(() => {
-    ProductService.getProducts().then((data) => (products.value = data));
-});
+import { useToast } from 'primevue/usetoast';
+import { FilterMatchMode } from '@primevue/core/api';
+import { useEmpresaStore } from '@/stores/companiesStore';
+import { formToJSON } from 'axios';
 
 const toast = useToast();
 const dt = ref();
-const products = ref();
-const productDialog = ref(false);
-const deleteProductDialog = ref(false);
-const deleteProductsDialog = ref(false);
-const product = ref({});
-const selectedProducts = ref();
+const empresas = useEmpresaStore();
+const empresaDialog = ref(false);
+const deleteEmpresaDialog = ref(false);
+const deleteEmpresasDialog = ref(false);
+const empresa = ref({});
+const selectedEmpresas = ref();
+const submitted = ref(false);
+const isEditMode = ref(false);
+
+
 const filters = ref({
     global: { value: null, matchMode: FilterMatchMode.CONTAINS }
 });
-const submitted = ref(false);
-const statuses = ref([
-    { label: 'INSTOCK', value: 'instock' },
-    { label: 'LOWSTOCK', value: 'lowstock' },
-    { label: 'OUTOFSTOCK', value: 'outofstock' }
-]);
 
-function formatCurrency(value) {
-    if (value) return value.toLocaleString('en-US', { style: 'currency', currency: 'USD' });
-    return;
-}
+onMounted(() => {
+    empresas.fetchEmpresas();
+});
 
 function openNew() {
-    product.value = {};
+    empresa.value = {};
+    isEditMode.value = false;
     submitted.value = false;
-    productDialog.value = true;
+    empresaDialog.value = true;
+}
+
+function editEmpresa(emp) {
+    empresa.value = { ...emp };
+
+    if (emp.multimedia && emp.multimedia.length > 0) {
+        empresa.value.logoPreview = `http://sistema-bolsa-de-trabajo-backend.test/${emp.multimedia[0].direccion}`;
+    }
+
+    isEditMode.value = true;
+    empresaDialog.value = true;
 }
 
 function hideDialog() {
-    productDialog.value = false;
+    empresaDialog.value = false;
     submitted.value = false;
 }
 
-function saveProduct() {
+async function saveEmpresa() {
     submitted.value = true;
 
-    if (product?.value.name?.trim()) {
-        if (product.value.id) {
-            product.value.inventoryStatus = product.value.inventoryStatus.value ? product.value.inventoryStatus.value : product.value.inventoryStatus;
-            products.value[findIndexById(product.value.id)] = product.value;
-            toast.add({ severity: 'success', summary: 'Successful', detail: 'Product Updated', life: 3000 });
-        } else {
-            product.value.id = createId();
-            product.value.code = createId();
-            product.value.image = 'product-placeholder.svg';
-            product.value.inventoryStatus = product.value.inventoryStatus ? product.value.inventoryStatus.value : 'INSTOCK';
-            products.value.push(product.value);
-            toast.add({ severity: 'success', summary: 'Successful', detail: 'Product Created', life: 3000 });
-        }
+    if (empresa.value.Nombre?.trim()) {
+        const formData = new FormData();
+        formData.append('Nombre', empresa.value.Nombre);
+        formData.append('Sector', empresa.value.Sector ?? '');
+        formData.append('Correo', empresa.value.Correo ?? '');
+        formData.append('Direccion', empresa.value.Direccion ?? '');
+        formData.append('Contacto', empresa.value.Contacto ?? '');
+        formData.append('Direccion_Web', empresa.value.Direccion_Web ?? '');
+        
+        if (empresa.value.logoFile) {
+            formData.append('imagen', empresa.value.logoFile); 
 
-        productDialog.value = false;
-        product.value = {};
+        }
+        try {
+            if (isEditMode.value) {
+                // TODO: agregar función updateEmpresa en el store
+                await empresas.updateEmpresa(empresa.value.Id_Empresa, formData);
+                await empresas.fetchEmpresas();
+                toast.add({ severity: 'success', summary: 'Actualizada', detail: 'Empresa actualizada correctamente', life: 3000 });
+            } else {
+                await empresas.addEmpresa(formData);
+                await empresas.fetchEmpresas();
+                toast.add({ severity: 'success', summary: 'Registrada', detail: 'Empresa registrada correctamente', life: 3000 });
+            }
+
+            empresaDialog.value = false;
+            empresa.value = {};
+            isEditMode.value = false;
+        } catch (error) {
+            console.error('Error al guardar empresa:', error);
+            toast.add({ severity: 'error', summary: 'Error', detail: 'No se pudo guardar la empresa', life: 4000 });
+        }
     }
 }
 
-function editProduct(prod) {
-    product.value = { ...prod };
-    productDialog.value = true;
+
+function confirmDeleteEmpresa(emp) {
+    empresa.value = emp;
+    deleteEmpresaDialog.value = true;
 }
 
-function confirmDeleteProduct(prod) {
-    product.value = prod;
-    deleteProductDialog.value = true;
+function deleteEmpresa() {
+    empresas.value = empresas.value.filter((val) => val.id !== empresa.value.id);
+    deleteEmpresaDialog.value = false;
+    empresa.value = {};
+    toast.add({ severity: 'success', summary: 'Correcto', detail: 'Empresa eliminada', life: 3000 });
 }
 
-function deleteProduct() {
-    products.value = products.value.filter((val) => val.id !== product.value.id);
-    deleteProductDialog.value = false;
-    product.value = {};
-    toast.add({ severity: 'success', summary: 'Successful', detail: 'Product Deleted', life: 3000 });
+function confirmDeleteSelected() {
+    deleteEmpresasDialog.value = true;
+}
+
+function deleteSelectedEmpresas() {
+    empresas.value = empresas.value.filter((val) => !selectedEmpresas.value.includes(val));
+    deleteEmpresasDialog.value = false;
+    selectedEmpresas.value = null;
+    toast.add({ severity: 'success', summary: 'Correcto', detail: 'Empresas eliminadas', life: 3000 });
 }
 
 function findIndexById(id) {
-    let index = -1;
-    for (let i = 0; i < products.value.length; i++) {
-        if (products.value[i].id === id) {
-            index = i;
-            break;
-        }
-    }
-
-    return index;
-}
-
-function createId() {
-    let id = '';
-    var chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
-    for (var i = 0; i < 5; i++) {
-        id += chars.charAt(Math.floor(Math.random() * chars.length));
-    }
-    return id;
+    return empresas.value.findIndex((emp) => emp.id === id);
 }
 
 function exportCSV() {
     dt.value.exportCSV();
 }
+const fileInput = ref(null);
 
-function confirmDeleteSelected() {
-    deleteProductsDialog.value = true;
+function triggerFileInput() {
+    fileInput.value?.click();
 }
 
-function deleteSelectedProducts() {
-    products.value = products.value.filter((val) => !selectedProducts.value.includes(val));
-    deleteProductsDialog.value = false;
-    selectedProducts.value = null;
-    toast.add({ severity: 'success', summary: 'Successful', detail: 'Products Deleted', life: 3000 });
-}
-
-function getStatusLabel(status) {
-    switch (status) {
-        case 'INSTOCK':
-            return 'success';
-
-        case 'LOWSTOCK':
-            return 'warn';
-
-        case 'OUTOFSTOCK':
-            return 'danger';
-
-        default:
-            return null;
+function handleImageUpload(event) {
+    const file = event.target.files[0];
+    if (file && (file.type === 'image/png' || file.type === 'image/jpeg')) {
+        empresa.value.logoFile = file;
+        empresa.value.logoPreview = URL.createObjectURL(file);
+    } else {
+        toast.add({ severity: 'warn', summary: 'Archivo inválido', detail: 'Solo se permiten imágenes PNG o JPG', life: 3000 });
     }
 }
+
+function removeLogo() {
+    empresa.value.logoFile = null;
+    empresa.value.logoPreview = null;
+    if (fileInput.value) fileInput.value.value = '';
+}
+
+function getLogo(empresa) {
+    if (empresa.multimedia && empresa.multimedia.length > 0) {
+        return `http://sistema-bolsa-de-trabajo-backend.test/${empresa.multimedia[0].direccion}`;
+    }
+    return 'https://via.placeholder.com/64'; // imagen por defecto si no hay logo
+}
+
+
 </script>
 
 <template>
-    <div>
-        <div class="card">
-            <Toolbar class="mb-6">
-                <template #start>
-                    <Button label="New" icon="pi pi-plus" severity="secondary" class="mr-2" @click="openNew" />
-                    <Button label="Delete" icon="pi pi-trash" severity="secondary" @click="confirmDeleteSelected" :disabled="!selectedProducts || !selectedProducts.length" />
+    <div class="card">
+        <Toolbar class="mb-4">
+            <template #start>
+                <Button label="Nueva Empresa" icon="pi pi-plus" @click="openNew" class="mr-2" />
+                <Button label="Eliminar" icon="pi pi-trash" @click="confirmDeleteSelected"
+                    :disabled="!selectedEmpresas || !selectedEmpresas.length" />
+            </template>
+            <template #end>
+                <Button label="Exportar" icon="pi pi-upload" @click="exportCSV" />
+            </template>
+        </Toolbar>
+
+        <DataTable ref="dt" v-model:selection="selectedEmpresas" :value="empresas.empresas" dataKey="id"
+            :paginator="true" :rows="10" :filters="filters"
+            currentPageReportTemplate="Mostrando {first} a {last} de {totalRecords} empresas">
+            <template #header>
+                <div class="flex justify-between items-center">
+                    <h4 class="m-0">Gestión de Empresas</h4>
+                    <span class="p-input-icon-left">
+                        <i class="pi pi-search mr-1" />
+
+                        <InputText v-model="filters['global'].value" placeholder="Buscar..." />
+                    </span>
+                </div>
+            </template>
+
+            <Column selectionMode="multiple" style="width: 3rem" />
+            <Column field="Id_Empresa" header="ID Empresa" sortable />
+            <Column field="Nombre" header="Nombre" sortable />
+            <Column field="Sector" header="Sector" sortable />
+            <Column header="Logo">
+                <template #body="slotProps">
+                    <img :src="getLogo(slotProps.data)" alt="Logo" class="rounded" style="width: 64px" />
                 </template>
-
-                <template #end>
-                    <Button label="Export" icon="pi pi-upload" severity="secondary" @click="exportCSV($event)" />
+            </Column>
+            <Column field="Correo" header="Correo" />
+            <Column field="Direccion" header="Dirección" />
+            <Column field="Contacto" header="Contacto" />
+            <Column field="Direccion_web" header="Web" />
+            <Column :exportable="false">
+                <template #body="slotProps">
+                    <Button icon="pi pi-pencil" outlined rounded class="mr-2" @click="editEmpresa(slotProps.data)" />
+                    <Button icon="pi pi-trash" outlined rounded severity="danger"
+                        @click="confirmDeleteEmpresa(slotProps.data)" />
                 </template>
-            </Toolbar>
+            </Column>
+        </DataTable>
 
-            <DataTable
-                ref="dt"
-                v-model:selection="selectedProducts"
-                :value="products"
-                dataKey="id"
-                :paginator="true"
-                :rows="10"
-                :filters="filters"
-                paginatorTemplate="FirstPageLink PrevPageLink PageLinks NextPageLink LastPageLink CurrentPageReport RowsPerPageDropdown"
-                :rowsPerPageOptions="[5, 10, 25]"
-                currentPageReportTemplate="Showing {first} to {last} of {totalRecords} products"
-            >
-                <template #header>
-                    <div class="flex flex-wrap gap-2 items-center justify-between">
-                        <h4 class="m-0">Manage Products</h4>
-                        <IconField>
-                            <InputIcon>
-                                <i class="pi pi-search" />
-                            </InputIcon>
-                            <InputText v-model="filters['global'].value" placeholder="Search..." />
-                        </IconField>
+        <!-- Diálogo Crear / Editar -->
+        <Dialog v-model:visible="empresaDialog" header="Datos de Empresa" :modal="true" :style="{ width: '500px' }">
+            <div class="grid grid-cols-1 gap-4">
+                <div>
+                    <label>Nombre</label>
+                    <InputText v-model="empresa.Nombre" class="w-full" :invalid="submitted && !empresa.Nombre" />
+                    <small v-if="submitted && !empresa.Nombre" class="text-red-500">Nombre requerido</small>
+                </div>
+
+                <div><label>Sector</label>
+                    <InputText v-model="empresa.Sector" class="w-full" />
+                </div>
+
+                <!-- Subida de imagen -->
+                <div>
+                    <label class="font-bold mb-2 block">Logo (PNG/JPG)</label>
+
+                    <div class="border-2 border-dashed border-gray-400 rounded-xl p-4 flex flex-col items-center justify-center text-center cursor-pointer hover:border-blue-400 transition"
+                        @click="triggerFileInput">
+                        <i class="pi pi-image text-4xl mb-2 text-gray-500" />
+                        <span class="text-gray-600">Haz clic aquí para seleccionar una imagen</span>
+                        <small class="text-gray-400">Formatos permitidos: .png, .jpg</small>
+                        <input type="file" ref="fileInput"  accept="image/png, image/jpeg" @change="handleImageUpload"
+                            class="hidden" />
                     </div>
-                </template>
 
-                <Column selectionMode="multiple" style="width: 3rem" :exportable="false"></Column>
-                <Column field="code" header="Code" sortable style="min-width: 12rem"></Column>
-                <Column field="name" header="Name" sortable style="min-width: 16rem"></Column>
-                <Column header="Image">
-                    <template #body="slotProps">
-                        <img :src="`https://primefaces.org/cdn/primevue/images/product/${slotProps.data.image}`" :alt="slotProps.data.image" class="rounded" style="width: 64px" />
-                    </template>
-                </Column>
-                <Column field="price" header="Price" sortable style="min-width: 8rem">
-                    <template #body="slotProps">
-                        {{ formatCurrency(slotProps.data.price) }}
-                    </template>
-                </Column>
-                <Column field="category" header="Category" sortable style="min-width: 10rem"></Column>
-                <Column field="rating" header="Reviews" sortable style="min-width: 12rem">
-                    <template #body="slotProps">
-                        <Rating :modelValue="slotProps.data.rating" :readonly="true" />
-                    </template>
-                </Column>
-                <Column field="inventoryStatus" header="Status" sortable style="min-width: 12rem">
-                    <template #body="slotProps">
-                        <Tag :value="slotProps.data.inventoryStatus" :severity="getStatusLabel(slotProps.data.inventoryStatus)" />
-                    </template>
-                </Column>
-                <Column :exportable="false" style="min-width: 12rem">
-                    <template #body="slotProps">
-                        <Button icon="pi pi-pencil" outlined rounded class="mr-2" @click="editProduct(slotProps.data)" />
-                        <Button icon="pi pi-trash" outlined rounded severity="danger" @click="confirmDeleteProduct(slotProps.data)" />
-                    </template>
-                </Column>
-            </DataTable>
-        </div>
-
-        <Dialog v-model:visible="productDialog" :style="{ width: '450px' }" header="Product Details" :modal="true">
-            <div class="flex flex-col gap-6">
-                <img v-if="product.image" :src="`https://primefaces.org/cdn/primevue/images/product/${product.image}`" :alt="product.image" class="block m-auto pb-4" />
-                <div>
-                    <label for="name" class="block font-bold mb-3">Name</label>
-                    <InputText id="name" v-model.trim="product.name" required="true" autofocus :invalid="submitted && !product.name" fluid />
-                    <small v-if="submitted && !product.name" class="text-red-500">Name is required.</small>
-                </div>
-                <div>
-                    <label for="description" class="block font-bold mb-3">Description</label>
-                    <Textarea id="description" v-model="product.description" required="true" rows="3" cols="20" fluid />
-                </div>
-                <div>
-                    <label for="inventoryStatus" class="block font-bold mb-3">Inventory Status</label>
-                    <Select id="inventoryStatus" v-model="product.inventoryStatus" :options="statuses" optionLabel="label" placeholder="Select a Status" fluid></Select>
-                </div>
-
-                <div>
-                    <span class="block font-bold mb-4">Category</span>
-                    <div class="grid grid-cols-12 gap-4">
-                        <div class="flex items-center gap-2 col-span-6">
-                            <RadioButton id="category1" v-model="product.category" name="category" value="Accessories" />
-                            <label for="category1">Accessories</label>
-                        </div>
-                        <div class="flex items-center gap-2 col-span-6">
-                            <RadioButton id="category2" v-model="product.category" name="category" value="Clothing" />
-                            <label for="category2">Clothing</label>
-                        </div>
-                        <div class="flex items-center gap-2 col-span-6">
-                            <RadioButton id="category3" v-model="product.category" name="category" value="Electronics" />
-                            <label for="category3">Electronics</label>
-                        </div>
-                        <div class="flex items-center gap-2 col-span-6">
-                            <RadioButton id="category4" v-model="product.category" name="category" value="Fitness" />
-                            <label for="category4">Fitness</label>
-                        </div>
+                    <div v-if="empresa.logoPreview" class="mt-4 flex flex-col items-center gap-2">
+                        <img :src="empresa.logoPreview" alt="Vista previa del logo"
+                            class="rounded-xl shadow-md border border-gray-300"
+                            style="max-width: 150px; max-height: 150px;" />
+                        <Button label="Eliminar imagen" icon="pi pi-times" severity="danger" size="small"
+                            @click="removeLogo" />
                     </div>
                 </div>
 
-                <div class="grid grid-cols-12 gap-4">
-                    <div class="col-span-6">
-                        <label for="price" class="block font-bold mb-3">Price</label>
-                        <InputNumber id="price" v-model="product.price" mode="currency" currency="USD" locale="en-US" fluid />
-                    </div>
-                    <div class="col-span-6">
-                        <label for="quantity" class="block font-bold mb-3">Quantity</label>
-                        <InputNumber id="quantity" v-model="product.quantity" integeronly fluid />
-                    </div>
+                <div><label>Correo</label>
+                    <InputText v-model="empresa.Correo" class="w-full" />
+                </div>
+                <div><label>Dirección</label>
+                    <InputText v-model="empresa.Direccion" class="w-full" />
+                </div>
+                <div><label>Contacto</label>
+                    <InputText v-model="empresa.Contacto" class="w-full" />
+                </div>
+                <div><label>Web</label>
+                    <InputText v-model="empresa.Direccion_Web" class="w-full" />
                 </div>
             </div>
 
             <template #footer>
-                <Button label="Cancel" icon="pi pi-times" text @click="hideDialog" />
-                <Button label="Save" icon="pi pi-check" @click="saveProduct" />
+                <Button label="Cancelar" icon="pi pi-times" text @click="hideDialog" />
+                <Button label="Guardar" icon="pi pi-check" @click="saveEmpresa" />
             </template>
         </Dialog>
 
-        <Dialog v-model:visible="deleteProductDialog" :style="{ width: '450px' }" header="Confirm" :modal="true">
-            <div class="flex items-center gap-4">
-                <i class="pi pi-exclamation-triangle !text-3xl" />
-                <span v-if="product"
-                    >Are you sure you want to delete <b>{{ product.name }}</b
-                    >?</span
-                >
-            </div>
+        <!-- Diálogo Confirmar Eliminación Individual -->
+        <Dialog v-model:visible="deleteEmpresaDialog" header="Confirmar" :modal="true" :style="{ width: '400px' }">
+            <span>¿Estás seguro de eliminar <b>{{ empresa.nombre }}</b>?</span>
             <template #footer>
-                <Button label="No" icon="pi pi-times" text @click="deleteProductDialog = false" />
-                <Button label="Yes" icon="pi pi-check" @click="deleteProduct" />
+                <Button label="No" icon="pi pi-times" text @click="deleteEmpresaDialog = false" />
+                <Button label="Sí" icon="pi pi-check" @click="deleteEmpresa" />
             </template>
         </Dialog>
 
-        <Dialog v-model:visible="deleteProductsDialog" :style="{ width: '450px' }" header="Confirm" :modal="true">
-            <div class="flex items-center gap-4">
-                <i class="pi pi-exclamation-triangle !text-3xl" />
-                <span v-if="product">Are you sure you want to delete the selected products?</span>
-            </div>
+        <!-- Diálogo Confirmar Eliminación Múltiple -->
+        <Dialog v-model:visible="deleteEmpresasDialog" header="Confirmar" :modal="true" :style="{ width: '400px' }">
+            <span>¿Estás seguro de eliminar las empresas seleccionadas?</span>
             <template #footer>
-                <Button label="No" icon="pi pi-times" text @click="deleteProductsDialog = false" />
-                <Button label="Yes" icon="pi pi-check" text @click="deleteSelectedProducts" />
+                <Button label="No" icon="pi pi-times" text @click="deleteEmpresasDialog = false" />
+                <Button label="Sí" icon="pi pi-check" text @click="deleteSelectedEmpresas" />
             </template>
         </Dialog>
     </div>

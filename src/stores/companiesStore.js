@@ -1,0 +1,36 @@
+import { defineStore } from 'pinia';
+import companieService from '@/services/comapniesServices'; 
+
+export const useEmpresaStore = defineStore('empresa', {
+    state: () => ({
+        empresas: [],
+        loading: false,
+        error: null
+    }),
+
+    actions: {
+        async fetchEmpresas() {
+            this.loading = true;
+            try {
+                const response = await companieService.getAll();
+                this.empresas = response.data.companys;
+            } catch (error) {
+                this.error = error;
+                console.error('Error al cargar empresas:', error);
+            } finally {
+                this.loading = false;
+            }
+        },
+
+        async addEmpresa(data) {
+            try {
+                const response = await companieService.create(data);
+                this.empresas.push(response.data);
+                return response.data;
+            } catch (error) {
+                throw error;
+            }
+        }
+    }
+});
+

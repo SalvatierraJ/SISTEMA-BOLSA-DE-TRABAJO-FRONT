@@ -1,11 +1,7 @@
 import axios from 'axios';
 
 const api = axios.create({
-  baseURL: 'http://sistema-bolsa-de-trabajo-backend.test/api', // Cambia a la URL del backend
-  headers: {
-    'Content-Type': 'application/json',
-    Accept: 'application/json',
-  },
+  baseURL: 'http://sistema-bolsa-de-trabajo-backend.test/api'
 });
 
 // Interceptor para agregar token JWT si existe

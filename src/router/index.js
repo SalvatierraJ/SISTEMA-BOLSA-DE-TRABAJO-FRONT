@@ -30,8 +30,9 @@ const routes = [
   {
     path: "/",
     component: MainLayout,
+    meta: { title: "Inicio", layout:"public" },
     children: [
-      { path: "", component: Home, meta: { title: "Inicio" } },
+      { path: "/", component: Home, meta: { title: "Inicio" } },
       {
         path: "internships",
         component: Internships,
@@ -67,7 +68,7 @@ const routes = [
   {
     path: "/admin",
     component: AppLayout,
-    meta: { title: "Administración" },
+    meta: { title: "Administracion", layout:"admin" },
     children: [
       {
         path: "/admin",
