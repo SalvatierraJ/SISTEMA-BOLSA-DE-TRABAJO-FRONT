@@ -1,5 +1,39 @@
-# Vue 3 + Vite
+# 🚀 Plataforma de Pasantías UTEPSA
 
-This template should help get you started developing with Vue 3 in Vite. The template uses Vue 3 `<script setup>` SFCs, check out the [script setup docs](https://v3.vuejs.org/api/sfc-script-setup.html#sfc-script-setup) to learn more.
+**Desarrollado con pasión por el equipo:**  
+Javier, Benjamin, Saúl, Lucas y Hans 💻✨
 
-Learn more about IDE Support for Vue in the [Vue Docs Scaling up Guide](https://vuejs.org/guide/scaling-up/tooling.html#ide-support).
+---
+
+## 📌 Descripción del Proyecto
+Sistema web para la gestión de pasantías académicas que permite:
+- **Estudiantes**: 
+  - Registrarse y crear curriculums personalizados
+  - Buscar y postular a pasantías disponibles
+  - Seguir el estado de sus aplicaciones
+  
+- **Administradores**:
+  - Gestionar empresas registradas
+  - Administrar usuarios y permisos
+  - Publicar y editar convocatorias de pasantías
+  - Generar reportes estadísticos
+
+---
+
+## 🛠️ Funcionalidades Clave
+✅ Sistema de autenticación segura  
+✅ Panel administrativo completo  
+✅ Búsqueda inteligente de pasantías  
+✅ Gestión de perfiles dinámicos  
+✅ Sistema de notificaciones integrado  
+
+---
+
+## 📄 Licencia
+Proyecto académico desarrollado para la Universidad UTEPSA  
+© 2025 - Todos los derechos reservados
+
+---
+
+**✨ ¡Gracias por ser parte de este viaje tecnológico!**  
+*"Lo imposible solo toma un poco más de tiempo"* 🧠💻

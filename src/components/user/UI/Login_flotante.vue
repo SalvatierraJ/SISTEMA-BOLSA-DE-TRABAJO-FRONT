@@ -51,15 +51,21 @@
 </template>
   
   <script setup>
+  const props = defineProps(
+    {isLog: Boolean, buttonLogin: String}
+  );
   import { ref } from 'vue';
   import { useAuthStore } from '@/stores/auth';
-  import { useRouter } from 'vue-router';
   const Usuario = ref('');
   const Clave = ref('');
   const error = ref('');
   const router = useRouter();
   const auth = useAuthStore();
   const isLoading = ref(false);
+  import { useRouter } from 'vue-router';
+  const route = useRouter(); // Importar el enrutador para redirigir después del login
+  const emit = defineEmits(['update:isLog', 'update:buttonLogin', 'close']); // Emitir evento para actualizar `isLog`
+
   
   // Función para manejar el intento de login
   const handleLogin = async () => {
@@ -68,7 +74,16 @@
   
     try {
       await auth.login(Usuario.value, Clave.value);
-      alert(`Accediendo como: ${Usuario.value}`);
+      Usuario.value = "";
+      Clave.value = "";
+      if(localStorage.getItem('rol') == "admin") {
+        route.push('/admin');
+      }
+      emit('update:isLog', true);
+      emit('update:buttonLogin', "log out");
+
+
+
       // router.push('/dashboard');
     } catch (err) {
       error.value = err;
@@ -82,7 +97,6 @@
     console.log('El usuario olvidó la contraseña.');
     alert('Funcionalidad de recuperar contraseña no implementada aún.');
   };
-  const emit = defineEmits(['close']);
   </script>
   
   <style scoped></style>

@@ -1,8 +1,12 @@
 <template>
-  <h2 class="text-4xl font-bold text-gray-800 text-center mb-12">📢 Pasantías Disponibles</h2>
-  <div class="bg-gray-200 py-10">
+  <h2 class="text-4xl font-bold text-gray-800 text-center mb-12">
+    📢 Pasantías Disponibles
+  </h2>
+  <div class=" py-10">
     <!-- Contenedor del Carrusel -->
-    <div class="relative w-full max-w-screen-lg lg:max-w-screen-xl mx-auto overflow-hidden h-3/4 flex items-center px-4 sm:px-6 lg:px-8">
+    <div
+      class="relative w-full max-w-screen-lg lg:max-w-screen-xl mx-auto overflow-hidden h-3/4 flex items-center px-4 sm:px-6 lg:px-8"
+    >
       <!-- Flechas de navegación -->
       <button
         class="absolute left-2 sm:left-4 top-1/2 transform -translate-y-1/2 bg-gray-300 p-2 sm:p-3 rounded-full shadow hover:bg-gray-400 border-none"
@@ -30,15 +34,23 @@
           :class="isMobile ? 'w-full' : 'w-1/4'"
         >
           <img
-            :src="internship.image || 'https://source.unsplash.com/500x300/?technology,office'"
+            :src="
+              internship.image ||
+              'https://source.unsplash.com/500x300/?technology,office'
+            "
             alt="Imagen Pasantía"
             class="w-full h-48 object-cover"
           />
           <div class="p-5">
-            <h6 class="text-blue-500 font-semibold uppercase text-sm mb-2">Oportunidad de Pasantía</h6>
-            <h4 class="text-xl font-bold text-gray-900 mb-4">{{ internship.Category }}</h4>
+            <h6 class="text-blue-500 font-semibold uppercase text-sm mb-2">
+              Oportunidad de Pasantía
+            </h6>
+            <h4 class="text-xl font-bold text-gray-900 mb-4">
+              {{ internship.Category }}
+            </h4>
             <p class="text-gray-600 text-base leading-relaxed mb-2">
-              Aplica tus conocimientos en {{ internship.Title }}. {{ internship.Location }}.
+              Aplica tus conocimientos en {{ internship.Title }}.
+              {{ internship.Location }}.
             </p>
             <a
               href="#"
@@ -66,10 +78,10 @@ export default {
   },
   computed: {
     visibleInternships() {
-      return [
-        ...this.internships,
-        ...this.internships.slice(0, 3),
-      ].slice(this.currentIndex, this.currentIndex + 3);
+      return [...this.internships, ...this.internships.slice(0, 3)].slice(
+        this.currentIndex,
+        this.currentIndex + 3
+      );
     },
   },
   mounted() {

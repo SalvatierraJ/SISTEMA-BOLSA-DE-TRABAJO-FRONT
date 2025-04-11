@@ -29,7 +29,7 @@
             Existen 20 pasantías disponibles:
           </p>
           <div
-            class="grid grid-cols-1 p-4 overflow-hidden sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4">
+            class="grid md:grid-cols-3 gap-8 p-4 overflow-hidden">
             <InternshipCard v-for="internship in allInterships" :key="internship.id" :internship="internship"
               class="animate-fadeIn" />
           </div>
@@ -66,7 +66,7 @@ export default {
   data() {
     return {
       allInterships: [],
-      itemsPerPage: 12, // 3 filas x 4 columnas en pantallas grandes
+      itemsPerPage: 10, // 3 filas x 4 columnas en pantallas grandes
       currentPage: 1
     };
   },

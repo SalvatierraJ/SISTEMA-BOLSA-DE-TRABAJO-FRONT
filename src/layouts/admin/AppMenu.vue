@@ -4,6 +4,7 @@ import { useRoute } from 'vue-router';
 import { useAuthStore } from '@/stores/auth';
 import AppMenuItem from './AppMenuItem.vue';
 import { useToast } from 'primevue/usetoast';
+
 const router = useRoute();
 const auth = useAuthStore();
 const logoutDialog = ref(false);
@@ -44,13 +45,27 @@ const model = ref([
             { label: 'Actualizar Empresa', icon: 'pi pi-fw pi-pencil', to: '/empresa/actualizar' }
         ]
     },
+
+    {
+        label: 'Trabajos',
+        icon: 'pi pi-fw pi-briefcase',
+        items:[
+            { label: 'Lista General', icon: 'pi pi-fw pi-list', to: '/Trabajos'}
+        ]
+    },
     {
         label: 'Usuario',
         icon: 'pi pi-fw pi-user',
         items: [
+<<<<<<< HEAD
             { label: 'LogOut', icon: 'pi pi-fw pi-sign-out', command: () => showLogoutDialog() },
+=======
+        { label: 'Lista General', icon: 'pi pi-fw pi-list', to: '/Usuarios' },
+            {label: 'LogOut', icon: 'pi pi-fw pi-sign-out', to: '/logout'},
+>>>>>>> f799cd321edb67f9a11648def99efe3302cf7ed9
         ]
     }
+
 ]);
 
 
