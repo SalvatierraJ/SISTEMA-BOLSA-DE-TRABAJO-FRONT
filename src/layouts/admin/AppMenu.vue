@@ -57,12 +57,7 @@ const model = ref([
         label: 'Usuario',
         icon: 'pi pi-fw pi-user',
         items: [
-<<<<<<< HEAD
             { label: 'LogOut', icon: 'pi pi-fw pi-sign-out', command: () => showLogoutDialog() },
-=======
-        { label: 'Lista General', icon: 'pi pi-fw pi-list', to: '/Usuarios' },
-            {label: 'LogOut', icon: 'pi pi-fw pi-sign-out', to: '/logout'},
->>>>>>> f799cd321edb67f9a11648def99efe3302cf7ed9
         ]
     }
 
