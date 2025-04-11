@@ -23,9 +23,7 @@ const model = ref([
         label: 'Trabajos',
         icon: 'pi pi-fw pi-briefcase',
         items:[
-            { label: 'Lista General', icon: 'pi pi-fw pi-list', to: '/Trabajos'},
-            { label: 'Crear Trabajo', icon: 'pi pi-fw pi-plus', to: '/Trabajos/crear' },
-            { label: 'Actualizar Trabajo', icon: 'pi pi-fw pi-pencil', to: '/Trabajos/actualizar' }
+            { label: 'Lista General', icon: 'pi pi-fw pi-list', to: '/Trabajos'}
         ]
     },
     {
