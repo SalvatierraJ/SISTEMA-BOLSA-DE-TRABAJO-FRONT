@@ -29,7 +29,8 @@
     <!-- Mostrar el componente de Login con una transición -->
     <div class="flex justify-end">
       <transition name="fade">
-        <Login :isLog="isLog" @update:isLog="isLog = $event"
+        <Login :isLog="isLog"   @update:buttonLogin="buttonLogin = $event"
+        @update:isLog="isLog = $event"
           v-show="isLogin" 
           class="absolute z-10 flex mt-0.5 px-10 bg-white shadow-2xl
                  md:right-0 
@@ -108,6 +109,16 @@ export default {
     toggleMenu() {
       this.isMenuOpen = !this.isMenuOpen; 
     },
+    change(){
+      if (localStorage.getItem('token') !== null) { 
+      this.isLog = true;
+      this.buttonLogin = 'Log out';
+    }
+    else {
+      this.isLog = false;
+      this.buttonLogin = 'Login';
+    }
+    },
     toggleLogin() {
       this.isLogin = !this.isLogin;
 
@@ -146,7 +157,7 @@ export default {
     const router = useRouter();
     
     document.addEventListener('click', this.handleClickOutside);
-
+    document.addEventListener('storage', this.change);
     if (localStorage.getItem('token') !== null) { 
       this.isLog = true;
       this.buttonLogin = 'Log out';

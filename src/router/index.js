@@ -1,8 +1,10 @@
 import { createRouter, createWebHistory } from "vue-router";
 //Layouts
 import MainLayout from "@/layouts/MainLayout.vue";
-//import AdminLayout from '@/layouts/AdminLayout.vue';
-//User
+//Admin Layout
+import AppLayout from "@/layouts/admin/AppLayout.vue";
+
+//User Pages
 import Home from "@/pages/user/Home.vue";
 import Internships from "@/pages/user/Internships.vue";
 import InternshipDetail from "@/pages/user/InternshipDetail.vue";
@@ -12,18 +14,13 @@ import FAQ from "@/components/user/UI/FAQ.vue";
 import Curriculum from "@/pages/user/Curriculum.vue";
 import Testimonials from "@/components/user/UI/TestimonialsPage.vue";
 import Profile from "@/pages/user/Profile.vue";
-import { useAuthStore } from "@/stores/auth.js"; // Importa el store de auth
-//ADM
-import AppLayout from "@/layouts/admin/AppLayout.vue";
-
-//Testeo
 import Test from "@/pages/test.vue";
 
-// Puedes descomentar e importar los demás igual
-//import Curriculum from '@/components/admin/UI/Curriculum.vue';
-// import Login from '@/login/P_Login.vue';
-
-// import Resume from '@/pages/resume/P_Resume.vue';
+//Admin Pages
+import Dashboard from "@/pages/admin/Admin.vue";
+import CompaniesAdmin from "@/pages/admin/companies.vue";
+import JobsAdmin from "@/pages/admin/Jobs.vue";
+import UsersAdmin from "@/pages/admin/users.vue";
 
 const routes = [
   {
@@ -66,27 +63,35 @@ const routes = [
   {
     path: "/admin",
     component: AppLayout,
-    meta: { title: "Administración" },
+    meta: {
+      title: "Administración",
+      requiresAuth: true,
+      allowedRoles: ["admin"],
+    }, // Requiere autenticación y rol admin
     children: [
       {
-        path: "/admin",
+        path: "",
         name: "dashboard",
-        component: () => import("@/pages/admin/Admin.vue"),
+        component: Dashboard,
+        meta: { title: "Dashboard" },
       },
       {
-        path: "/Empresas",
+        path: "empresas",
         name: "Empresas",
-        component: () => import("@/pages/admin/companies.vue"),
+        component: CompaniesAdmin,
+        meta: { title: "Empresas" },
       },
       {
-        path: "/Trabajos",
+        path: "trabajos",
         name: "Trabajos",
-        component: () => import("@/pages/admin/Jobs.vue"),
+        component: JobsAdmin,
+        meta: { title: "Trabajos" },
       },
       {
-        path: "/Usuarios",
+        path: "usuarios",
         name: "Usuarios",
-        component: () => import("@/pages/admin/users.vue"),
+        component: UsersAdmin,
+        meta: { title: "Usuarios" },
       },
     ],
   },
@@ -99,36 +104,26 @@ const router = createRouter({
 
 router.beforeEach(async (to, from, next) => {
   document.title = to.meta.title || "Bolsa de Trabajo Utepsa";
+
   const requiresAuth = to.matched.some((record) => record.meta.requiresAuth);
   const isAuthenticated = localStorage.getItem("token") !== null;
-  const rol =
-    localStorage.getItem("rol") !== null ? localStorage.getItem("rol") : null;
-  //verifica si necesita admin
+  const userRole = localStorage.getItem("rol");
+
+  // Verifica si la ruta requiere autenticación y si el usuario no está autenticado
   if (requiresAuth && !isAuthenticated) {
-    return next("/");
+    return next("/"); // Redirige a la página de login si no está autenticado
   }
-  let userRole = null;
-  if (isAuthenticated) {
-    const auth = useAuthStore();
-    // Se asume que fetchUser es asíncrono y retorna un objeto con datos (por ejemplo, { data: { rol } }).
-    try {
-      userRole = localStorage.getItem("rol");
-    } catch (error) {
-      console.error("Error al obtener los datos del usuario", error);
-      // En caso de error, se puede redirigir a login o simplemente limpiar la sesión.
-      return next("/");
-    }
-  }
+
   // Verifica si la ruta tiene restricciones de rol
   const allowedRoles = to.meta.allowedRoles;
   if (allowedRoles && allowedRoles.length > 0) {
-    // Si no hay rol o el rol del usuario no está en la lista permitida, redirige
+    // Si el rol no está en la lista permitida, redirige al home o a una página de "acceso denegado"
     if (!userRole || !allowedRoles.includes(userRole)) {
       return next("/"); // O redirigir a una página de "acceso denegado"
     }
   }
 
-  // Si pasa todas las validaciones, continúa la navegación
+  // Si todo está bien, continúa con la navegación
   return next();
 });
 

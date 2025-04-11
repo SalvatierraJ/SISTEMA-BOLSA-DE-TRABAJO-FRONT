@@ -52,7 +52,7 @@
   
   <script setup>
   const props = defineProps(
-    {isLog: Boolean}
+    {isLog: Boolean, buttonLogin: String}
   );
   import { ref } from 'vue';
   import { useAuthStore } from '@/stores/auth';
@@ -64,7 +64,7 @@
   const isLoading = ref(false);
   import { useRouter } from 'vue-router';
   const route = useRouter(); // Importar el enrutador para redirigir después del login
-  const emit = defineEmits(['update:isLog', 'close']); // Emitir evento para actualizar `isLog`
+  const emit = defineEmits(['update:isLog', 'update:buttonLogin', 'close']); // Emitir evento para actualizar `isLog`
 
   
   // Función para manejar el intento de login
@@ -74,10 +74,14 @@
   
     try {
       await auth.login(Usuario.value, Clave.value);
+      Usuario.value = "";
+      Clave.value = "";
       if(localStorage.getItem('rol') == "admin") {
         route.push('/admin');
       }
       emit('update:isLog', true);
+      emit('update:buttonLogin', "log out");
+
 
 
       // router.push('/dashboard');
