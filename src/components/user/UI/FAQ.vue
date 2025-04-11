@@ -1,6 +1,6 @@
 <template>
-    <div class="my-8">
-      <h2 class="text-2xl font-bold text-center mb-4">Preguntas Frecuentes</h2>
+    <div class="my-8 ">
+      <h2 class=" text-2xl font-bold text-center mb-4">Preguntas Frecuentes</h2>
       <div class="space-y-4">
         <div 
           v-for="(faq, index) in faqs" 

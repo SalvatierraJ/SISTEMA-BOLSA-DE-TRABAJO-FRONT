@@ -2,7 +2,7 @@
   <h2 class="text-4xl font-bold text-gray-800 text-center mb-12">
     📢 Pasantías Disponibles
   </h2>
-  <div class="bg-gray-200 py-10">
+  <div class=" py-10">
     <!-- Contenedor del Carrusel -->
     <div
       class="relative w-full max-w-screen-lg lg:max-w-screen-xl mx-auto overflow-hidden h-3/4 flex items-center px-4 sm:px-6 lg:px-8"
