@@ -12,10 +12,9 @@ import FAQ from "@/components/user/UI/FAQ.vue";
 import Curriculum from "@/pages/user/Curriculum.vue";
 import Testimonials from "@/components/user/UI/TestimonialsPage.vue";
 import Profile from "@/pages/user/Profile.vue";
-
+import { useAuthStore } from "@/stores/auth.js"; // Importa el store de auth
 //ADM
 import AppLayout from "@/layouts/admin/AppLayout.vue";
-
 
 //Testeo
 import Test from "@/pages/test.vue";
@@ -75,20 +74,20 @@ const routes = [
         component: () => import("@/pages/admin/Admin.vue"),
       },
       {
-        path:"/Empresas",
-        name:"Empresas",
-        component:()=> import("@/pages/admin/companies.vue")
+        path: "/Empresas",
+        name: "Empresas",
+        component: () => import("@/pages/admin/companies.vue"),
       },
       {
         path: "/Trabajos",
         name: "Trabajos",
-        component: () => import("@/pages/admin/Jobs.vue")
+        component: () => import("@/pages/admin/Jobs.vue"),
       },
       {
-        path: '/Usuarios',
-        name: 'Usuarios',
-        component: () => import('@/pages/admin/users.vue'),
-      }
+        path: "/Usuarios",
+        name: "Usuarios",
+        component: () => import("@/pages/admin/users.vue"),
+      },
     ],
   },
 ];
@@ -98,9 +97,39 @@ const router = createRouter({
   routes,
 });
 
-router.beforeEach((to, from, next) => {
+router.beforeEach(async (to, from, next) => {
   document.title = to.meta.title || "Bolsa de Trabajo Utepsa";
-  next();
+  const requiresAuth = to.matched.some((record) => record.meta.requiresAuth);
+  const isAuthenticated = localStorage.getItem("token") !== null;
+  const rol =
+    localStorage.getItem("rol") !== null ? localStorage.getItem("rol") : null;
+  //verifica si necesita admin
+  if (requiresAuth && !isAuthenticated) {
+    return next("/");
+  }
+  let userRole = null;
+  if (isAuthenticated) {
+    const auth = useAuthStore();
+    // Se asume que fetchUser es asíncrono y retorna un objeto con datos (por ejemplo, { data: { rol } }).
+    try {
+      userRole = localStorage.getItem("rol");
+    } catch (error) {
+      console.error("Error al obtener los datos del usuario", error);
+      // En caso de error, se puede redirigir a login o simplemente limpiar la sesión.
+      return next("/");
+    }
+  }
+  // Verifica si la ruta tiene restricciones de rol
+  const allowedRoles = to.meta.allowedRoles;
+  if (allowedRoles && allowedRoles.length > 0) {
+    // Si no hay rol o el rol del usuario no está en la lista permitida, redirige
+    if (!userRole || !allowedRoles.includes(userRole)) {
+      return next("/"); // O redirigir a una página de "acceso denegado"
+    }
+  }
+
+  // Si pasa todas las validaciones, continúa la navegación
+  return next();
 });
 
 export default router;

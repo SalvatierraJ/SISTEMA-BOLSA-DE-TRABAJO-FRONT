@@ -1,175 +1,192 @@
 <template>
-    <nav class="bg-white shadow-md md:px-10">
-      <div class="container mx-auto px-3 py-4 flex justify-between items-center">
-        <section class="flex items-center space-x-2">
-          <img src="@/assets/svg/Logo2.svg" alt="logo" class="h-10 w-10 p-0 m-0">
-          <h1 class="text-2xl font-bold text-red-600">Bolsa de Trabajo</h1>
-        </section>
+  <nav class="bg-white shadow-md md:px-10">
+    <div class="container mx-auto px-3 py-4 flex justify-between items-center">
+      <section class="flex items-center space-x-2">
+        <img src="@/assets/svg/Logo2.svg" alt="logo" class="h-10 w-10 p-0 m-0">
+        <h1 class="text-2xl font-bold text-red-600">Bolsa de Trabajo</h1>
+      </section>
   
-        <!-- Botón del menú móvil -->
-        <div class="md:hidden">
-          <button @click="toggleMenu" class="text-black focus:outline-none">
-            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16m-7 6h7"></path>
-            </svg>
-          </button>
-        </div>
-  
-        <!-- Links del menú principal -->
-        <div class="hidden md:flex items-center space-x-4">
-          <router-link to="/" class="text-gray-700 hover:text-blue-600 px-4">Inicio</router-link>
-          <router-link to="/internships" class="text-gray-700 hover:text-blue-600 px-4">Pasantías</router-link>
-          <router-link to="/companies" class="text-gray-700 hover:text-blue-600 px-4">Empresas</router-link>
-          <router-link to="/Profile" class="text-gray-700 hover:text-blue-600 px-4">Perfil</router-link>
-          <router-link to="/curriculum" class="text-gray-700 hover:text-blue-600 px-4">Curriculum</router-link>
-          <!-- <router-link to="/faq" class="text-gray-700 hover:text-blue-600 px-4">FAQ</router-link> -->
-          <a href="#" class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition" @click="toggleLogin" ref="loginButton">Login</a>
-        </div>
+      <!-- Botón del menú móvil -->
+      <div class="md:hidden">
+        <button @click="toggleMenu" class="text-black focus:outline-none">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16m-7 6h7"></path>
+          </svg>
+        </button>
       </div>
   
-      <!-- Mostrar el componente de Login con una transición -->
-      <div class="flex justify-end">
-        <transition name="fade">
-          <Login 
-            v-show="isLogin" 
-            class="absolute z-10 flex mt-0.5 px-10 bg-white shadow-2xl
-                   md:right-0 
-                   max-md:absolute max-md:top-1/3 max-md:left-1/2 max-md:-translate-x-1/2 max-md:-translate-y-1/2 max-md:mx-1" 
-            ref="login" 
-          />
-        </transition>
+      <!-- Links del menú principal -->
+      <div class="hidden md:flex items-center space-x-4">
+        <router-link to="/" class="text-gray-700 hover:text-blue-600 px-4">Inicio</router-link>
+        <router-link to="/internships" class="text-gray-700 hover:text-blue-600 px-4" v-if="isLog">Pasantías</router-link>
+        <router-link to="/companies" class="text-gray-700 hover:text-blue-600 px-4" v-if="isLog">Empresas</router-link>
+        <router-link to="/Profile" class="text-gray-700 hover:text-blue-600 px-4" v-if="isLog">Perfil</router-link>
+        <router-link to="/curriculum" class="text-gray-700 hover:text-blue-600 px-4" v-if="isLog">Curriculum</router-link>
+        <a href="#" class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition" @click="toggleLogin" ref="loginButton">{{buttonLogin}}</a>
       </div>
+    </div>
   
-      <!-- Menú desplegable para móviles -->
-      <transition name="slide-down">
-        <div v-if="isMenuOpen" class="md:hidden absolute top-[60px] left-0 w-full z-50 bg-white shadow-lg">
-          <div class="flex flex-col">
-            <router-link 
-              to="/" 
-              class="flex items-center px-6 py-4 text-gray-700 hover:bg-gray-50 hover:text-blue-600 border-b border-gray-100"
-              @click="toggleMenu"
+    <!-- Mostrar el componente de Login con una transición -->
+    <div class="flex justify-end">
+      <transition name="fade">
+        <Login :isLog="isLog" @update:isLog="isLog = $event"
+          v-show="isLogin" 
+          class="absolute z-10 flex mt-0.5 px-10 bg-white shadow-2xl
+                 md:right-0 
+                 max-md:absolute max-md:top-1/3 max-md:left-1/2 max-md:-translate-x-1/2 max-md:-translate-y-1/2 max-md:mx-1" 
+          ref="login" 
+        />
+      </transition>
+    </div>
+  
+    <!-- Menú desplegable para móviles -->
+    <transition name="slide-down">
+      <div v-if="isMenuOpen" class="md:hidden absolute top-[60px] left-0 w-full z-50 bg-white shadow-lg">
+        <div class="flex flex-col">
+          <router-link 
+            to="/" 
+            class="flex items-center px-6 py-4 text-gray-700 hover:bg-gray-50 hover:text-blue-600 border-b border-gray-100"
+            @click="toggleMenu"
+          >
+            <span class="text-lg">Inicio</span>
+          </router-link>
+          <router-link 
+            to="/internships" 
+            class="flex items-center px-6 py-4 text-gray-700 hover:bg-gray-50 hover:text-blue-600 border-b border-gray-100"
+            @click="toggleMenu" v-if="isLog"
+          >
+            <span class="text-lg">Pasantías</span>
+          </router-link>
+          <router-link 
+            to="/companies" 
+            class="flex items-center px-6 py-4 text-gray-700 hover:bg-gray-50 hover:text-blue-600 border-b border-gray-100"
+            @click="toggleMenu" v-if="isLog"
+          >
+            <span class="text-lg">Empresas</span>
+          </router-link>
+          <router-link 
+            to="/Profile" 
+            class="flex items-center px-6 py-4 text-gray-700 hover:bg-gray-50 hover:text-blue-600 border-b border-gray-100"
+            @click="toggleMenu" v-if="isLog"
+          >
+            <span class="text-lg">Perfil</span>
+          </router-link>
+          <div class="p-4">
+            <a 
+              href="#" 
+              class="block w-full text-center bg-blue-600 text-white py-4 rounded-lg hover:bg-blue-700 text-lg font-medium transition-colors duration-200"
+              @click.prevent="mobileLoginClick"
             >
-              <span class="text-lg">Inicio</span>
-            </router-link>
-            <router-link 
-              to="/internships" 
-              class="flex items-center px-6 py-4 text-gray-700 hover:bg-gray-50 hover:text-blue-600 border-b border-gray-100"
-              @click="toggleMenu"
-            >
-              <span class="text-lg">Pasantías</span>
-            </router-link>
-            <router-link 
-              to="/companies" 
-              class="flex items-center px-6 py-4 text-gray-700 hover:bg-gray-50 hover:text-blue-600 border-b border-gray-100"
-              @click="toggleMenu"
-            >
-              <span class="text-lg">Empresas</span>
-            </router-link>
-            <router-link 
-              to="/Profile" 
-              class="flex items-center px-6 py-4 text-gray-700 hover:bg-gray-50 hover:text-blue-600 border-b border-gray-100"
-              @click="toggleMenu"
-            >
-              <span class="text-lg">Perfil</span>
-            </router-link>
-            <!-- <router-link 
-              to="/faq" 
-              class="flex items-center px-6 py-4 text-gray-700 hover:bg-gray-50 hover:text-blue-600 border-b border-gray-100"
-              @click="toggleMenu"
-            >
-              <span class="text-lg">FAQ</span>
-            </router-link> -->
-            <div class="p-4">
-              <a 
-                href="#" 
-                class="block w-full text-center bg-blue-600 text-white py-4 rounded-lg hover:bg-blue-700 text-lg font-medium transition-colors duration-200"
-                @click.prevent="mobileLoginClick"
-              >
-                Login
-              </a>
-            </div>
+              Login
+            </a>
           </div>
         </div>
-      </transition>
-    </nav>
-  </template>
-  
-  <script>
-  import Login from "@/components/user/UI/Login_flotante.vue";
-  
-  export default {
-    name: 'Navbar',
-    components: {
-      Login
+      </div>
+    </transition>
+  </nav>
+</template>
+
+<script>
+import Login from "@/components/user/UI/Login_flotante.vue";
+import {useAuthStore} from "@/stores/auth";
+import { useRouter } from 'vue-router';
+
+export default {
+  name: 'Navbar',
+  components: {
+    Login
+  },
+  data() {
+    return {
+      isMenuOpen: false,
+      isLogin: false,
+      isLog: false,
+      buttonLogin: 'Login',
+    };
+  },
+  methods: {
+    toggleMenu() {
+      this.isMenuOpen = !this.isMenuOpen; 
     },
-    data() {
-      return {
-        isMenuOpen: false,
-        isLogin: false,
-      };
-    },
-    methods: {
-      toggleMenu() {
-        this.isMenuOpen = !this.isMenuOpen;
-      },
-      toggleLogin() {
-        this.isLogin = !this.isLogin;
-      },
-      mobileLoginClick() {
-        this.toggleMenu();
-        setTimeout(() => {
-          this.toggleLogin();
-        }, 300); // Espera a que termine la animación del menú
-      },
-      // Añadimos la implementación de handleClickOutside
-      handleClickOutside(event) {
-        if (!this.isLogin) return; // Si el login no está visible, no hacemos nada
-        
-        const loginComponent = this.$refs.login?.$el;
-        const loginButton = this.$refs.loginButton;
-        
-        if (loginComponent && 
-            !loginComponent.contains(event.target) && 
-            !loginButton.contains(event.target)) {
-          this.isLogin = false;
-        }
+    toggleLogin() {
+      this.isLogin = !this.isLogin;
+
+      if(localStorage.getItem('token') !== null) {
+        localStorage.removeItem('token');
+        localStorage.removeItem('rol');
+        this.$router.push('/');
+        this.isLog = false;
+        this.buttonLogin = 'Login';
+        this.auth.logout();
+      
       }
+
+    },  
+    mobileLoginClick() {
+      this.toggleMenu();
+      setTimeout(() => {
+        this.toggleLogin();
+      }, 300); // Espera a que termine la animación del menú
     },
-    mounted() {
-      document.addEventListener('click', this.handleClickOutside);
-    },
-    beforeDestroy() {
-      document.removeEventListener('click', this.handleClickOutside);
+    handleClickOutside(event) {
+      if (!this.isLogin) return; // Si el login no está visible, no hacemos nada
+
+      const loginComponent = this.$refs.login?.$el;
+      const loginButton = this.$refs.loginButton;
+
+      if (loginComponent && 
+          !loginComponent.contains(event.target) && 
+          !loginButton.contains(event.target)) {
+        this.isLogin = false;
+      }
     }
-  };
-  </script>
-  
-  <style scoped>
-  .slide-down-enter-active,
-  .slide-down-leave-active {
-    transition: all 0.3s ease-out;
+  },
+  mounted() {
+    const auth = useAuthStore();
+    const router = useRouter();
+    
+    document.addEventListener('click', this.handleClickOutside);
+
+    if (localStorage.getItem('token') !== null) { 
+      this.isLog = true;
+      this.buttonLogin = 'Log out';
+    }
+    else {
+      this.isLog = false;
+      this.buttonLogin = 'Login';
+    }
+  },
+  beforeUnmount() {
+    document.removeEventListener('click', this.handleClickOutside);
   }
-  
-  .slide-down-enter-from,
-  .slide-down-leave-to {
-    transform: translateY(-20px);
-    opacity: 0;
-  }
-  
-  .slide-down-enter-to,
-  .slide-down-leave-from {
-    transform: translateY(0);
-    opacity: 1;
-  }
-  
-  .fade-enter-active, 
-  .fade-leave-active {
-    transition: opacity 0.5s;
-  }
-  
-  .fade-enter, 
-  .fade-leave-to {
-    opacity: 0;
-  }
-  </style>
-  
+};
+</script>
+
+<style scoped>
+.slide-down-enter-active,
+.slide-down-leave-active {
+  transition: all 0.3s ease-out;
+}
+
+.slide-down-enter-from,
+.slide-down-leave-to {
+  transform: translateY(-20px);
+  opacity: 0;
+}
+
+.slide-down-enter-to,
+.slide-down-leave-from {
+  transform: translateY(0);
+  opacity: 1;
+}
+
+.fade-enter-active, 
+.fade-leave-active {
+  transition: opacity 0.5s;
+}
+
+.fade-enter, 
+.fade-leave-to {
+  opacity: 0;
+}
+</style>
