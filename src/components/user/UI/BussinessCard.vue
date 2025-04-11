@@ -15,7 +15,7 @@
       </div>
     </div>
         <div class="flex justify-center mt-auto">
-          <router-link :to="'/companies/' + company.id" :class="['mt-4 inline-block bg-blue-500 text-white px-4 py-2 rounded-lg hover:bg-blue-600 transition', isExpired ? 'grayscale' : '']">Ver detalles</router-link>
+          <router-link :to="'/companies/' + company.id" :class="['mt-4 inline-block bg-[#cf152d] text-white px-4 py-2 rounded-lg hover:bg-[#cf152d] transition', isExpired ? 'grayscale' : '']">Ver detalles</router-link>
         </div>
     
   </div>

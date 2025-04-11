@@ -51,7 +51,7 @@
             <p class="text-gray-600">📍 Ubicación: {{ internship.location }}</p>
             <p class="text-gray-600">🕒 Tipo: {{ internship.type }}</p>
             <div class="mt-4">
-              <a href="#" class="bg-blue-500 text-white px-5 py-2 rounded-lg font-semibold text-sm hover:bg-blue-600 transition">
+              <a href="#" class="bg-[#cf152d] text-white px-5 py-2 rounded-lg font-semibold text-sm hover:bg-[#cf152d] transition">
                 Postularme
               </a>
             </div>
