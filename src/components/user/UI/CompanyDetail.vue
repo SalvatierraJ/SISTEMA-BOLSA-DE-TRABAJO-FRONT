@@ -1,7 +1,6 @@
 <!-- src/pages/companies/C_CompaniesDetail.vue -->
 <template>
   <div>
-    <Navbar />
     <HeroSection />
 
     <!-- INFORMACIÓN GENERAL -->
