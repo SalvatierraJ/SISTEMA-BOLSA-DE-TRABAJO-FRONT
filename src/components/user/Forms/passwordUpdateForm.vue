@@ -20,7 +20,7 @@
             <!-- Botón enviar -->
             <div class="pt-4 text-center">
                 <button type="submit"
-                    class="bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 px-4 rounded-lg transition ">
+                    class="bg-[#cf152d] hover:bg-[#cf152d] text-white font-semibold py-2 px-4 rounded-lg transition ">
                     Guardar Cambios
                 </button>
             </div>

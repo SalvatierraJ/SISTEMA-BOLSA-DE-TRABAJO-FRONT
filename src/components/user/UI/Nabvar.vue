@@ -22,7 +22,7 @@
         <router-link to="/companies" class="text-gray-700 hover:text-blue-600 px-4" v-if="isLog">Empresas</router-link>
         <router-link to="/Profile" class="text-gray-700 hover:text-blue-600 px-4" v-if="isLog">Perfil</router-link>
         <router-link to="/curriculum" class="text-gray-700 hover:text-blue-600 px-4" v-if="isLog">Curriculum</router-link>
-        <a href="#" class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition" @click="toggleLogin" ref="loginButton">{{buttonLogin}}</a>
+        <a href="#" class="bg-[#cf152d] text-white px-4 py-2 rounded-lg hover:bg-[#cf152d] transition" @click="toggleLogin" ref="loginButton">{{buttonLogin}}</a>
       </div>
     </div>
   
