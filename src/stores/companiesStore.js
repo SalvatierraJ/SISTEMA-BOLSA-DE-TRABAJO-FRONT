@@ -30,6 +30,18 @@ export const useEmpresaStore = defineStore('empresa', {
             } catch (error) {
                 throw error;
             }
+        },
+        async updateEmpresa(Id_Empresa,data) {
+            try{
+                const response = await companieService.edit(Id_Empresa,data);
+                const index = this.empresas.findIndex(empresa => empresa.Id_Empresa === data.Id_Empresa);
+                if (index !== -1) {
+                    this.empresas[index] = response.data;
+                }
+                return response.data;
+            }catch(error){
+                throw error;
+            }
         }
     }
 });

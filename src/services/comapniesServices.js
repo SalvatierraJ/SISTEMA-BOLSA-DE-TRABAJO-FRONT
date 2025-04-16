@@ -5,5 +5,8 @@ export default {
     },
     create(data) {
         return api.post('/company-create', data);
-    }
+    },
+    edit(id, data) {
+        return api.post(`/company-update/${id}`, data);
+    }    
 };

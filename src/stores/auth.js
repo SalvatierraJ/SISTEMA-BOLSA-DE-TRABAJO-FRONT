@@ -1,6 +1,5 @@
 import { defineStore } from 'pinia';
-import api from '@/services/api'; // Usa tu instancia Axios configurada
-import { Password } from 'primevue';
+import api from '@/services/api';
 
 export const useAuthStore = defineStore('auth', {
     state: () => ({
@@ -13,13 +12,11 @@ export const useAuthStore = defineStore('auth', {
             try {
                 const res = await api.post('/login', {
                     Usuario: usuario,
-                    password: clave,
+                    Clave: clave,
                 });
-                console.log(res.data);
                 this.token = res.data.token;
-                this.user = res.data.user;
                 localStorage.setItem('token', res.data.token);
-                localStorage.setItem('rol', (res.data.user.Rol)); // Guardar el usuario en localStorage
+
                 return true;
             } catch (err) {
                 throw err.response?.data?.error || 'Error de login';
@@ -41,10 +38,11 @@ export const useAuthStore = defineStore('auth', {
         async fetchUser() {
             if (!this.token) return;
             try {
-                const res = await api.get('/user'); // endpoint protegido
+                const res = await api.get('/user'); 
                 this.user = res.data;
+                return this.user;
             } catch (err) {
-                this.logout(); // token inválido
+                this.logout(); 
             }
         },
     },

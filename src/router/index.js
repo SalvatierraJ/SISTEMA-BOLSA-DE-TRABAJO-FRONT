@@ -69,28 +69,28 @@ const routes = [
       requiresAuth: true,
       allowedRoles: ["admin"],
       layout:"admin" 
-    }, // Requiere autenticación y rol admin
+    }, 
     children: [
       {
-        path: "",
+        path: "/admin",
         name: "dashboard",
         component: Dashboard,
         meta: { title: "Dashboard" },
       },
       {
-        path: "empresas",
+        path: "/empresas",
         name: "Empresas",
         component: CompaniesAdmin,
         meta: { title: "Empresas" },
       },
       {
-        path: "trabajos",
+        path: "/trabajos",
         name: "Trabajos",
         component: JobsAdmin,
         meta: { title: "Trabajos" },
       },
       {
-        path: "usuarios",
+        path: "/usuarios",
         name: "Usuarios",
         component: UsersAdmin,
         meta: { title: "Usuarios" },
@@ -111,21 +111,18 @@ router.beforeEach(async (to, from, next) => {
   const isAuthenticated = localStorage.getItem("token") !== null;
   const userRole = localStorage.getItem("rol");
 
-  // Verifica si la ruta requiere autenticación y si el usuario no está autenticado
+
   if (requiresAuth && !isAuthenticated) {
-    return next("/"); // Redirige a la página de login si no está autenticado
+    return next("/");
   }
 
-  // Verifica si la ruta tiene restricciones de rol
   const allowedRoles = to.meta.allowedRoles;
   if (allowedRoles && allowedRoles.length > 0) {
-    // Si el rol no está en la lista permitida, redirige al home o a una página de "acceso denegado"
     if (!userRole || !allowedRoles.includes(userRole)) {
-      return next("/"); // O redirigir a una página de "acceso denegado"
+      return next("/"); 
     }
   }
 
-  // Si todo está bien, continúa con la navegación
   return next();
 });
 

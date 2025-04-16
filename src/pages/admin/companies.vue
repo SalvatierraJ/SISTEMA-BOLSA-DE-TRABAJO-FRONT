@@ -3,7 +3,6 @@ import { onMounted, ref } from 'vue';
 import { useToast } from 'primevue/usetoast';
 import { FilterMatchMode } from '@primevue/core/api';
 import { useEmpresaStore } from '@/stores/companiesStore';
-import { formToJSON } from 'axios';
 
 const toast = useToast();
 const dt = ref();
@@ -15,7 +14,7 @@ const empresa = ref({});
 const selectedEmpresas = ref();
 const submitted = ref(false);
 const isEditMode = ref(false);
-
+const companyCopy = ref({});
 
 const filters = ref({
     global: { value: null, matchMode: FilterMatchMode.CONTAINS }
@@ -34,6 +33,7 @@ function openNew() {
 
 function editEmpresa(emp) {
     empresa.value = { ...emp };
+    companyCopy.value = { ...emp };
 
     if (emp.multimedia && emp.multimedia.length > 0) {
         empresa.value.logoPreview = `http://sistema-bolsa-de-trabajo-backend.test/${emp.multimedia[0].direccion}`;
@@ -59,14 +59,25 @@ async function saveEmpresa() {
         formData.append('Direccion', empresa.value.Direccion ?? '');
         formData.append('Contacto', empresa.value.Contacto ?? '');
         formData.append('Direccion_Web', empresa.value.Direccion_Web ?? '');
-        
+
         if (empresa.value.logoFile) {
-            formData.append('imagen', empresa.value.logoFile); 
+            formData.append('imagen', empresa.value.logoFile);
 
         }
         try {
             if (isEditMode.value) {
-                // TODO: agregar función updateEmpresa en el store
+                const formData = new FormData();
+                formData.append('_method', 'PUT');
+
+                Object.entries(empresa.value).forEach(([key, value]) => {
+                    if (key === 'logoFile' && value) {
+                        formData.append('imagen', value);
+                    } else if (companyCopy.value[key] !== value) {
+                        formData.append(key, value ?? '');
+                    }
+                });
+               
+
                 await empresas.updateEmpresa(empresa.value.Id_Empresa, formData);
                 await empresas.fetchEmpresas();
                 toast.add({ severity: 'success', summary: 'Actualizada', detail: 'Empresa actualizada correctamente', life: 3000 });
@@ -143,7 +154,7 @@ function getLogo(empresa) {
     if (empresa.multimedia && empresa.multimedia.length > 0) {
         return `http://sistema-bolsa-de-trabajo-backend.test/${empresa.multimedia[0].direccion}`;
     }
-    return 'https://via.placeholder.com/64'; // imagen por defecto si no hay logo
+    return 'https://via.placeholder.com/64'; 
 }
 
 
@@ -188,7 +199,7 @@ function getLogo(empresa) {
             <Column field="Correo" header="Correo" />
             <Column field="Direccion" header="Dirección" />
             <Column field="Contacto" header="Contacto" />
-            <Column field="Direccion_web" header="Web" />
+            <Column field="Direccion_Web" header="Web" />
             <Column :exportable="false">
                 <template #body="slotProps">
                     <Button icon="pi pi-pencil" outlined rounded class="mr-2" @click="editEmpresa(slotProps.data)" />
@@ -220,7 +231,7 @@ function getLogo(empresa) {
                         <i class="pi pi-image text-4xl mb-2 text-gray-500" />
                         <span class="text-gray-600">Haz clic aquí para seleccionar una imagen</span>
                         <small class="text-gray-400">Formatos permitidos: .png, .jpg</small>
-                        <input type="file" ref="fileInput"  accept="image/png, image/jpeg" @change="handleImageUpload"
+                        <input type="file" ref="fileInput" accept="image/png, image/jpeg" @change="handleImageUpload"
                             class="hidden" />
                     </div>
 
