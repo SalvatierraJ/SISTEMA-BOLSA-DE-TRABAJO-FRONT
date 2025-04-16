@@ -35,18 +35,34 @@
           </div>
         </div>
         
-        <!-- - -->
-        <div class="flex justify-center mt-6 space-x-4">
-          <button @click="prevPage" :disabled="currentPage === 1" 
-            class="px-4 py-2 bg-gray-300 rounded hover:bg-gray-400 disabled:opacity-50">
-            Anterior
-          </button>
-          <span class="px-4 py-2">Página {{ currentPage }} de {{ totalPages }}</span>
-          <button @click="nextPage" :disabled="currentPage === totalPages" 
-            class="px-4 py-2 bg-gray-300 rounded hover:bg-gray-400 disabled:opacity-50">
-            Siguiente
-          </button>
-        </div>
+            <!-- Controles de paginación -->
+      <div class="flex justify-center items-center mt-10 gap-6">
+  <button
+    @click="prevPage"
+    :disabled="currentPage === 1"
+    class="flex items-center gap-2 px-6 py-2 bg-[#cf152d] text-white rounded-full shadow-md hover:bg-[#cf152d] transition disabled:bg-[#cf152d] disabled:cursor-not-allowed disabled:shadow-none"
+  >
+    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+    </svg>
+    Anterior
+  </button>
+
+  <div class="bg-white px-6 py-2 rounded-full shadow-inner text-gray-700 font-semibold text-base">
+    Página {{ currentPage }} de {{ totalPages }}
+  </div>
+
+  <button
+    @click="nextPage"
+    :disabled="currentPage === totalPages"
+    class="flex items-center gap-2 px-6 py-2 bg-[#cf152d] text-white rounded-full shadow-md hover:bg-[#cf152d] transition disabled:bg-gray-300 disabled:cursor-not-allowed disabled:shadow-none"
+  >
+    Siguiente
+    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+    </svg>
+  </button>
+</div>
         <!--  -->
       </div>
     </div>

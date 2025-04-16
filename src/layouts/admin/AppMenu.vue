@@ -61,8 +61,31 @@ const model = ref([
             { label: 'Lista General', icon: 'pi pi-fw pi-list', to: '/Usuarios' },
 
         ]
-    }
+    },
 
+  {
+    label: "Trabajos",
+    icon: "pi pi-fw pi-briefcase",
+    items: [
+      {
+        label: "Lista General",
+        icon: "pi pi-fw pi-list",
+        to: "/admin/Trabajos",
+      },
+    ],
+  },
+  {
+    label: "Usuario",
+    icon: "pi pi-fw pi-user",
+    items: [
+      {
+        label: "Lista General",
+        icon: "pi pi-fw pi-list",
+        to: "/admin/Usuarios",
+      },
+      { label: "LogOut", icon: "pi pi-fw pi-sign-out", to: "/logout" },
+    ],
+  },
 ]);
 
 
