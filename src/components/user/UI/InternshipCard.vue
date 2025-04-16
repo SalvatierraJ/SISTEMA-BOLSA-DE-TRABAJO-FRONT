@@ -13,7 +13,7 @@
         <span class="text-gray-500 text-sm">{{ internship.Company }}</span>
         <router-link
           :to="`/internships/${internship.Id}`"
-          class="bg-[#cf152d] text-white px-4 py-2 rounded-lg text-sm hover:bg-blue-600 transition"
+          class="bg-[#cf152d] text-white px-4 py-2 rounded-lg text-sm hover:bg-[#cf152d] transition"
         >
           Ver más
         </router-link>

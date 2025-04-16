@@ -18,17 +18,17 @@
     />
 
     <!-- Contenido encima -->
-    <div class="absolute inset-0 flex flex-col justify-center items-center overflow-hidden text-white text-center px-4">
-      <h1 :class="variant === 'fullscreen' ? 'text-3xl md:text-4xl font-extrabold mb-4 overflow-hidden' : 'text-2xl md:text-3xl font-bold overflow-hidden'">
+    <div class="text-white absolute inset-0 flex flex-col justify-center items-center overflow-hidden text-center px-4">
+      <h1 :class=" variant === 'fullscreen' ? 'text-3xl md:text-4xl font-extrabold mb-4 overflow-hidden' : 'text-2xl md:text-3xl font-bold overflow-hidden text-white'">
         {{ title }}
       </h1>
-      <p class="text-lg" :class="variant === 'fullscreen' ? 'mb-6' : 'mt-2'">{{ description }}</p>
+      <p class="text-lg text-white" :class="variant === 'fullscreen' ? 'mb-6' : 'mt-2'">{{ description }}</p>
 
       <!-- Botón opcional -->
       <router-link
         v-if="showButton"
         :to="buttonLink"
-        class="bg-white text-blue-600 font-bold px-6 py-3 rounded-lg hover:bg-gray-200 transition mt-4"
+        class="bg-[#cf152d] text-white font-bold px-6 py-3 rounded-lg hover:bg-gray-200 transition mt-4"
       >
         {{ buttonText }}
       </router-link>

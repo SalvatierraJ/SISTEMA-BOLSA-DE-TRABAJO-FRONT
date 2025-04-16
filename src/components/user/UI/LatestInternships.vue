@@ -54,7 +54,7 @@
             </p>
             <a
               href="#"
-              class="block w-full text-center bg-blue-500 text-white px-4 py-2 rounded-lg font-semibold text-sm hover:bg-blue-600 transition"
+              class="block w-full text-center bg-[#cf152d] text-white px-4 py-2 rounded-lg font-semibold text-sm hover:bg-[#cf152d] transition"
             >
               Más Información
             </a>
