@@ -15,6 +15,7 @@ const selectedEmpresas = ref();
 const submitted = ref(false);
 const isEditMode = ref(false);
 const companyCopy = ref({});
+const loading = ref(false);
 
 const filters = ref({
     global: { value: null, matchMode: FilterMatchMode.CONTAINS }
@@ -50,6 +51,7 @@ function hideDialog() {
 
 async function saveEmpresa() {
     submitted.value = true;
+    loading.value = true;
 
     if (empresa.value.Nombre?.trim()) {
         const formData = new FormData();
@@ -62,7 +64,6 @@ async function saveEmpresa() {
 
         if (empresa.value.logoFile) {
             formData.append('imagen', empresa.value.logoFile);
-
         }
         try {
             if (isEditMode.value) {
@@ -77,7 +78,6 @@ async function saveEmpresa() {
                     }
                 });
                
-
                 await empresas.updateEmpresa(empresa.value.Id_Empresa, formData);
                 await empresas.fetchEmpresas();
                 toast.add({ severity: 'success', summary: 'Actualizada', detail: 'Empresa actualizada correctamente', life: 3000 });
@@ -93,7 +93,11 @@ async function saveEmpresa() {
         } catch (error) {
             console.error('Error al guardar empresa:', error);
             toast.add({ severity: 'error', summary: 'Error', detail: 'No se pudo guardar la empresa', life: 4000 });
+        } finally {
+            loading.value = false;
         }
+    } else {
+        loading.value = false;
     }
 }
 
@@ -103,22 +107,42 @@ function confirmDeleteEmpresa(emp) {
     deleteEmpresaDialog.value = true;
 }
 
-function deleteEmpresa() {
-    empresas.value = empresas.value.filter((val) => val.id !== empresa.value.id);
-    deleteEmpresaDialog.value = false;
-    empresa.value = {};
-    toast.add({ severity: 'success', summary: 'Correcto', detail: 'Empresa eliminada', life: 3000 });
+async function deleteEmpresa() {
+    loading.value = true;
+    try {
+        await empresas.deleteCompany(empresa.value.Id_Empresa);
+        await empresas.fetchEmpresas();
+        deleteEmpresaDialog.value = false;
+        empresa.value = {};
+        toast.add({ severity: 'success', summary: 'Correcto', detail: 'Empresa eliminada correctamente', life: 3000 });
+    } catch (error) {
+        console.error('Error al eliminar empresa:', error);
+        toast.add({ severity: 'error', summary: 'Error', detail: 'No se pudo eliminar la empresa', life: 3000 });
+    } finally {
+        loading.value = false;
+    }
 }
 
 function confirmDeleteSelected() {
     deleteEmpresasDialog.value = true;
 }
 
-function deleteSelectedEmpresas() {
-    empresas.value = empresas.value.filter((val) => !selectedEmpresas.value.includes(val));
-    deleteEmpresasDialog.value = false;
-    selectedEmpresas.value = null;
-    toast.add({ severity: 'success', summary: 'Correcto', detail: 'Empresas eliminadas', life: 3000 });
+async function deleteSelectedEmpresas() {
+    loading.value = true;
+    try {
+        for (const empresa of selectedEmpresas.value) {
+            await empresas.deleteCompany(empresa.Id_Empresa);
+        }
+        await empresas.fetchEmpresas();
+        deleteEmpresasDialog.value = false;
+        selectedEmpresas.value = null;
+        toast.add({ severity: 'success', summary: 'Correcto', detail: 'Empresas eliminadas correctamente', life: 3000 });
+    } catch (error) {
+        console.error('Error al eliminar empresas:', error);
+        toast.add({ severity: 'error', summary: 'Error', detail: 'No se pudieron eliminar las empresas', life: 3000 });
+    } finally {
+        loading.value = false;
+    }
 }
 
 function findIndexById(id) {
@@ -144,7 +168,11 @@ function handleImageUpload(event) {
     }
 }
 
-function removeLogo() {
+function removeLogo(id) {
+    if(isEditMode.value){
+        empresas.deleteImageCompany(id);
+        toast.add({ severity: 'success', summary: 'Correcto', detail: 'Imagen eliminada', life: 3000 });
+    }
     empresa.value.logoFile = null;
     empresa.value.logoPreview = null;
     if (fileInput.value) fileInput.value.value = '';
@@ -210,7 +238,7 @@ function getLogo(empresa) {
         </DataTable>
 
         <!-- Diálogo Crear / Editar -->
-        <Dialog v-model:visible="empresaDialog" header="Datos de Empresa" :modal="true" :style="{ width: '500px' }">
+        <Dialog v-model:visible="empresaDialog" header="Datos de Empresa" :modal="true" :style="{ width: '500px' }" :closable="!loading">
             <div class="grid grid-cols-1 gap-4">
                 <div>
                     <label>Nombre</label>
@@ -240,7 +268,7 @@ function getLogo(empresa) {
                             class="rounded-xl shadow-md border border-gray-300"
                             style="max-width: 150px; max-height: 150px;" />
                         <Button label="Eliminar imagen" icon="pi pi-times" severity="danger" size="small"
-                            @click="removeLogo" />
+                            @click="removeLogo(empresa.Id_Empresa)" />
                     </div>
                 </div>
 
@@ -259,26 +287,26 @@ function getLogo(empresa) {
             </div>
 
             <template #footer>
-                <Button label="Cancelar" icon="pi pi-times" text @click="hideDialog" />
-                <Button label="Guardar" icon="pi pi-check" @click="saveEmpresa" />
+                <Button label="Cancelar" icon="pi pi-times" text @click="hideDialog" :disabled="loading" />
+                <Button label="Guardar" icon="pi pi-check" @click="saveEmpresa" :loading="loading" />
             </template>
         </Dialog>
 
         <!-- Diálogo Confirmar Eliminación Individual -->
-        <Dialog v-model:visible="deleteEmpresaDialog" header="Confirmar" :modal="true" :style="{ width: '400px' }">
-            <span>¿Estás seguro de eliminar <b>{{ empresa.nombre }}</b>?</span>
+        <Dialog v-model:visible="deleteEmpresaDialog" header="Confirmar" :modal="true" :style="{ width: '400px' }" :closable="!loading">
+            <span>¿Estás seguro de eliminar <b>{{ empresa.Nombre }}</b>?</span>
             <template #footer>
-                <Button label="No" icon="pi pi-times" text @click="deleteEmpresaDialog = false" />
-                <Button label="Sí" icon="pi pi-check" @click="deleteEmpresa" />
+                <Button label="No" icon="pi pi-times" text @click="deleteEmpresaDialog = false" :disabled="loading" />
+                <Button label="Sí" icon="pi pi-check" @click="deleteEmpresa" :loading="loading" />
             </template>
         </Dialog>
 
         <!-- Diálogo Confirmar Eliminación Múltiple -->
-        <Dialog v-model:visible="deleteEmpresasDialog" header="Confirmar" :modal="true" :style="{ width: '400px' }">
+        <Dialog v-model:visible="deleteEmpresasDialog" header="Confirmar" :modal="true" :style="{ width: '400px' }" :closable="!loading">
             <span>¿Estás seguro de eliminar las empresas seleccionadas?</span>
             <template #footer>
-                <Button label="No" icon="pi pi-times" text @click="deleteEmpresasDialog = false" />
-                <Button label="Sí" icon="pi pi-check" text @click="deleteSelectedEmpresas" />
+                <Button label="No" icon="pi pi-times" text @click="deleteEmpresasDialog = false" :disabled="loading" />
+                <Button label="Sí" icon="pi pi-check" text @click="deleteSelectedEmpresas" :loading="loading" />
             </template>
         </Dialog>
     </div>

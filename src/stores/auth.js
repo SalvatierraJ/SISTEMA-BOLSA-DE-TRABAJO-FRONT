@@ -26,6 +26,7 @@ export const useAuthStore = defineStore('auth', {
         async logout() {
             try {
                 await api.post('/logout');
+                router.push('/');
             } catch (e) {
                 console.warn('No se pudo invalidar el token en el backend');
             } finally {

@@ -8,5 +8,11 @@ export default {
     },
     edit(id, data) {
         return api.post(`/company-update/${id}`, data);
-    }    
+    },
+    deletImageComapny(id){
+        return api.delete(`/company/${id}/imagenes`)
+    },
+    deleteCompany(id){
+        return api.delete(`/company/${id}`)
+    }
 };

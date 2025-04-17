@@ -42,7 +42,23 @@ export const useEmpresaStore = defineStore('empresa', {
             }catch(error){
                 throw error;
             }
+        },
+        async deleteImageCompany(id){
+            try{
+                const response = await companieService.deletImageComapny(id);
+                return response.data;
+            }catch(error){
+                throw error;
+            }
+    },
+    async deleteCompany(id){
+        try{
+            const response = await companieService.deleteCompany(id);
+            return response.data;
+        }catch(error){
+            throw error;
         }
+    }
     }
 });
 
