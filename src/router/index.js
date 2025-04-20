@@ -26,7 +26,7 @@ const routes = [
   {
     path: "/",
     component: MainLayout,
-    meta: { title: "Inicio", layout:"public" },
+    meta: { title: "Inicio", layout: "public" },
     children: [
       { path: "/", component: Home, meta: { title: "Inicio" } },
       {
@@ -68,8 +68,8 @@ const routes = [
       title: "Administración",
       requiresAuth: true,
       allowedRoles: ["admin"],
-      layout:"admin" 
-    }, 
+      layout: "admin",
+    },
     children: [
       {
         path: "/admin",
@@ -108,21 +108,29 @@ router.beforeEach(async (to, from, next) => {
   document.title = to.meta.title || "Bolsa de Trabajo Utepsa";
 
   const requiresAuth = to.matched.some((record) => record.meta.requiresAuth);
-  const isAuthenticated = localStorage.getItem("token") !== null;
-  const userRole = localStorage.getItem("rol");
+  const token = localStorage.getItem("token");
+  const userRole = localStorage.getItem("Rol");
 
+  console.log("Current route:", to.path);
+  console.log("User role:", userRole);
+  console.log("Token exists:", !!token);
 
-  if (requiresAuth && !isAuthenticated) {
+  if (requiresAuth && !token) {
+    console.log("No token, redirecting to home");
     return next("/");
   }
 
-  const allowedRoles = to.meta.allowedRoles;
-  if (allowedRoles && allowedRoles.length > 0) {
-    if (!userRole || !allowedRoles.includes(userRole)) {
-      return next("/"); 
+  if (
+    to.matched.some((record) => record.meta.allowedRoles?.includes("admin"))
+  ) {
+    console.log("Route requires admin role");
+    if (userRole !== "admin") {
+      console.log("User is not admin, redirecting to home");
+      return next("/");
     }
   }
 
+  console.log("Access granted");
   return next();
 });
 

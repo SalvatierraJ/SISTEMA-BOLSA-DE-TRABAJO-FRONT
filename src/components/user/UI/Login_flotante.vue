@@ -63,22 +63,17 @@ const handleLogin = async () => {
   error.value = '';
 
   try {
-    await auth.login(Usuario.value, Clave.value);
-    Usuario.value = "";
-    Clave.value = "";
-    const user = await auth.fetchUser();
-    localStorage.setItem("rol", user.user.Rol);
-    if (user.user.Rol === "admin") {
-      router.push('/admin');
-    }
+    const userData = await auth.login(Usuario.value, Clave.value);
+    Usuario.value = '';
+    Clave.value = '';
+
     emit('update:isLog', true);
-    emit('update:buttonLogin', "log out");
+    emit('update:buttonLogin', 'Log out');
+    emit('close');
 
-
-
-    // router.push('/dashboard');
   } catch (err) {
-    error.value = err;
+    error.value = 'Usuario o contraseña incorrectos';
+    console.error('Login error:', err);
   } finally {
     isLoading.value = false;
   }
