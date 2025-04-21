@@ -31,27 +31,34 @@ async function confirmLogout() {
 }
 
 const model = ref([
-  {
-    label: "Home",
-    items: [{ label: "Dashboard", icon: "pi pi-fw pi-home", to: "/admin" }],
-  },
-  {
-    label: "Empresa",
-    icon: "pi pi-fw pi-briefcase",
-    items: [
-      { label: "Lista General", icon: "pi pi-fw pi-list", to: "/Empresas" },
-      {
-        label: "Crear Empresa",
-        icon: "pi pi-fw pi-plus",
-        to: "/empresa/crear",
-      },
-      {
-        label: "Actualizar Empresa",
-        icon: "pi pi-fw pi-pencil",
-        to: "/empresa/actualizar",
-      },
-    ],
-  },
+    {
+        label: 'Home',
+        items: [{ label: 'Dashboard', icon: 'pi pi-fw pi-home', to: '/admin' }]
+    },
+    {
+        label: 'Empresa',
+        icon: 'pi pi-fw pi-briefcase',
+        items: [
+            { label: 'Lista General', icon: 'pi pi-fw pi-list', to: '/Empresas' },
+        ]
+    },
+
+    {
+        label: 'Trabajos',
+        icon: 'pi pi-fw pi-briefcase',
+        items:[
+            { label: 'Lista General', icon: 'pi pi-fw pi-list', to: '/Trabajos'}
+        ]
+    },
+    {
+        label: 'Usuario',
+        icon: 'pi pi-fw pi-user',
+        items: [
+            { label: 'LogOut', icon: 'pi pi-fw pi-sign-out', command: () => showLogoutDialog() },
+            { label: 'Lista General', icon: 'pi pi-fw pi-list', to: '/Usuarios' },
+
+        ]
+    },
 
   {
     label: "Trabajos",
