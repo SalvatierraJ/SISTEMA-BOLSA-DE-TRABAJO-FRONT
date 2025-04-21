@@ -8,6 +8,7 @@ import AppLayout from "@/layouts/admin/AppLayout.vue";
 import Home from "@/pages/user/Home.vue";
 import Internships from "@/pages/user/Internships.vue";
 import InternshipDetail from "@/pages/user/InternshipDetail.vue";
+import JobsDetail from "../components/user/UI/JobsDetail.vue";
 import Companies from "@/pages/user/Companies.vue";
 import CompanyDetail from "@/components/user/UI/CompanyDetail.vue";
 import FAQ from "@/components/user/UI/FAQ.vue";
@@ -21,6 +22,9 @@ import Dashboard from "@/pages/admin/Admin.vue";
 import CompaniesAdmin from "@/pages/admin/companies.vue";
 import JobsAdmin from "@/pages/admin/Jobs.vue";
 import UsersAdmin from "@/pages/admin/users.vue";
+import Jobs from "../pages/user/Jobs.vue";
+
+
 
 const routes = [
   {
@@ -41,12 +45,12 @@ const routes = [
       },
       {
         path: "jobs",
-        component: Internships,
+        component: Jobs,
         meta: { title: "Trabajos" },
       },
       {
         path: "jobs/:id",
-        component: Internships,
+        component: JobsDetail,
         meta: { title: "Detalle de Trabajos" },
       },
       { path: "companies", component: Companies, meta: { title: "Empresas" } },

@@ -8,14 +8,14 @@
           <div class="mb-6 flex justify-between">
             <!-- Filtros -->
             <div class="flex space-x-5 mt-5 md:mx-3">
-              <select x-model="categoria"
+              <select v-model="categoria"
                 class="p-2 border border-gray-300 rounded-lg :hover:bg-gray-200 :hover:border-gray-400 in-focus:border-gray-400">
                 <option value="">Todas las Categorías</option>
                 <option value="Tecnología">Tecnología</option>
                 <option value="Marketing">Marketing</option>
                 <option value="Administración">Administración</option>
               </select>
-              <select x-model="empresa"
+              <select v-model="empresa"
                 class="p-2 border border-gray-300 rounded-lg :hover:bg-gray-200 :hover:border-gray-400 in-focus:border-gray-400">
                 <option value="">Todas las Empresas</option>
                 <option value="Google">Google</option>
@@ -30,7 +30,7 @@
             </p>
             <div
               class="grid md:grid-cols-3 gap-8 p-4 overflow-hidden">
-              <InternshipCard v-for="internship in allInterships" :key="internship.id" :internship="internship"
+              <JobsCard v-for="job in allInternships" :key="job.id" :job="job"
                 class="animate-fadeIn" />
             </div>
           </div>
@@ -40,7 +40,7 @@
     <button
       @click="prevPage"
       :disabled="currentPage === 1"
-      class="flex items-center gap-2 px-6 py-2 bg-[#cf152d] text-white rounded-full shadow-md hover:bg-[#cf152d] transition disabled:bg-[#cf152d] disabled:cursor-not-allowed disabled:shadow-none"
+      class="flex items-center gap-2 px-6 py-2 bg-[#cf152d] text-white rounded-full shadow-md hover:bg-[#cf152d] transition disabled:bg-gray-300 disabled:cursor-not-allowed disabled:shadow-none"
     >
       <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
@@ -71,35 +71,34 @@
   
   <script>
   import HeroSection from "@/components/user/UI/HeroSection.vue";
-  import JobCard from "@/components/user/UI/JobCard.vue";
+  import JobsCard from "@/components/user/UI/JobsCard.vue";
   
   export default {
     name: "Jobs",
     components: {
-      HeroSection,
-      JobCard
+      JobsCard
     },
     data() {
       return {
-        allJobs: [],
+        allInterships: [],
         itemsPerPage: 10, // 3 filas x 4 columnas en pantallas grandes
         currentPage: 1
       };
     },
     computed: {
       totalPages() {
-        return Math.ceil(this.allJobs.length / this.itemsPerPage);
+        return Math.ceil(this.allInterships.length / this.itemsPerPage);
       },
       paginatedCompanies() {
         const startIndex = (this.currentPage - 1) * this.itemsPerPage;
-        return this.allJobs.slice(startIndex, startIndex + this.itemsPerPage);
+        return this.allInterships.slice(startIndex, startIndex + this.itemsPerPage);
       }
     },
     mounted() {
       fetch('/data.json')
         .then(response => response.json())
         .then(data => {
-          this.allJobs = data.Job;
+          this.allInterships = data.Internship;
           console.log("LDKAJSLDKJALSkd");
         })
         .catch(error => {

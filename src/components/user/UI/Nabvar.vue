@@ -3,7 +3,7 @@
     <div class="container mx-auto px-3 py-4 flex justify-between items-center">
       <section class="flex items-center space-x-2">
         <img src="@/assets/svg/Logo2.svg" alt="logo" class="h-10 w-10 p-0 m-0">
-        <h1 class="text-2xl font-bold text-red-600">Bolsa de Trabajo</h1>
+        <router-link to="/" class="text-2xl font-bold text-red-600">Bolsa de Trabajo</router-link>
       </section>
   
       <!-- Botón del menú móvil -->
@@ -24,7 +24,7 @@
         <router-link to="/Profile" class="text-gray-700 hover:text-blue-600 px-4" v-if="isLog">Perfil</router-link>
         <router-link to="/curriculum" class="text-gray-700 hover:text-blue-600 px-4" v-if="isLog">Curriculum</router-link>
         <a href="#" class="bg-[#cf152d] text-white px-4 py-2 rounded-lg hover:bg-[#cf152d] transition" @click="toggleLogin" ref="loginButton">{{buttonLogin}}</a>
-      </div>
+      </div>  
     </div>
   
     <!-- Mostrar el componente de Login con una transición -->
