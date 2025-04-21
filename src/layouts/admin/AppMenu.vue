@@ -33,7 +33,10 @@ async function confirmLogout() {
 const model = ref([
     {
         label: 'Home',
-        items: [{ label: 'Dashboard', icon: 'pi pi-fw pi-home', to: '/admin' }]
+        items: [
+            { label: 'Dashboard', icon: 'pi pi-fw pi-home', to: '/admin' },
+            { label: 'Configuracion Landing', icon: 'pi pi-fw pi-cog', to: '/configuracion-landing' }
+        ]
     },
     {
         label: 'Empresa',

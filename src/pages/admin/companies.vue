@@ -92,7 +92,7 @@ async function saveEmpresa() {
             isEditMode.value = false;
         } catch (error) {
             console.error('Error al guardar empresa:', error);
-            toast.add({ severity: 'error', summary: 'Error', detail: 'No se pudo guardar la empresa', life: 4000 });
+            toast.add({ severity: 'error', summary: 'Error', detail: 'No se pudo guardar la empresa' + error, life: 4000 });
         } finally {
             loading.value = false;
         }
@@ -201,7 +201,7 @@ function getLogo(empresa) {
             </template>
         </Toolbar>
 
-        <DataTable ref="dt" v-model:selection="selectedEmpresas" :value="empresas.empresas" dataKey="id"
+        <DataTable ref="dt" v-model:selection="selectedEmpresas" :value="empresas.empresas" dataKey="Id_Empresa"
             :paginator="true" :rows="10" :filters="filters"
             currentPageReportTemplate="Mostrando {first} a {last} de {totalRecords} empresas">
             <template #header>

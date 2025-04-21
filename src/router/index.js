@@ -76,8 +76,8 @@ const routes = [
     component: AppLayout,
     meta: {
       title: "Administración",
-      requiresAuth: true,
-      allowedRoles: ["admin"],
+      //requiresAuth: true,
+      //allowedRoles: ["admin"],
       layout: "admin",
     },
     children: [
@@ -86,6 +86,12 @@ const routes = [
         name: "dashboard",
         component: Dashboard,
         meta: { title: "Dashboard" },
+      },
+      {
+        path: "/configuracion-landing",
+        name: "Configuracion Landing",
+        component: () => import("@/pages/admin/ConfigLandingPage.vue"),
+        meta: { title: "Configuracion Landing" },
       },
       {
         path: "/empresas",
