@@ -1,6 +1,6 @@
 <template>
     <div class="bg-white rounded-lg shadow-md overflow-hidden transform transition hover:scale-105">
-      <img :src="internship.Image" alt="Imagen Pasantía" class="w-full h-36 object-cover">
+      <img :src="job.Image" alt="Imagen Trabajo" class="w-full h-36 object-cover">
       
       <!-- Contenido -->
       <div class="flex flex-col flex-1 p-4">
@@ -23,7 +23,7 @@
   </template>
   <script>
   export default {
-    name: "JobCard",
+    name: "JobsCard",
     props: {
       job: {
         type: Object,
@@ -34,4 +34,3 @@
   </script>
   
   <style scoped></style>
-  
