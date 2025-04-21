@@ -30,7 +30,7 @@
 
         <!-- Sidebar -->
         <aside class="bg-white p-6 rounded-lg shadow-lg">
-          <h3 class="text-xl font-bold text-gray-800">📌 Detalles del Trabajo</h3>
+          <h3 class="text-xl font-bold text-gray-800">📌 Detalles de la Pasantia</h3>
           <ul class="mt-4 space-y-2 text-gray-600">
             <li><strong>📅 Fecha de publicación:</strong> {{ internship.Date }}</li>
             <li><strong>📅 Fecha de caducidad:</strong> {{ internship.EndDate }}</li>

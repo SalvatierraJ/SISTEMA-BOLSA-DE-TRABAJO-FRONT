@@ -19,6 +19,7 @@
       <div class="hidden md:flex items-center space-x-4">
         <router-link to="/" class="text-gray-700 hover:text-blue-600 px-4">Inicio</router-link>
         <router-link to="/internships" class="text-gray-700 hover:text-blue-600 px-4" v-if="isLog">Pasantías</router-link>
+        <router-link to="/jobs" class="text-gray-700 hover:text-blue-600 px-4" v-if="isLog">Trabajos</router-link>
         <router-link to="/companies" class="text-gray-700 hover:text-blue-600 px-4" v-if="isLog">Empresas</router-link>
         <router-link to="/Profile" class="text-gray-700 hover:text-blue-600 px-4" v-if="isLog">Perfil</router-link>
         <router-link to="/curriculum" class="text-gray-700 hover:text-blue-600 px-4" v-if="isLog">Curriculum</router-link>

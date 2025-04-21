@@ -1,7 +1,12 @@
 import axios from "axios";
 
 const api = axios.create({
-  baseURL: 'http://sistema-bolsa-de-trabajo-backend.test/api',
+  baseURL: "http://localhost/SISTEMA-BOLSA-DE-TRABAJO-BACKEND-develop/public/api",
+  headers: {
+    'Content-Type': 'application/json',
+    'Accept': 'application/json',
+    'X-Requested-With': 'XMLHttpRequest'
+  }
 });
 
 api.interceptors.request.use((config) => {
