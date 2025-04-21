@@ -78,7 +78,7 @@
       try {
         const response = await fetch('/data.json')
         const data = await response.json()
-        this.job = data.job.find(item => item.Id === id)
+        this.job = data.Job.find(item => item.Id === id)
       } catch (error) {
         console.error('Error al cargar los datos del trabajo:', error)
       }

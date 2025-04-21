@@ -1,20 +1,3 @@
-
-
-
-
-
-
-
-
-
-
-pagina
-
-
-
-
-
-
 {
   "testimonials": [
     {
@@ -295,7 +278,7 @@ pagina
         "Image": "https://cdn.aicad.es/asset/img/2/blog-aicad---copia-37-1.jpg"
       }
     ],
-    "job": [
+    "Job": [
       {
         "Id": 1,
         "Category": "Ingenieria de Sistemas",

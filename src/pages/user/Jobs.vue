@@ -30,7 +30,7 @@
           </p>
           <div
             class="grid md:grid-cols-3 gap-8 p-4 overflow-hidden">
-            <JobsCard v-for="job in allInternships" :key="job.id" :job="job"
+            <JobsCard v-for="job in allJobs" :key="job.id" :job="job"
               class="animate-fadeIn" />
           </div>
         </div>
@@ -80,25 +80,25 @@ export default {
   },
   data() {
     return {
-      allInterships: [],
+      allJobs: [],
       itemsPerPage: 10, // 3 filas x 4 columnas en pantallas grandes
       currentPage: 1
     };
   },
   computed: {
     totalPages() {
-      return Math.ceil(this.allInterships.length / this.itemsPerPage);
+      return Math.ceil(this.allJobs.length / this.itemsPerPage);
     },
     paginatedCompanies() {
       const startIndex = (this.currentPage - 1) * this.itemsPerPage;
-      return this.allInterships.slice(startIndex, startIndex + this.itemsPerPage);
+      return this.allJobs.slice(startIndex, startIndex + this.itemsPerPage);
     }
   },
   mounted() {
     fetch('/data.json')
       .then(response => response.json())
       .then(data => {
-        this.allInterships = data.Internship;
+        this.allJobs = data.Job;
         console.log("LDKAJSLDKJALSkd");
       })
       .catch(error => {
