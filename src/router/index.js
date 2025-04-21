@@ -39,6 +39,16 @@ const routes = [
         component: InternshipDetail,
         meta: { title: "Detalle de Pasantía" },
       },
+      {
+        path: "jobs",
+        component: Internships,
+        meta: { title: "Trabajos" },
+      },
+      {
+        path: "jobs/:id",
+        component: Internships,
+        meta: { title: "Detalle de Trabajos" },
+      },
       { path: "companies", component: Companies, meta: { title: "Empresas" } },
       {
         path: "companies/:id",
