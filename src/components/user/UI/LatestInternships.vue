@@ -1,6 +1,6 @@
 <template>
   <h2 class="text-4xl font-bold text-gray-800 text-center mb-12">
-    📢 Pasantías Disponibles
+    Pasantías Disponibles
   </h2>
   <div class=" py-10">
     <!-- Contenedor del Carrusel -->

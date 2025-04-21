@@ -1,6 +1,6 @@
 <template>
     <section class=" mx-auto px-6 py-8">
-        <h3 class="text-2xl font-bold text-gray-800 mb-6 text-center">🔍 Filtros de Búsqueda</h3>
+        <h3 class="text-2xl font-bold text-gray-800 mb-6 text-center"> Filtros de Búsqueda</h3>
         <div class="grid md:grid-cols-3 gap-3 bg-white p-6 rounded-lg shadow-lg">
             <!-- Filtro por Nombre -->
             <div>

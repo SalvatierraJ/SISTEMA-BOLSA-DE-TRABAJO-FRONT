@@ -3,7 +3,7 @@
   <div>
     <HeroSection title="¡Consigue una pasantía con empresas líderes!"
       description="Desarrolla tus habilidades con el respaldo de grandes empresas aliadas a UTEPSA."
-      bannerImage="/banners/pasantia-principal.jpg" :showButton="true" buttonLink="/internships"
+      bannerImage="https://picsum.photos/1920/1080" :showButton="true" buttonLink="/internships"
       buttonText="Ver Pasantías Disponibles" variant="fullscreen" />
 
     <section class="container mx-auto px-6 py-16 overflow-x-hidden">
