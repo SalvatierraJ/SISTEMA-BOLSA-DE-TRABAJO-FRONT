@@ -31,37 +31,24 @@ async function confirmLogout() {
 }
 
 const model = ref([
-    {
-        label: 'Home',
-        items: [
-            { label: 'Dashboard', icon: 'pi pi-fw pi-home', to: '/admin' },
-            { label: 'Configuracion Landing', icon: 'pi pi-fw pi-cog', to: '/configuracion-landing' }
-        ]
-    },
-    {
-        label: 'Empresa',
-        icon: 'pi pi-fw pi-briefcase',
-        items: [
-            { label: 'Lista General', icon: 'pi pi-fw pi-list', to: '/Empresas' },
-        ]
-    },
-
-    {
-        label: 'Trabajos',
-        icon: 'pi pi-fw pi-briefcase',
-        items:[
-            { label: 'Lista General', icon: 'pi pi-fw pi-list', to: '/Trabajos'}
-        ]
-    },
-    {
-        label: 'Usuario',
-        icon: 'pi pi-fw pi-user',
-        items: [
-            { label: 'LogOut', icon: 'pi pi-fw pi-sign-out', command: () => showLogoutDialog() },
-            { label: 'Lista General', icon: 'pi pi-fw pi-list', to: '/Usuarios' },
-
-        ]
-    },
+  {
+    label: "Home",
+    items: [
+      { label: "Dashboard", icon: "pi pi-fw pi-home", to: "/admin" },
+      {
+        label: "Configuracion Landing",
+        icon: "pi pi-fw pi-cog",
+        to: "/configuracion-landing",
+      },
+    ],
+  },
+  {
+    label: "Empresa",
+    icon: "pi pi-fw pi-briefcase",
+    items: [
+      { label: "Lista General", icon: "pi pi-fw pi-list", to: "/Empresas" },
+    ],
+  },
 
   {
     label: "Trabajos",
