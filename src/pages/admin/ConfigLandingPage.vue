@@ -19,6 +19,19 @@ const videos = ref([
 ]);
 const videoPreviewDialog = ref(false);
 const selectedVideo = ref(null);
+const heroIconDialog = ref(false);
+const videoDialog = ref(false);
+const newHeroIcon = ref({
+    title: '',
+    description: '',
+    image: null,
+    imagePreview: null
+});
+const newVideo = ref({
+    title: '',
+    description: '',
+    url: ''
+});
 
 onMounted(() => {
     fetchHeroIcons();
@@ -130,6 +143,7 @@ async function deleteVideo(video) {
 function openVideoPreview(video) {
     selectedVideo.value = video;
     videoPreviewDialog.value = true;
+    console.log(selectedVideo.value)
 }
 
 function formatDate(dateString) {
@@ -141,12 +155,96 @@ function formatDate(dateString) {
         day: 'numeric'
     });
 }
+
+function openNewHeroIcon() {
+    newHeroIcon.value = {
+        title: '',
+        description: '',
+        image: null,
+        imagePreview: null
+    };
+    heroIconDialog.value = true;
+}
+
+function openNewVideo() {
+    newVideo.value = {
+        title: '',
+        description: '',
+        url: ''
+    };
+    videoDialog.value = true;
+}
+
+async function saveHeroIcon() {
+    loading.value = true;
+    try {
+        const formData = new FormData();
+        formData.append('title', newHeroIcon.value.title);
+        formData.append('description', newHeroIcon.value.description);
+        if (newHeroIcon.value.image) {
+            formData.append('image', newHeroIcon.value.image);
+        }
+
+        const response = await fetch('http://sistema-bolsa-de-trabajo-backend.test/api/hero-icons', {
+            method: 'POST',
+            body: formData
+        });
+
+        if (response.ok) {
+            await fetchHeroIcons();
+            toast.add({ severity: 'success', summary: 'Éxito', detail: 'Hero icon creado correctamente', life: 3000 });
+            heroIconDialog.value = false;
+        }
+    } catch (error) {
+        console.error('Error creating hero icon:', error);
+        toast.add({ severity: 'error', summary: 'Error', detail: 'No se pudo crear el hero icon', life: 3000 });
+    } finally {
+        loading.value = false;
+    }
+}
+
+async function saveVideo() {
+    loading.value = true;
+    try {
+        const response = await fetch('http://sistema-bolsa-de-trabajo-backend.test/api/videos', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify(newVideo.value)
+        });
+
+        if (response.ok) {
+            await fetchVideos();
+            toast.add({ severity: 'success', summary: 'Éxito', detail: 'Video creado correctamente', life: 3000 });
+            videoDialog.value = false;
+        }
+    } catch (error) {
+        console.error('Error creating video:', error);
+        toast.add({ severity: 'error', summary: 'Error', detail: 'No se pudo crear el video', life: 3000 });
+    } finally {
+        loading.value = false;
+    }
+}
+
+function handleHeroIconImage(event) {
+    const file = event.target.files[0];
+    if (file && (file.type === 'image/png' || file.type === 'image/jpeg')) {
+        newHeroIcon.value.image = file;
+        newHeroIcon.value.imagePreview = URL.createObjectURL(file);
+    } else {
+        toast.add({ severity: 'warn', summary: 'Archivo inválido', detail: 'Solo se permiten imágenes PNG o JPG', life: 3000 });
+    }
+}
 </script>
 
 <template>
     <div class="card">
         <TabView v-model:activeIndex="activeTab">
             <TabPanel header="Hero Icons">
+                <div class="mb-4">
+                    <Button label="Nuevo Hero Icon" icon="pi pi-plus" @click="openNewHeroIcon" />
+                </div>
                 <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                     <Card v-for="icon in heroIcons" :key="icon.id" class="hover:shadow-lg transition-shadow">
                         <template #header>
@@ -174,9 +272,46 @@ function formatDate(dateString) {
                         </template>
                     </Card>
                 </div>
+
+                <!-- Diálogo para nuevo Hero Icon -->
+                <Dialog v-model:visible="heroIconDialog" header="Nuevo Hero Icon" :modal="true" :style="{ width: '500px' }" :closable="!loading">
+                    <div class="grid grid-cols-1 gap-4">
+                        <div>
+                            <label>Título</label>
+                            <InputText v-model="newHeroIcon.title" class="w-full" />
+                        </div>
+                        <div>
+                            <label>Descripción</label>
+                            <Textarea v-model="newHeroIcon.description" class="w-full" rows="3" />
+                        </div>
+                        <div>
+                            <label class="font-bold mb-2 block">Imagen (PNG/JPG)</label>
+                            <div class="border-2 border-dashed border-gray-400 rounded-xl p-4 flex flex-col items-center justify-center text-center cursor-pointer hover:border-blue-400 transition"
+                                @click="$refs.heroIconInput?.click()">
+                                <i class="pi pi-image text-4xl mb-2 text-gray-500" />
+                                <span class="text-gray-600">Haz clic aquí para seleccionar una imagen</span>
+                                <small class="text-gray-400">Formatos permitidos: .png, .jpg</small>
+                                <input type="file" ref="heroIconInput" accept="image/png, image/jpeg" @change="handleHeroIconImage"
+                                    class="hidden" />
+                            </div>
+                            <div v-if="newHeroIcon.imagePreview" class="mt-4 flex flex-col items-center gap-2">
+                                <img :src="newHeroIcon.imagePreview" alt="Vista previa"
+                                    class="rounded-xl shadow-md border border-gray-300"
+                                    style="max-width: 150px; max-height: 150px;" />
+                            </div>
+                        </div>
+                    </div>
+                    <template #footer>
+                        <Button label="Cancelar" icon="pi pi-times" text @click="heroIconDialog = false" :disabled="loading" />
+                        <Button label="Guardar" icon="pi pi-check" @click="saveHeroIcon" :loading="loading" />
+                    </template>
+                </Dialog>
             </TabPanel>
 
             <TabPanel header="Videos">
+                <div class="mb-4">
+                    <Button label="Nuevo Video" icon="pi pi-plus" @click="openNewVideo" />
+                </div>
                 <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                     <Card v-for="video in videos" :key="video.id" class="hover:shadow-lg transition-shadow">
                         <template #header>
@@ -226,6 +361,29 @@ function formatDate(dateString) {
                     </Card>
                 </div>
 
+                <!-- Diálogo para nuevo Video -->
+                <Dialog v-model:visible="videoDialog" header="Nuevo Video" :modal="true" :style="{ width: '500px' }" :closable="!loading">
+                    <div class="grid grid-cols-1 gap-4">
+                        <div>
+                            <label>Título</label>
+                            <InputText v-model="newVideo.title" class="w-full" />
+                        </div>
+                        <div>
+                            <label>Descripción</label>
+                            <Textarea v-model="newVideo.description" class="w-full" rows="3" />
+                        </div>
+                        <div>
+                            <label>URL del Video</label>
+                            <InputText v-model="newVideo.url" class="w-full" placeholder="https://..." />
+                            <small class="text-gray-500">Ingresa la URL del video (YouTube, Vimeo, etc.)</small>
+                        </div>
+                    </div>
+                    <template #footer>
+                        <Button label="Cancelar" icon="pi pi-times" text @click="videoDialog = false" :disabled="loading" />
+                        <Button label="Guardar" icon="pi pi-check" @click="saveVideo" :loading="loading" />
+                    </template>
+                </Dialog>
+
                 <!-- Diálogo de previsualización de video -->
                 <Dialog v-model:visible="videoPreviewDialog" 
                         :style="{ width: '90vw', maxWidth: '800px' }" 
@@ -239,6 +397,7 @@ function formatDate(dateString) {
                     </template>
                     <div class="video-container">
                         <iframe v-if="selectedVideo" 
+                                
                                 :src="selectedVideo.url" 
                                 class="w-full h-[60vh]"
                                 frameborder="0"
