@@ -9,10 +9,10 @@ import Checkbox from "primevue/checkbox";
 const toast = useToast();
 const auth = useAuthStore();
 const dt = ref();
-const students = ref([]); // Cambiado de users a students
+const students = ref([]);
 const userDialog = ref(false);
-const deleteStudentDialog = ref(false); // Cambiado de deleteUserDialog
-const selectedStudents = ref(); // Cambiado de selectedUsers
+const deleteStudentDialog = ref(false);
+const selectedStudents = ref();
 const submitted = ref(false);
 const filters = ref({
   global: { value: null, matchMode: "contains" },
@@ -20,7 +20,6 @@ const filters = ref({
 
 onMounted(async () => {
   try {
-    // Check if we have a token
     const token = localStorage.getItem("token");
     if (!token) {
       toast.add({
@@ -31,8 +30,6 @@ onMounted(async () => {
       });
       return;
     }
-
-    // Obtener la lista de estudiantes
     const response = await UserService.getStudents();
     console.log("API Response:", response);
 
@@ -47,8 +44,6 @@ onMounted(async () => {
     console.log("Processed students:", students.value);
   } catch (error) {
     console.error("Error loading students:", error);
-
-    // Mostrar mensaje de error más detallado
     let errorMessage = "Error al cargar estudiantes";
     if (error.response) {
       console.log("Error response:", error.response);
@@ -71,7 +66,6 @@ const hideDialog = () => {
   submitted.value = false;
 };
 
-// Diálogo para editar credenciales
 const credentialsDialog = ref(false);
 const currentStudentId = ref(null);
 const credentials = ref({
@@ -80,7 +74,6 @@ const credentials = ref({
   Clave_confirmation: "",
 });
 
-// Función para abrir el diálogo de credenciales
 const openCredentialsDialog = (student) => {
   currentStudentId.value = student.Id_Usuario;
   credentials.value = {
@@ -145,7 +138,6 @@ const studentData = ref({
   Id_Usuario: null,
 });
 
-// Función para abrir el diálogo de nuevo estudiante
 const openNew = () => {
   studentData.value = {
     Id_Estudiante: null,
@@ -160,14 +152,10 @@ const openNew = () => {
   submitted.value = false;
   userDialog.value = true;
 };
-
-// Función para editar un estudiante
 const editStudent = (student) => {
   studentData.value = { ...student };
   userDialog.value = true;
 };
-
-// Función para guardar un estudiante (nuevo o editado)
 const saveStudent = async () => {
   submitted.value = true;
 
@@ -190,8 +178,6 @@ const saveStudent = async () => {
         life: 3000,
       });
     } else {
-      // Crear nuevo estudiante
-      // Primero verificar si ya existe un usuario con ese nombre de usuario
       const usersResponse = await UserService.getUsers();
       const allUsers = Array.isArray(usersResponse.data)
         ? usersResponse.data
@@ -204,11 +190,9 @@ const saveStudent = async () => {
       let userId;
 
       if (existingUser) {
-        // Si el usuario ya existe, usar su ID
         userId = existingUser.Id_Usuario;
         console.log("Usuario ya existe, usando ID:", userId);
       } else {
-        // Si no existe, crear el usuario
         const userData = {
           Usuario: studentData.value.Nro_Registro,
           Rol: "user",
@@ -220,13 +204,11 @@ const saveStudent = async () => {
         const userResponse = await UserService.registerUser(userData);
         console.log("Respuesta de creación de usuario:", userResponse.data);
 
-        // Obtener la lista actualizada de usuarios
         const updatedUsersResponse = await UserService.getUsers();
         const updatedUsers = Array.isArray(updatedUsersResponse.data)
           ? updatedUsersResponse.data
           : updatedUsersResponse.data.users || [];
 
-        // Buscar el usuario recién creado
         const newUser = updatedUsers.find(
           (u) => u.Usuario === userData.Usuario
         );
@@ -239,7 +221,6 @@ const saveStudent = async () => {
         console.log("Nuevo usuario creado con ID:", userId);
       }
 
-      // Crear el estudiante con el ID del usuario
       const studentFormData = {
         ...studentData.value,
         Id_Usuario: userId,
@@ -354,15 +335,12 @@ const confirmDeleteStudent = (student) => {
 import Button from "primevue/button";
 import Dialog from "primevue/dialog";
 import InputText from "primevue/inputtext";
-import Dropdown from "primevue/dropdown";
 import Column from "primevue/column";
 import DataTable from "primevue/datatable";
 import Toolbar from "primevue/toolbar";
 
-// Add this missing ref
 const deleteStudentsDialog = ref(false);
 
-// Add these missing functions
 const confirmDeleteSelected = () => {
   deleteStudentsDialog.value = true;
 };
@@ -502,7 +480,6 @@ const exportCSV = () => {
       </DataTable>
     </div>
 
-    <!-- Diálogo para crear/editar estudiante -->
     <Dialog
       v-model:visible="userDialog"
       :style="{ width: '450px' }"
@@ -610,7 +587,6 @@ const exportCSV = () => {
       </template>
     </Dialog>
 
-    <!-- Diálogo para cambiar credenciales -->
     <Dialog
       v-model:visible="credentialsDialog"
       :style="{ width: '450px' }"
@@ -694,8 +670,6 @@ const exportCSV = () => {
         />
       </template>
     </Dialog>
-
-    <!-- Diálogo para confirmar eliminación de múltiples estudiantes -->
     <Dialog
       v-model:visible="deleteStudentsDialog"
       :style="{ width: '450px' }"
@@ -735,12 +709,6 @@ const exportCSV = () => {
 .p-datatable {
   box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1);
   border-radius: 0.5rem;
-}
-
-.p-toolbar {
-  background-color: white;
-  border-radius: 0.5rem;
-  margin-bottom: 1rem;
 }
 
 :deep(.p-button) {

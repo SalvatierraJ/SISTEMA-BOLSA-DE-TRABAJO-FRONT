@@ -42,6 +42,6 @@ export const UserService = {
   },
 
   updateUserCredentials(userId, credentialsData) {
-    return api.put(`${BASE_URL}/user-credentials/${userId}`, credentialsData);
+    return api.put(`${BASE_URL}/user/${userId}`, credentialsData);
   },
 };
