@@ -14,5 +14,11 @@ export default {
     },
     deleteCompany(id){
         return api.delete(`/company/${id}`)
+    },
+    getSector(){
+        return api.get('/sector/all')
+    },
+    updateCredenciales(id, data) {
+        return api.post(`/company/${id}/credenciales`, data);
     }
 };

@@ -3,6 +3,8 @@ import { onMounted, ref } from 'vue';
 import { useToast } from 'primevue/usetoast';
 import { FilterMatchMode } from '@primevue/core/api';
 import { useEmpresaStore } from '@/stores/companiesStore';
+import InputSwitch from 'primevue/inputswitch';
+import Password from 'primevue/password';
 
 const toast = useToast();
 const dt = ref();
@@ -10,30 +12,43 @@ const empresas = useEmpresaStore();
 const empresaDialog = ref(false);
 const deleteEmpresaDialog = ref(false);
 const deleteEmpresasDialog = ref(false);
+const credencialesDialog = ref(false);
 const empresa = ref({});
+const credenciales = ref({
+    Usuario: '',
+    Clave: '',
+    Estado: 'Activo'
+});
 const selectedEmpresas = ref();
 const submitted = ref(false);
 const isEditMode = ref(false);
 const companyCopy = ref({});
 const loading = ref(false);
-
+const sector = ref({});
 const filters = ref({
     global: { value: null, matchMode: FilterMatchMode.CONTAINS }
 });
+const filteredSectors = ref([]);
 
 onMounted(() => {
     empresas.fetchEmpresas();
+    empresas.fetchSector();
 });
 
 function openNew() {
-    empresa.value = {};
+    empresa.value = {
+        telefonos: [{ Numero: '' }]
+    };
     isEditMode.value = false;
     submitted.value = false;
     empresaDialog.value = true;
 }
 
 function editEmpresa(emp) {
-    empresa.value = { ...emp };
+    empresa.value = { 
+        ...emp,
+        telefonos: emp.telefonos?.length ? emp.telefonos : [{ Numero: '' }]
+    };
     companyCopy.value = { ...emp };
 
     if (emp.multimedia && emp.multimedia.length > 0) {
@@ -49,6 +64,14 @@ function hideDialog() {
     submitted.value = false;
 }
 
+function addTelefono() {
+    empresa.value.telefonos.push({ Numero: '' });
+}
+
+function removeTelefono(index) {
+    empresa.value.telefonos.splice(index, 1);
+}
+
 async function saveEmpresa() {
     submitted.value = true;
     loading.value = true;
@@ -56,11 +79,17 @@ async function saveEmpresa() {
     if (empresa.value.Nombre?.trim()) {
         const formData = new FormData();
         formData.append('Nombre', empresa.value.Nombre);
-        formData.append('Sector', empresa.value.Sector ?? '');
+        formData.append('Id_Sector', empresa.value.sector?.Id_Sector ?? '');
         formData.append('Correo', empresa.value.Correo ?? '');
         formData.append('Direccion', empresa.value.Direccion ?? '');
         formData.append('Contacto', empresa.value.Contacto ?? '');
         formData.append('Direccion_Web', empresa.value.Direccion_Web ?? '');
+        
+        empresa.value.telefonos.forEach((telefono, index) => {
+            if (telefono.Numero) {
+                formData.append(`telefonos[${index}]`, telefono.Numero);
+            }
+        });
 
         if (empresa.value.logoFile) {
             formData.append('imagen', empresa.value.logoFile);
@@ -185,7 +214,44 @@ function getLogo(empresa) {
     return 'https://via.placeholder.com/64'; 
 }
 
+function searchSector(event) {
+    const query = event.query.toLowerCase();
+    filteredSectors.value = empresas.sector.filter(sector => 
+        sector.Nombre.toLowerCase().includes(query)
+    );
+}
 
+function editCredenciales(emp) {
+    empresa.value = emp;
+    credenciales.value = {
+        Usuario: emp.usuario?.Usuario || '',
+        Clave: '',
+        Estado: emp.usuario?.Estado || 'Activo'
+    };
+    credencialesDialog.value = true;
+}
+
+async function saveCredenciales() {
+    loading.value = true;
+    try {
+        const formData = new FormData();
+        formData.append('Usuario', credenciales.value.Usuario);
+        if (credenciales.value.Clave) {
+            formData.append('Clave', credenciales.value.Clave);
+        }
+        formData.append('Estado', credenciales.value.Estado);
+
+        await empresas.updateCredenciales(empresa.value.Id_Empresa, formData);
+        await empresas.fetchEmpresas();
+        toast.add({ severity: 'success', summary: 'Actualizadas', detail: 'Credenciales actualizadas correctamente', life: 3000 });
+        credencialesDialog.value = false;
+    } catch (error) {
+        console.error('Error al actualizar credenciales:', error);
+        toast.add({ severity: 'error', summary: 'Error', detail: 'No se pudieron actualizar las credenciales', life: 3000 });
+    } finally {
+        loading.value = false;
+    }
+}
 </script>
 
 <template>
@@ -218,7 +284,21 @@ function getLogo(empresa) {
             <Column selectionMode="multiple" style="width: 3rem" />
             <Column field="Id_Empresa" header="ID Empresa" sortable />
             <Column field="Nombre" header="Nombre" sortable />
-            <Column field="Sector" header="Sector" sortable />
+            <Column header="Sector" sortable>
+                <template #body="slotProps">
+                    {{ slotProps.data.sector?.Nombre || 'Sin sector' }}
+                </template>
+            </Column>
+            <Column header="Teléfonos">
+                <template #body="slotProps">
+                    <div v-if="slotProps.data.telefonos?.length">
+                        <div v-for="(telefono, index) in slotProps.data.telefonos" :key="index">
+                            {{ telefono.Numero }}
+                        </div>
+                    </div>
+                    <span v-else>Sin teléfonos</span>
+                </template>
+            </Column>
             <Column header="Logo">
                 <template #body="slotProps">
                     <img :src="getLogo(slotProps.data)" alt="Logo" class="rounded" style="width: 64px" />
@@ -230,65 +310,155 @@ function getLogo(empresa) {
             <Column field="Direccion_Web" header="Web" />
             <Column :exportable="false">
                 <template #body="slotProps">
-                    <Button icon="pi pi-pencil" outlined rounded class="mr-2" @click="editEmpresa(slotProps.data)" />
-                    <Button icon="pi pi-trash" outlined rounded severity="danger"
-                        @click="confirmDeleteEmpresa(slotProps.data)" />
+                    <div class="flex gap-2">
+                        <Button icon="pi pi-user-edit" 
+                                outlined 
+                                rounded 
+                                class="p-button-info" 
+                                @click="editCredenciales(slotProps.data)"
+                                v-tooltip.top="'Editar credenciales'" />
+                        <Button icon="pi pi-pencil" 
+                                outlined 
+                                rounded 
+                                class="p-button-primary" 
+                                @click="editEmpresa(slotProps.data)"
+                                v-tooltip.top="'Editar empresa'" />
+                        <Button icon="pi pi-trash" 
+                                outlined 
+                                rounded 
+                                severity="danger"
+                                @click="confirmDeleteEmpresa(slotProps.data)"
+                                v-tooltip.top="'Eliminar empresa'" />
+                    </div>
                 </template>
             </Column>
         </DataTable>
 
         <!-- Diálogo Crear / Editar -->
-        <Dialog v-model:visible="empresaDialog" header="Datos de Empresa" :modal="true" :style="{ width: '500px' }" :closable="!loading">
-            <div class="grid grid-cols-1 gap-4">
-                <div>
-                    <label>Nombre</label>
-                    <InputText v-model="empresa.Nombre" class="w-full" :invalid="submitted && !empresa.Nombre" />
-                    <small v-if="submitted && !empresa.Nombre" class="text-red-500">Nombre requerido</small>
+        <Dialog v-model:visible="empresaDialog" 
+                :header="isEditMode ? 'Editar Empresa' : 'Nueva Empresa'" 
+                :modal="true" 
+                :style="{ width: '600px' }" 
+                :closable="!loading"
+                class="p-dialog-sm">
+            <div class="grid grid-cols-1 gap-6">
+                <!-- Sección de Información Básica -->
+                <div class="bg-gray-50 p-4 rounded-lg">
+                    <h3 class="text-lg font-semibold text-gray-700 mb-4">Información Básica</h3>
+                    <div class="grid grid-cols-1 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Nombre</label>
+                            <InputText v-model="empresa.Nombre" 
+                                      class="w-full" 
+                                      :class="{ 'p-invalid': submitted && !empresa.Nombre }"
+                                      placeholder="Ingrese el nombre de la empresa" />
+                            <small v-if="submitted && !empresa.Nombre" class="text-red-500">Nombre requerido</small>
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Sector</label>
+                            <AutoComplete v-model="empresa.sector" 
+                                        :suggestions="filteredSectors" 
+                                        @complete="searchSector"
+                                        field="Nombre" 
+                                        class="w-full" 
+                                        placeholder="Buscar sector..."
+                                        optionLabel="Nombre" />
+                        </div>
+                    </div>
                 </div>
 
-                <div><label>Sector</label>
-                    <InputText v-model="empresa.Sector" class="w-full" />
+                <!-- Sección de Contacto -->
+                <div class="bg-gray-50 p-4 rounded-lg">
+                    <h3 class="text-lg font-semibold text-gray-700 mb-4">Información de Contacto</h3>
+                    <div class="grid grid-cols-1 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Correo Electrónico</label>
+                            <InputText v-model="empresa.Correo" 
+                                      class="w-full" 
+                                      placeholder="ejemplo@empresa.com" />
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Dirección</label>
+                            <InputText v-model="empresa.Direccion" 
+                                      class="w-full" 
+                                      placeholder="Ingrese la dirección" />
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Sitio Web</label>
+                            <InputText v-model="empresa.Direccion_Web" 
+                                      class="w-full" 
+                                      placeholder="www.empresa.com" />
+                        </div>
+
+                        <div class="space-y-2">
+                            <div class="flex justify-between items-center">
+                                <label class="block text-sm font-medium text-gray-700">Teléfonos</label>
+                                <Button icon="pi pi-plus" 
+                                        @click="addTelefono" 
+                                        class="p-button-rounded p-button-sm p-button-success" 
+                                        v-tooltip.top="'Agregar teléfono'" />
+                            </div>
+                            <div v-for="(telefono, index) in empresa.telefonos" 
+                                 :key="index" 
+                                 class="flex gap-2 items-center">
+                                <InputText v-model="telefono.Numero" 
+                                          class="w-full" 
+                                          :placeholder="'Teléfono ' + (index + 1)" />
+                                <Button icon="pi pi-times" 
+                                        @click="removeTelefono(index)" 
+                                        class="p-button-rounded p-button-danger p-button-sm" 
+                                        :disabled="empresa.telefonos.length === 1"
+                                        v-tooltip.top="'Eliminar teléfono'" />
+                            </div>
+                        </div>
+                    </div>
                 </div>
 
-                <!-- Subida de imagen -->
-                <div>
-                    <label class="font-bold mb-2 block">Logo (PNG/JPG)</label>
-
-                    <div class="border-2 border-dashed border-gray-400 rounded-xl p-4 flex flex-col items-center justify-center text-center cursor-pointer hover:border-blue-400 transition"
-                        @click="triggerFileInput">
-                        <i class="pi pi-image text-4xl mb-2 text-gray-500" />
-                        <span class="text-gray-600">Haz clic aquí para seleccionar una imagen</span>
-                        <small class="text-gray-400">Formatos permitidos: .png, .jpg</small>
-                        <input type="file" ref="fileInput" accept="image/png, image/jpeg" @change="handleImageUpload"
-                            class="hidden" />
+                <!-- Sección de Logo -->
+                <div class="bg-gray-50 p-4 rounded-lg">
+                    <h3 class="text-lg font-semibold text-gray-700 mb-4">Logo de la Empresa</h3>
+                    <div class="border-2 border-dashed border-gray-300 rounded-lg p-6 flex flex-col items-center justify-center text-center cursor-pointer hover:border-blue-400 transition-colors"
+                         @click="triggerFileInput">
+                        <i class="pi pi-image text-4xl mb-2 text-gray-400" />
+                        <span class="text-gray-600 font-medium">Haz clic aquí para seleccionar una imagen</span>
+                        <small class="text-gray-400 mt-1">Formatos permitidos: .png, .jpg</small>
+                        <input type="file" 
+                               ref="fileInput" 
+                               accept="image/png, image/jpeg" 
+                               @change="handleImageUpload"
+                               class="hidden" />
                     </div>
 
                     <div v-if="empresa.logoPreview" class="mt-4 flex flex-col items-center gap-2">
-                        <img :src="empresa.logoPreview" alt="Vista previa del logo"
-                            class="rounded-xl shadow-md border border-gray-300"
-                            style="max-width: 150px; max-height: 150px;" />
-                        <Button label="Eliminar imagen" icon="pi pi-times" severity="danger" size="small"
-                            @click="removeLogo(empresa.Id_Empresa)" />
+                        <img :src="empresa.logoPreview" 
+                             alt="Vista previa del logo"
+                             class="rounded-lg shadow-md border border-gray-300"
+                             style="max-width: 150px; max-height: 150px;" />
+                        <Button label="Eliminar imagen" 
+                                icon="pi pi-times" 
+                                severity="danger" 
+                                size="small"
+                                @click="removeLogo(empresa.Id_Empresa)" />
                     </div>
-                </div>
-
-                <div><label>Correo</label>
-                    <InputText v-model="empresa.Correo" class="w-full" />
-                </div>
-                <div><label>Dirección</label>
-                    <InputText v-model="empresa.Direccion" class="w-full" />
-                </div>
-                <div><label>Contacto</label>
-                    <InputText v-model="empresa.Contacto" class="w-full" />
-                </div>
-                <div><label>Web</label>
-                    <InputText v-model="empresa.Direccion_Web" class="w-full" />
                 </div>
             </div>
 
             <template #footer>
-                <Button label="Cancelar" icon="pi pi-times" text @click="hideDialog" :disabled="loading" />
-                <Button label="Guardar" icon="pi pi-check" @click="saveEmpresa" :loading="loading" />
+                <div class="flex justify-end gap-2">
+                    <Button label="Cancelar" 
+                            icon="pi pi-times" 
+                            text 
+                            @click="hideDialog" 
+                            :disabled="loading" />
+                    <Button label="Guardar" 
+                            icon="pi pi-check" 
+                            @click="saveEmpresa" 
+                            :loading="loading"
+                            class="p-button-success" />
+                </div>
             </template>
         </Dialog>
 
@@ -307,6 +477,54 @@ function getLogo(empresa) {
             <template #footer>
                 <Button label="No" icon="pi pi-times" text @click="deleteEmpresasDialog = false" :disabled="loading" />
                 <Button label="Sí" icon="pi pi-check" text @click="deleteSelectedEmpresas" :loading="loading" />
+            </template>
+        </Dialog>
+
+        <!-- Diálogo de Credenciales -->
+        <Dialog v-model:visible="credencialesDialog" 
+                header="Editar Credenciales" 
+                :modal="true" 
+                :style="{ width: '450px' }" 
+                :closable="!loading"
+                class="p-dialog-sm">
+            <div class="grid grid-cols-1 gap-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Usuario</label>
+                    <InputText v-model="credenciales.Usuario" 
+                              class="w-full" 
+                              placeholder="Nombre de usuario" />
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Contraseña</label>
+                    <Password v-model="credenciales.Clave" 
+                             class="w-full" 
+                             placeholder="Dejar vacío para mantener la actual"
+                             :feedback="false" 
+                             toggleMask />
+                </div>
+
+                <div class="flex items-center justify-between">
+                    <label class="block text-sm font-medium text-gray-700">Estado del Usuario</label>
+                    <InputSwitch v-model="credenciales.Estado" 
+                                trueValue="Activo" 
+                                falseValue="Inactivo" />
+                </div>
+            </div>
+
+            <template #footer>
+                <div class="flex justify-end gap-2">
+                    <Button label="Cancelar" 
+                            icon="pi pi-times" 
+                            text 
+                            @click="credencialesDialog = false" 
+                            :disabled="loading" />
+                    <Button label="Guardar" 
+                            icon="pi pi-check" 
+                            @click="saveCredenciales" 
+                            :loading="loading"
+                            class="p-button-success" />
+                </div>
             </template>
         </Dialog>
     </div>

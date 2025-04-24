@@ -5,7 +5,8 @@ export const useEmpresaStore = defineStore('empresa', {
     state: () => ({
         empresas: [],
         loading: false,
-        error: null
+        error: null,
+        sector:[],
     }),
 
     actions: {
@@ -50,15 +51,31 @@ export const useEmpresaStore = defineStore('empresa', {
             }catch(error){
                 throw error;
             }
-    },
-    async deleteCompany(id){
-        try{
-            const response = await companieService.deleteCompany(id);
-            return response.data;
-        }catch(error){
-            throw error;
+        },
+        async deleteCompany(id){
+            try{
+                const response = await companieService.deleteCompany(id);
+                return response.data;
+            }catch(error){
+                throw error;
+            }
+        },
+        async fetchSector(){
+            try{
+                const response = await companieService.getSector();
+                this.sector = response.data.sector;
+            }catch(error){
+                throw error;
+            }
+        },
+        async updateCredenciales(id, data) {
+            try {
+                const response = await companieService.updateCredenciales(id, data);
+                return response.data;
+            } catch (error) {
+                throw error;
+            }
         }
-    }
     }
 });
 
