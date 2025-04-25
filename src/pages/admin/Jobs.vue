@@ -15,9 +15,10 @@ import InputNumber from 'primevue/inputnumber';
 import Button from 'primevue/button';
 import FileUpload from 'primevue/fileupload';
 import DatePicker from 'primevue/datepicker';
-
+import jobs from "@/services/jobs";
 onMounted(() => {
     ProductService.getJobs().then((data) => (products.value = data));
+    console.log(jobs.getAll()?.data);
 });
 
 const toast = useToast();
@@ -260,11 +261,11 @@ const activeStep = ref('1');
                         <div class="flex flex-col gap-4">
                             <div>
                                 <label for="fecha_inicio" class="block font-bold mb-2">Fecha de Inicio</label>
-                                <InputText id="fecha_inicio" v-model="product.fecha_inicio" class="w-full" />
+                                <DatePicker id="fecha_inicio" v-model="product.fecha_inicio" class="w-full" />
                             </div>
                             <div>
                                 <label for="fecha_fin" class="block font-bold mb-2">Fecha de fin</label>
-                                <InputText id="fecha_fin" v-model="product.fecha_inicio" class="w-full" />
+                                <DatePicker id="fecha_fin" v-model="product.fecha_inicio" class="w-full" />
                             </div>
                             <div>
                                 <label for="tipo" class="block font-bold mb-2">Tipo</label>
