@@ -1,7 +1,20 @@
 import api from "./api";
 
-const BASE_URL =
-  "http://localhost/SISTEMA-BOLSA-DE-TRABAJO-BACKEND-develop/public/api";
+const BASE_URL = "http://127.0.0.1:8000/api";
+
+// Asegúrate de que el interceptor de API esté configurado para incluir el token
+api.interceptors.request.use(
+  (config) => {
+    const token = localStorage.getItem("token");
+    if (token) {
+      config.headers.Authorization = `Bearer ${token}`;
+    }
+    return config;
+  },
+  (error) => {
+    return Promise.reject(error);
+  }
+);
 
 export const UserService = {
   getUsers() {
@@ -28,8 +41,15 @@ export const UserService = {
   },
 
   // Cambiado de getAllStudents a getStudents para mantener compatibilidad con users.vue
-  getStudents() {
-    return api.get(`${BASE_URL}/students`);
+  allStudents() {
+    return api.get(`${BASE_URL}/students`).catch((error) => {
+      console.error("Error detallado:", {
+        status: error.response?.status,
+        data: error.response?.data,
+        headers: error.response?.headers,
+      });
+      throw error;
+    });
   },
 
   // Métodos actualizados para eliminar headers manuales
@@ -43,5 +63,10 @@ export const UserService = {
 
   updateUserCredentials(userId, credentialsData) {
     return api.put(`${BASE_URL}/user/${userId}`, credentialsData);
+  },
+
+  // Nuevo método para obtener teléfonos disponibles
+  getTelefonos() {
+    return api.get(`${BASE_URL}/telefonos`);
   },
 };

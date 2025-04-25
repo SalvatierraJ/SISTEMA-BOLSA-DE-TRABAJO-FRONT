@@ -2,12 +2,11 @@
 import { ref, onMounted } from "vue";
 import { useToast } from "primevue/usetoast";
 import { UserService } from "@/services/UserService";
-import { useAuthStore } from "@/stores/auth";
 import Password from "primevue/password";
 import Checkbox from "primevue/checkbox";
+import Dropdown from "primevue/dropdown";
 
 const toast = useToast();
-const auth = useAuthStore();
 const dt = ref();
 const students = ref([]);
 const userDialog = ref(false);
@@ -16,6 +15,22 @@ const selectedStudents = ref();
 const submitted = ref(false);
 const filters = ref({
   global: { value: null, matchMode: "contains" },
+});
+const telefonos = ref([]);
+
+// Nuevo objeto para datos del estudiante según la estructura proporcionada
+const studentData = ref({
+  Nro_Registro: "",
+  CI: "",
+  Nombre: "",
+  Apellido1: "",
+  Apellido2: "",
+  Id_Telefono: null,
+  Correo: "",
+  Usuario: "",
+  Clave: "",
+  Clave_confirmation: "",
+  Carrera: "",
 });
 
 onMounted(async () => {
@@ -28,9 +43,13 @@ onMounted(async () => {
         detail: "Debe iniciar sesión primero",
         life: 3000,
       });
+      // Redirigir al login si no hay token
+      router.push("/login");
       return;
     }
-    const response = await UserService.getStudents();
+
+    // Cambiamos getStudents() por allStudents()
+    const response = await UserService.allStudents();
     console.log("API Response:", response);
 
     if (response.data) {
@@ -45,10 +64,17 @@ onMounted(async () => {
   } catch (error) {
     console.error("Error loading students:", error);
     let errorMessage = "Error al cargar estudiantes";
+
     if (error.response) {
-      console.log("Error response:", error.response);
-      if (error.response.data && error.response.data.message) {
-        errorMessage = error.response.data.message;
+      if (error.response.status === 401 || error.response.status === 403) {
+        errorMessage =
+          "Sesión expirada o no autorizada. Por favor, inicie sesión nuevamente.";
+        // Limpiar el token y redirigir al login
+        localStorage.removeItem("token");
+        router.push("/login");
+      } else {
+        errorMessage =
+          error.response.data?.message || "Error al cargar estudiantes";
       }
     }
 
@@ -60,6 +86,22 @@ onMounted(async () => {
     });
   }
 });
+
+// Función para cargar teléfonos disponibles
+const fetchTelefonos = async () => {
+  try {
+    const response = await UserService.getTelefonos();
+    telefonos.value = response.data;
+  } catch (error) {
+    console.error("Error al cargar teléfonos:", error);
+    toast.add({
+      severity: "error",
+      summary: "Error",
+      detail: "No se pudieron cargar los teléfonos disponibles",
+      life: 3000,
+    });
+  }
+};
 
 const hideDialog = () => {
   userDialog.value = false;
@@ -127,120 +169,101 @@ const saveCredentials = async () => {
 
 const studentDialog = ref(false);
 
-const studentData = ref({
-  Id_Estudiante: null,
-  Nro_Registro: "",
-  Carnet: "",
-  Nombre: "",
-  Apellido: "",
-  Correo: "",
-  Carrera: "",
-  Id_Usuario: null,
-});
-
 const openNew = () => {
   studentData.value = {
-    Id_Estudiante: null,
     Nro_Registro: "",
-    Carnet: "",
+    CI: "",
     Nombre: "",
-    Apellido: "",
+    Apellido1: "",
+    Apellido2: "",
+    Id_Telefono: "",
     Correo: "",
+    Usuario: "",
+    Clave: "",
+    Clave_confirmation: "",
     Carrera: "",
-    Id_Usuario: null,
   };
   submitted.value = false;
   userDialog.value = true;
 };
-const editStudent = (student) => {
-  studentData.value = { ...student };
-  userDialog.value = true;
-};
+
 const saveStudent = async () => {
   submitted.value = true;
 
-  if (!studentData.value.Nro_Registro || !studentData.value.Carnet) {
+  // Validaciones
+  if (
+    !studentData.value.Nro_Registro ||
+    !studentData.value.Nombre ||
+    !studentData.value.Apellido1 ||
+    !studentData.value.CI ||
+    !studentData.value.Id_Telefono ||
+    !studentData.value.Correo ||
+    !studentData.value.Usuario ||
+    !studentData.value.Clave
+  ) {
+    toast.add({
+      severity: "error",
+      summary: "Error",
+      detail: "Por favor complete todos los campos obligatorios",
+      life: 3000,
+    });
+    return;
+  }
+
+  // Validar que las contraseñas coincidan
+  if (studentData.value.Clave !== studentData.value.Clave_confirmation) {
+    toast.add({
+      severity: "error",
+      summary: "Error",
+      detail: "Las contraseñas no coinciden",
+      life: 3000,
+    });
+    return;
+  }
+
+  // Validar formato de correo electrónico
+  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  if (!emailRegex.test(studentData.value.Correo)) {
+    toast.add({
+      severity: "error",
+      summary: "Error",
+      detail: "El formato del correo electrónico no es válido",
+      life: 3000,
+    });
     return;
   }
 
   try {
-    if (studentData.value.Id_Estudiante) {
-      // Actualizar estudiante existente
-      await UserService.updateStudent(
-        studentData.value.Id_Estudiante,
-        studentData.value
-      );
+    // Crear el registro de estudiante siguiendo el flujo especificado
+    const studentFormData = {
+      Nro_Registro: studentData.value.Nro_Registro,
+      CI: studentData.value.CI,
+      Nombre: studentData.value.Nombre,
+      Apellido1: studentData.value.Apellido1,
+      Apellido2: studentData.value.Apellido2 || null,
+      Id_Telefono: studentData.value.Id_Telefono,
+      Correo: studentData.value.Correo,
+      Usuario: studentData.value.Usuario,
+      Clave: studentData.value.Clave,
+      Clave_confirmation: studentData.value.Clave_confirmation,
+      Carrera: studentData.value.Carrera,
+      Id_Rol: 1, // Siempre será 1 para estudiantes
+    };
 
-      toast.add({
-        severity: "success",
-        summary: "Éxito",
-        detail: "Estudiante actualizado correctamente",
-        life: 3000,
-      });
-    } else {
-      const usersResponse = await UserService.getUsers();
-      const allUsers = Array.isArray(usersResponse.data)
-        ? usersResponse.data
-        : usersResponse.data.users || [];
+    console.log("Creando estudiante con datos:", studentFormData);
+    await UserService.createStudent(studentFormData);
 
-      const existingUser = allUsers.find(
-        (u) => u.Usuario === studentData.value.Nro_Registro
-      );
-
-      let userId;
-
-      if (existingUser) {
-        userId = existingUser.Id_Usuario;
-        console.log("Usuario ya existe, usando ID:", userId);
-      } else {
-        const userData = {
-          Usuario: studentData.value.Nro_Registro,
-          Rol: "user",
-          Clave: studentData.value.Carnet,
-          Clave_confirmation: studentData.value.Carnet,
-        };
-
-        console.log("Creando nuevo usuario con datos:", userData);
-        const userResponse = await UserService.registerUser(userData);
-        console.log("Respuesta de creación de usuario:", userResponse.data);
-
-        const updatedUsersResponse = await UserService.getUsers();
-        const updatedUsers = Array.isArray(updatedUsersResponse.data)
-          ? updatedUsersResponse.data
-          : updatedUsersResponse.data.users || [];
-
-        const newUser = updatedUsers.find(
-          (u) => u.Usuario === userData.Usuario
-        );
-
-        if (!newUser) {
-          throw new Error("No se pudo encontrar el usuario recién creado");
-        }
-
-        userId = newUser.Id_Usuario;
-        console.log("Nuevo usuario creado con ID:", userId);
-      }
-
-      const studentFormData = {
-        ...studentData.value,
-        Id_Usuario: userId,
-      };
-
-      console.log("Creando estudiante con datos:", studentFormData);
-      await UserService.createStudent(studentFormData);
-
-      toast.add({
-        severity: "success",
-        summary: "Éxito",
-        detail: "Estudiante registrado correctamente",
-        life: 3000,
-      });
-    }
+    toast.add({
+      severity: "success",
+      summary: "Éxito",
+      detail: "Estudiante registrado correctamente",
+      life: 3000,
+    });
 
     userDialog.value = false;
 
-    // Actualizar la lista de estudiantes
-    const response = await UserService.getStudents();
+    // Cambiamos getStudents por allStudents
+    const response = await UserService.allStudents();
     students.value = Array.isArray(response.data)
       ? response.data
       : response.data.students || [];
@@ -259,7 +282,7 @@ const saveStudent = async () => {
         errorMessage = error.response.data.error;
       } else if (error.response.status === 409) {
         errorMessage =
-          "Ya existe un estudiante con ese número de registro o carnet";
+          "Ya existe un estudiante con ese número de registro o CI";
       }
     }
 
