@@ -19,6 +19,12 @@ export default {
         return api.get('/sector/all')
     },
     updateCredenciales(id, data) {
-        return api.post(`/company/${id}/credenciales`, data);
+        return api.post(`/company/${id}/credentials`, data);
+    },
+    deletePhone(id, phoneId) {
+        return api.delete(`/company/${id}/telefonos/${phoneId}`);
+    },
+    toggleCompanyStatus(id) {
+        return api.post(`/company/${id}/status`);
     }
 };

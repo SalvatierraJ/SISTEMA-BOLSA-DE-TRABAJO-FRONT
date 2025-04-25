@@ -47,6 +47,7 @@ const model = ref([
     icon: "pi pi-fw pi-briefcase",
     items: [
       { label: "Lista General", icon: "pi pi-fw pi-list", to: "/Empresas" },
+      { label: "Sectores", icon: "pi pi-fw pi-list", to: "/sectores" },
     ],
   },
 

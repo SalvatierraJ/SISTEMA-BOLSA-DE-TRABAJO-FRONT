@@ -104,6 +104,12 @@ const routes = [
         meta: { title: "Empresas" },
       },
       {
+        path: "/sectores",
+        name: "Sectores",
+        component: () => import("@/pages/admin/sectors.vue"),
+        meta: { title: "Sectores" },
+      },
+      {
         path: "/trabajos",
         name: "Trabajos",
         component: JobsAdmin,
