@@ -25,67 +25,55 @@ import UsersAdmin from "@/pages/admin/users.vue";
 import Jobs from "../pages/user/Jobs.vue";
 
 
-
-const routes = [
-  {
-    path: "/",
-    component: MainLayout,
-    meta: { title: "Inicio", layout: "public" },
-    children: [
-      { path: "/", component: Home, meta: { title: "Inicio" } },
-      {
-        path: "internships",
-        component: Internships,
-        meta: { title: "Pasantías" },
-      },
-      {
-        path: "internships/:id",
-        component: InternshipDetail,
-        meta: { title: "Detalle de Pasantía" },
-      },
-      {
-        path: "jobs",
-        component: Jobs,
-        meta: { title: "Trabajos" },
-      },
-      {
-        path: "jobs/:id",
-        component: JobsDetail,
-        meta: { title: "Detalle de Trabajos" },
-      },
-      { path: "companies", component: Companies, meta: { title: "Empresas" } },
-      {
-        path: "companies/:id",
-        component: CompanyDetail,
-        meta: { title: "Detalle de empresas" },
-      },
-      {
-        path: "testimonials",
-        component: Testimonials,
-        meta: { title: "Testimonios" },
-      },
-      { path: "faq", component: FAQ, meta: { title: "Preguntas Frecuentes" } },
-      {
-        path: "curriculum",
-        component: Curriculum,
-        meta: { title: "Currículum" },
-      },
-      { path: "profile", component: Profile, meta: { title: "Perfil" } },
-      { path: "test", component: Test, meta: { title: "Prueba" } },
-    ],
-  },
-
-  {
-    path: "/admin",
-    component: AppLayout,
-    meta: {
-      title: "Administración",
-      //requiresAuth: true,
-      //allowedRoles: ["admin"],
-      layout: "admin",
+const routes = [{
+        path: "/",
+        component: MainLayout,
+        meta: { title: "Inicio", layout: "public" },
+        children: [
+            { path: "/", component: Home, meta: { title: "Inicio" } },
+            {
+                path: "internships",
+                component: Internships,
+                meta: { title: "Pasantías" },
+            },
+            {
+                path: "internships/:id",
+                component: InternshipDetail,
+                meta: { title: "Detalle de Pasantía" },
+            },
+            {
+                path: "jobs",
+                component: Jobs,
+                meta: { title: "Trabajos" },
+            },
+            {
+                path: "jobs/:id",
+                component: JobsDetail,
+                meta: { title: "Detalle de Trabajos" },
+            },
+            { path: "companies", component: Companies, meta: { title: "Empresas" } },
+            {
+                path: "companies/:id",
+                component: CompanyDetail,
+                meta: { title: "Detalle de empresas" },
+            },
+            {
+                path: "testimonials",
+                component: Testimonials,
+                meta: { title: "Testimonios" },
+            },
+            { path: "faq", component: FAQ, meta: { title: "Preguntas Frecuentes" } },
+            {
+                path: "curriculum",
+                component: Curriculum,
+                meta: { title: "Currículum" },
+            },
+            { path: "profile", component: Profile, meta: { title: "Perfil" } },
+            { path: "test", component: Test, meta: { title: "Prueba" } },
+        ],
     },
-    children: [
-      {
+
+    {
         path: "/admin",
         name: "dashboard",
         component: Dashboard,
@@ -121,43 +109,41 @@ const routes = [
         component: UsersAdmin,
         meta: { title: "Usuarios" },
       },
-    ],
-  },
 ];
 
 const router = createRouter({
-  history: createWebHistory(),
-  routes,
+    history: createWebHistory(),
+    routes,
 });
 
-router.beforeEach(async (to, from, next) => {
-  document.title = to.meta.title || "Bolsa de Trabajo Utepsa";
+router.beforeEach(async(to, from, next) => {
+    document.title = to.meta.title || "Bolsa de Trabajo Utepsa";
 
-  const requiresAuth = to.matched.some((record) => record.meta.requiresAuth);
-  const token = localStorage.getItem("token");
-  const userRole = localStorage.getItem("Rol");
+    const requiresAuth = to.matched.some((record) => record.meta.requiresAuth);
+    const token = localStorage.getItem("token");
+    const userRole = localStorage.getItem("Rol");
 
-  console.log("Current route:", to.path);
-  console.log("User role:", userRole);
-  console.log("Token exists:", !!token);
+    console.log("Current route:", to.path);
+    console.log("User role:", userRole);
+    console.log("Token exists:", !!token);
 
-  if (requiresAuth && !token) {
-    console.log("No token, redirecting to home");
-    return next("/");
-  }
-
-  if (
-    to.matched.some((record) => record.meta.allowedRoles?.includes("admin"))
-  ) {
-    console.log("Route requires admin role");
-    if (userRole !== "admin") {
-      console.log("User is not admin, redirecting to home");
-      return next("/");
+    if (requiresAuth && !token) {
+        console.log("No token, redirecting to home");
+        return next("/");
     }
-  }
 
-  console.log("Access granted");
-  return next();
+    if (
+        to.matched.some((record) => record.meta.allowedRoles?.includes("admin"))
+    ) {
+        console.log("Route requires admin role");
+        if (userRole !== "admin") {
+            console.log("User is not admin, redirecting to home");
+            return next("/");
+        }
+    }
+
+    console.log("Access granted");
+    return next();
 });
 
 export default router;

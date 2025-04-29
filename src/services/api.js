@@ -1,8 +1,7 @@
 import axios from "axios";
 
 const api = axios.create({
-  baseURL:
-    "http://sistema-bolsa-de-trabajo-backend.test/api/",
+  baseURL: "http://sistema-bolsa-de-trabajo-backend.test/api/",
 });
 
 api.interceptors.request.use((config) => {
