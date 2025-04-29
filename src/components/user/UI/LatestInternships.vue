@@ -28,8 +28,8 @@
         :name="animationType"
       >
         <div
-          v-for="internship in visibleInternships"
-          :key="internship.id"
+          v-for="(internship, index) in visibleInternships"
+          :key="`internship-${internship.id || index}`"
           class="bg-white rounded-xl shadow-lg overflow-hidden transition transform hover:scale-105 flex-shrink-0"
           :class="isMobile ? 'w-full' : 'w-1/4'"
         >
