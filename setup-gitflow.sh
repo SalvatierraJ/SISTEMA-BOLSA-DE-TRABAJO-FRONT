@@ -52,3 +52,4 @@ echo "Para terminar una release: git flow release finish nombre-release"
 echo "Para crear un hotfix: git flow hotfix start nombre-hotfix"
 echo "Para terminar un hotfix: git flow hotfix finish nombre-hotfix"
 echo "------------------------------------"
+    

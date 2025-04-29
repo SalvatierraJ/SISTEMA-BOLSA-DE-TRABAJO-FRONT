@@ -30,7 +30,6 @@ export const useAuthStore = defineStore("auth", {
                     this.user = userRes.data;
                     // Store the role in localStorage
                     localStorage.setItem("Rol", userRes.data.Rol);
-
                     return loginRes.data;
                 }
                 throw new Error("No token received");
