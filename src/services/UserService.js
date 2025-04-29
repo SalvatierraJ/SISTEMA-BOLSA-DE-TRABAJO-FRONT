@@ -1,8 +1,5 @@
 import api from "./api";
 
-const BASE_URL = "http://127.0.0.1:8000/api";
-
-// Asegúrate de que el interceptor de API esté configurado para incluir el token
 api.interceptors.request.use(
   (config) => {
     const token = localStorage.getItem("token");
@@ -18,31 +15,30 @@ api.interceptors.request.use(
 
 export const UserService = {
   getUsers() {
-    return api.get(`${BASE_URL}/users`);
+    return api.get("/users");
   },
 
   registerUser(userData) {
-    return api.post(`${BASE_URL}/register`, userData);
+    return api.post("/register", userData);
   },
 
   login(credentials) {
-    return api.post(`${BASE_URL}/login`, {
+    return api.post("/login", {
       Usuario: credentials.Usuario,
       Clave: credentials.Clave,
     });
   },
 
   createStudent(studentData) {
-    return api.post(`${BASE_URL}/student-create`, studentData);
+    return api.post("/student-create", studentData);
   },
 
   deleteUser(userId) {
-    return api.delete(`${BASE_URL}/user/${userId}`);
+    return api.delete(`/user/${userId}`);
   },
 
-  // Cambiado de getAllStudents a getStudents para mantener compatibilidad con users.vue
   allStudents() {
-    return api.get(`${BASE_URL}/students`).catch((error) => {
+    return api.get("/students").catch((error) => {
       console.error("Error detallado:", {
         status: error.response?.status,
         data: error.response?.data,
@@ -52,21 +48,23 @@ export const UserService = {
     });
   },
 
-  // Métodos actualizados para eliminar headers manuales
   updateStudent(studentId, studentData) {
-    return api.put(`${BASE_URL}/student/${studentId}`, studentData);
+    return api.put(`/student/${studentId}`, studentData);
   },
 
   deleteStudent(studentId) {
-    return api.delete(`${BASE_URL}/student/${studentId}`);
+    return api.delete(`/student/${studentId}`);
   },
 
   updateUserCredentials(userId, credentialsData) {
-    return api.put(`${BASE_URL}/user/${userId}`, credentialsData);
+    return api.put(`/user/${userId}`, credentialsData);
   },
 
-  // Nuevo método para obtener teléfonos disponibles
   getTelefonos() {
-    return api.get(`${BASE_URL}/telefonos`);
+    return api.get("/telefonos");
+  },
+
+  getCarreras() {
+    return api.get("/carreras");
   },
 };

@@ -3,9 +3,11 @@ import { ref, onMounted } from "vue";
 import { useToast } from "primevue/usetoast";
 import { UserService } from "@/services/UserService";
 import Password from "primevue/password";
-import Checkbox from "primevue/checkbox";
+import SelectButton from "primevue/selectbutton";
+import InputNumber from "primevue/inputnumber";
 import Dropdown from "primevue/dropdown";
 
+const emailRegex = /^[a-zA-Z0-9._-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,6}$/;
 const toast = useToast();
 const dt = ref();
 const students = ref([]);
@@ -16,25 +18,48 @@ const submitted = ref(false);
 const filters = ref({
   global: { value: null, matchMode: "contains" },
 });
-const telefonos = ref([]);
+const carreras = ref([]);
 
-// Nuevo objeto para datos del estudiante según la estructura proporcionada
 const studentData = ref({
   Nro_Registro: "",
   CI: "",
   Nombre: "",
   Apellido1: "",
   Apellido2: "",
-  Id_Telefono: null,
+  Telefonos: [
+    {
+      numero: null,
+    },
+  ],
   Correo: "",
   Usuario: "",
   Clave: "",
   Clave_confirmation: "",
-  Carrera: "",
+  carrera: null,
+  Genero: false,
+  Id_Rol: "estudiante",
 });
+
+const fetchCarreras = async () => {
+  try {
+    const response = await UserService.getCarreras();
+    carreras.value = response.data.carreras || [];
+    console.log("Carreras cargadas:", carreras.value);
+  } catch (error) {
+    console.error("Error al cargar carreras:", error);
+    carreras.value = [];
+    toast.add({
+      severity: "error",
+      summary: "Error",
+      detail: "No se pudieron cargar las carreras disponibles",
+      life: 3000,
+    });
+  }
+};
 
 onMounted(async () => {
   try {
+    await fetchCarreras();
     const token = localStorage.getItem("token");
     if (!token) {
       toast.add({
@@ -86,22 +111,6 @@ onMounted(async () => {
     });
   }
 });
-
-// Función para cargar teléfonos disponibles
-const fetchTelefonos = async () => {
-  try {
-    const response = await UserService.getTelefonos();
-    telefonos.value = response.data;
-  } catch (error) {
-    console.error("Error al cargar teléfonos:", error);
-    toast.add({
-      severity: "error",
-      summary: "Error",
-      detail: "No se pudieron cargar los teléfonos disponibles",
-      life: 3000,
-    });
-  }
-};
 
 const hideDialog = () => {
   userDialog.value = false;
@@ -167,8 +176,6 @@ const saveCredentials = async () => {
   }
 };
 
-const studentDialog = ref(false);
-
 const openNew = () => {
   studentData.value = {
     Nro_Registro: "",
@@ -176,12 +183,18 @@ const openNew = () => {
     Nombre: "",
     Apellido1: "",
     Apellido2: "",
-    Id_Telefono: "",
+    Telefonos: [
+      {
+        numero: null,
+      },
+    ],
     Correo: "",
     Usuario: "",
     Clave: "",
     Clave_confirmation: "",
-    Carrera: "",
+    carrera: null,
+    Genero: false,
+    Id_Rol: "estudiante",
   };
   submitted.value = false;
   userDialog.value = true;
@@ -196,10 +209,9 @@ const saveStudent = async () => {
     !studentData.value.Nombre ||
     !studentData.value.Apellido1 ||
     !studentData.value.CI ||
-    !studentData.value.Id_Telefono ||
+    !studentData.value.Telefonos.length ||
     !studentData.value.Correo ||
-    !studentData.value.Usuario ||
-    !studentData.value.Clave
+    !studentData.value.carrera
   ) {
     toast.add({
       severity: "error",
@@ -210,7 +222,6 @@ const saveStudent = async () => {
     return;
   }
 
-  // Validar que las contraseñas coincidan
   if (studentData.value.Clave !== studentData.value.Clave_confirmation) {
     toast.add({
       severity: "error",
@@ -221,8 +232,6 @@ const saveStudent = async () => {
     return;
   }
 
-  // Validar formato de correo electrónico
-  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
   if (!emailRegex.test(studentData.value.Correo)) {
     toast.add({
       severity: "error",
@@ -234,20 +243,20 @@ const saveStudent = async () => {
   }
 
   try {
-    // Crear el registro de estudiante siguiendo el flujo especificado
     const studentFormData = {
       Nro_Registro: studentData.value.Nro_Registro,
       CI: studentData.value.CI,
       Nombre: studentData.value.Nombre,
       Apellido1: studentData.value.Apellido1,
       Apellido2: studentData.value.Apellido2 || null,
-      Id_Telefono: studentData.value.Id_Telefono,
+      Genero: studentData.value.Genero,
+      telefonos: studentData.value.Telefonos.map((tel) => tel.numero),
       Correo: studentData.value.Correo,
       Usuario: studentData.value.Usuario,
       Clave: studentData.value.Clave,
       Clave_confirmation: studentData.value.Clave_confirmation,
-      Carrera: studentData.value.Carrera,
-      Id_Rol: 1, // Siempre será 1 para estudiantes
+      Id_Rol: "estudiante",
+      Id_Carrera: studentData.value.carrera,
     };
 
     console.log("Creando estudiante con datos:", studentFormData);
@@ -262,7 +271,6 @@ const saveStudent = async () => {
 
     userDialog.value = false;
 
-    // Cambiamos getStudents por allStudents
     const response = await UserService.allStudents();
     students.value = Array.isArray(response.data)
       ? response.data
@@ -275,7 +283,6 @@ const saveStudent = async () => {
     if (error.response) {
       console.error("Respuesta de error:", error.response.data);
 
-      // Verificar si hay un mensaje específico en la respuesta
       if (error.response.data.message) {
         errorMessage = error.response.data.message;
       } else if (error.response.data.error) {
@@ -371,6 +378,11 @@ const confirmDeleteSelected = () => {
 const exportCSV = () => {
   dt.value.exportCSV();
 };
+const addPhone = () => {
+  studentData.value.Telefonos.push({
+    numero: null,
+  });
+};
 </script>
 
 <template>
@@ -441,36 +453,84 @@ const exportCSV = () => {
           sortable
           style="min-width: 8rem"
         ></Column>
+        <Column field="persona.CI" header="CI" sortable style="min-width: 8rem">
+          <template #body="slotProps">
+            {{ slotProps.data.Id_Persona ? slotProps.data.persona?.CI : "" }}
+          </template>
+        </Column>
         <Column
-          field="Carnet"
-          header="Carnet"
-          sortable
-          style="min-width: 8rem"
-        ></Column>
-        <Column
-          field="Nombre"
+          field="persona.Nombre"
           header="Nombre"
           sortable
           style="min-width: 10rem"
-        ></Column>
+        >
+          <template #body="slotProps">
+            {{
+              slotProps.data.Id_Persona ? slotProps.data.persona?.Nombre : ""
+            }}
+          </template>
+        </Column>
         <Column
-          field="Apellido"
-          header="Apellido"
+          field="persona.Apellido1"
+          header="Primer Apellido"
           sortable
           style="min-width: 10rem"
-        ></Column>
+        >
+          <template #body="slotProps">
+            {{
+              slotProps.data.Id_Persona ? slotProps.data.persona?.Apellido1 : ""
+            }}
+          </template>
+        </Column>
         <Column
-          field="Correo"
+          field="persona.Apellido2"
+          header="Segundo Apellido"
+          sortable
+          style="min-width: 10rem"
+        >
+          <template #body="slotProps">
+            {{
+              slotProps.data.Id_Persona ? slotProps.data.persona?.Apellido2 : ""
+            }}
+          </template>
+        </Column>
+        <Column header="Teléfonos" style="min-width: 12rem">
+          <template #body="slotProps">
+            {{
+              slotProps.data.Id_Persona
+                ? slotProps.data.persona?.telefonos
+                    ?.map((tel) => tel.numero)
+                    .join(", ")
+                : ""
+            }}
+          </template>
+        </Column>
+        <Column
+          field="persona.Correo"
           header="Correo"
           sortable
           style="min-width: 12rem"
-        ></Column>
+        >
+          <template #body="slotProps">
+            {{
+              slotProps.data.Id_Persona ? slotProps.data.persona?.Correo : ""
+            }}
+          </template>
+        </Column>
         <Column
-          field="Carrera"
+          field="carreras"
           header="Carrera"
           sortable
           style="min-width: 10rem"
-        ></Column>
+        >
+          <template #body="slotProps">
+            {{
+              slotProps.data?.carreras
+                ?.map((carrera) => carrera.Nombre)
+                .join(", ") || ""
+            }}
+          </template>
+        </Column>
         <Column :exportable="false" style="min-width: 12rem">
           <template #body="slotProps">
             <Button
@@ -505,108 +565,219 @@ const exportCSV = () => {
 
     <Dialog
       v-model:visible="userDialog"
-      :style="{ width: '450px' }"
+      :style="{ width: '500px', margin: '0 auto' }"
       :header="
         studentData.Id_Estudiante ? 'Editar Estudiante' : 'Registrar Estudiante'
       "
       :modal="true"
+      class="p-fluid"
     >
-      <div class="flex flex-col gap-4">
-        <div>
-          <label for="nroRegistro" class="block font-bold mb-3"
-            >Número de Registro</label
+      <div class="flex flex-col gap-4 p-4">
+        <!-- Número de Registro -->
+        <div class="field">
+          <label for="nroRegistro" class="block font-bold mb-2 text-lg"
+            >Número de Registro*</label
           >
           <InputText
             id="nroRegistro"
             v-model="studentData.Nro_Registro"
             required="true"
             :class="{ 'p-invalid': submitted && !studentData.Nro_Registro }"
-            class="w-full"
-            :disabled="studentData.Id_Estudiante"
+            maxlength="100"
+            class="w-full p-inputtext-lg"
           />
           <small
-            class="text-red-500"
+            class="text-red-500 block mt-1"
             v-if="submitted && !studentData.Nro_Registro"
           >
             El número de registro es requerido.
           </small>
         </div>
 
-        <div>
-          <label for="carnet" class="block font-bold mb-3">Carnet</label>
-          <InputText
-            id="carnet"
-            v-model="studentData.Carnet"
+        <!-- CI -->
+        <div class="field">
+          <label for="ci" class="block font-bold mb-2 text-lg">CI*</label>
+          <InputNumber
+            id="ci"
+            v-model="studentData.CI"
             required="true"
-            :class="{ 'p-invalid': submitted && !studentData.Carnet }"
-            class="w-full"
+            :useGrouping="false"
+            :class="{ 'p-invalid': submitted && !studentData.CI }"
+            class="w-full p-inputtext-lg"
           />
-          <small class="text-red-500" v-if="submitted && !studentData.Carnet">
-            El carnet es requerido.
+          <small
+            class="text-red-500 block mt-1"
+            v-if="submitted && !studentData.CI"
+          >
+            El CI es requerido.
           </small>
         </div>
 
-        <div>
-          <label for="nombre" class="block font-bold mb-3">Nombre</label>
+        <!-- Nombre -->
+        <div class="field">
+          <label for="nombre" class="block font-bold mb-2 text-lg"
+            >Nombre*</label
+          >
           <InputText
             id="nombre"
             v-model="studentData.Nombre"
             required="true"
             :class="{ 'p-invalid': submitted && !studentData.Nombre }"
-            class="w-full"
+            maxlength="100"
+            class="w-full p-inputtext-lg"
           />
-          <small class="text-red-500" v-if="submitted && !studentData.Nombre">
+          <small
+            class="text-red-500 block mt-1"
+            v-if="submitted && !studentData.Nombre"
+          >
             El nombre es requerido.
           </small>
         </div>
 
-        <div>
-          <label for="apellido" class="block font-bold mb-3">Apellido</label>
+        <!-- Primer Apellido -->
+        <div class="field">
+          <label for="apellido1" class="block font-bold mb-2 text-lg"
+            >Primer Apellido*</label
+          >
           <InputText
-            id="apellido"
-            v-model="studentData.Apellido"
+            id="apellido1"
+            v-model="studentData.Apellido1"
             required="true"
-            :class="{ 'p-invalid': submitted && !studentData.Apellido }"
-            class="w-full"
+            :class="{ 'p-invalid': submitted && !studentData.Apellido1 }"
+            maxlength="100"
+            class="w-full p-inputtext-lg"
           />
-          <small class="text-red-500" v-if="submitted && !studentData.Apellido">
-            El apellido es requerido.
+          <small
+            class="text-red-500 block mt-1"
+            v-if="submitted && !studentData.Apellido1"
+          >
+            El primer apellido es requerido.
           </small>
         </div>
 
-        <div>
-          <label for="correo" class="block font-bold mb-3">Correo</label>
+        <!-- Segundo Apellido (Opcional) -->
+        <div class="field">
+          <label for="apellido2" class="block font-bold mb-2 text-lg"
+            >Segundo Apellido</label
+          >
+          <InputText
+            id="apellido2"
+            v-model="studentData.Apellido2"
+            maxlength="100"
+            class="w-full p-inputtext-lg"
+          />
+        </div>
+
+        <!-- Teléfonos -->
+        <div class="field">
+          <label class="block font-bold mb-2 text-lg">Teléfonos*</label>
+          <div
+            v-for="(telefono, index) in studentData.Telefonos"
+            :key="index"
+            class="flex gap-2 mb-2"
+          >
+            <InputNumber
+              v-model="telefono.numero"
+              placeholder="Número de teléfono"
+              :minlength="7"
+              :maxlength="15"
+              required="true"
+              :useGrouping="false"
+              class="w-full p-inputtext-lg"
+            />
+            <Button
+              icon="pi pi-trash"
+              severity="danger"
+              @click="studentData.Telefonos.splice(index, 1)"
+              v-if="studentData.Telefonos.length > 1"
+              class="p-button-lg"
+            />
+          </div>
+          <Button
+            label="Agregar teléfono"
+            icon="pi pi-plus"
+            type="button"
+            @click="addPhone"
+            class="mt-2 p-button-secondary p-button-lg"
+          />
+          <small
+            class="text-red-500 block mt-1"
+            v-if="submitted && studentData.Telefonos.length === 0"
+          >
+            Al menos un teléfono es requerido.
+          </small>
+        </div>
+
+        <!-- Correo Electrónico -->
+        <div class="field">
+          <label for="correo" class="block font-bold mb-2 text-lg"
+            >Correo Electrónico*</label
+          >
           <InputText
             id="correo"
             v-model="studentData.Correo"
-            required="true"
             type="email"
-            :class="{ 'p-invalid': submitted && !studentData.Correo }"
-            class="w-full"
+            required="true"
+            maxlength="100"
+            class="w-full p-inputtext-lg"
           />
-          <small class="text-red-500" v-if="submitted && !studentData.Correo">
-            El correo es requerido y debe ser válido.
+        </div>
+        <!-- Carreras -->
+        <div class="field">
+          <label for="carrera" class="block font-bold mb-2 text-lg"
+            >Carrera*</label
+          >
+          <Dropdown
+            id="carrera"
+            v-model="studentData.carrera"
+            :options="carreras"
+            optionLabel="Nombre"
+            optionValue="Id_Carrera"
+            placeholder="Seleccione una carrera"
+            class="w-full p-inputtext-lg"
+            :class="{ 'p-invalid': submitted && !studentData.carrera }"
+          />
+          <small
+            class="text-red-500 block mt-1"
+            v-if="submitted && !studentData.carrera"
+          >
+            Debe seleccionar una carrera.
           </small>
         </div>
-
-        <div>
-          <label for="carrera" class="block font-bold mb-3">Carrera</label>
-          <InputText
-            id="carrera"
-            v-model="studentData.Carrera"
-            required="true"
-            :class="{ 'p-invalid': submitted && !studentData.Carrera }"
+        <!-- Género (Opcional) -->
+        <div class="field">
+          <label for="genero" class="block font-bold mb-2 text-lg"
+            >Género</label
+          >
+          <SelectButton
+            v-model="studentData.Genero"
+            :options="[
+              { label: 'Masculino', value: true },
+              { label: 'Femenino', value: false },
+            ]"
+            optionLabel="label"
+            optionValue="value"
             class="w-full"
           />
-          <small class="text-red-500" v-if="submitted && !studentData.Carrera">
-            La carrera es requerida.
-          </small>
         </div>
       </div>
 
       <template #footer>
-        <Button label="Cancelar" icon="pi pi-times" text @click="hideDialog" />
-        <Button label="Guardar" icon="pi pi-check" @click="saveStudent" />
+        <div class="flex justify-end gap-2">
+          <Button
+            label="Cancelar"
+            icon="pi pi-times"
+            text
+            @click="hideDialog"
+            class="p-button-lg"
+          />
+          <Button
+            label="Guardar"
+            icon="pi pi-check"
+            @click="saveStudent"
+            class="p-button-lg"
+          />
+        </div>
       </template>
     </Dialog>
 
