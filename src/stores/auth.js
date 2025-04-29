@@ -1,6 +1,6 @@
 import { defineStore } from "pinia";
 import api from "@/services/api";
-import router from "@/router"; // Changed to direct import
+import router from "@/router"; 
 
 export const useAuthStore = defineStore("auth", {
   state: () => ({
@@ -19,8 +19,6 @@ export const useAuthStore = defineStore("auth", {
         if (loginRes.data.token) {
           this.token = loginRes.data.token;
           localStorage.setItem("token", loginRes.data.token);
-
-          // Get user data and store role
           const userRes = await api.get("/user", {
             headers: {
               Authorization: `Bearer ${loginRes.data.token}`,
@@ -28,8 +26,7 @@ export const useAuthStore = defineStore("auth", {
           });
 
           this.user = userRes.data;
-          // Store the role in localStorage
-          localStorage.setItem("Rol", userRes.data.Rol);
+          localStorage.setItem("Rol", userRes.data.rol.Nombre);
 
           return loginRes.data;
         }
