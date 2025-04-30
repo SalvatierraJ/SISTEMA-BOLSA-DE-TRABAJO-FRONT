@@ -40,8 +40,8 @@ const newVideo = ref({
 });
 
 onMounted(() => {
-    multimedias.fetchHeroIcons();
-    multimedias.fetchVideos();
+   // multimedias.fetchHeroIcons();
+   // multimedias.fetchVideos();
 });
 
 function openVideoPreview(video) {
@@ -330,7 +330,12 @@ async function deleteMultimedia(item) {
                     <Card v-for="video in multimedias.multimediaItems.filter(item => item && item.Tipo === 'Video')" :key="video?.Id_Multimedia" class="hover:shadow-lg transition-shadow">
                         <template #header>
                             <div class="relative w-full h-48 bg-gray-100 rounded-t-lg overflow-hidden">
-                                <div class="absolute inset-0 flex items-center justify-center">
+                                <video v-if="video.Nombre" 
+                                       :src="ruta + video.Nombre" 
+                                       class="w-full h-full object-cover"
+                                       preload="metadata">
+                                </video>
+                                <div v-else class="absolute inset-0 flex items-center justify-center">
                                     <i class="pi pi-video text-6xl text-blue-600"/>
                                 </div>
                                 <div class="absolute inset-0 bg-black bg-opacity-40 flex items-center justify-center">
