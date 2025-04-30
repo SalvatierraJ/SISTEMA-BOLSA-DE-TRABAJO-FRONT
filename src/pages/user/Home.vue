@@ -111,9 +111,7 @@ const responsiveOptions = ref([
       variant="fullscreen" 
     />
 
-    <section class="container mx-auto px-6 py-16 overflow-x-hidden">
-      <LatestInternships />
-    </section>
+
 
     <section class="max-w-7xl mx-auto px-4 py-16 flex flex-col items-center">
       <!-- Texto explicativo -->
@@ -150,7 +148,7 @@ const responsiveOptions = ref([
           :numScroll="1" 
           :responsiveOptions="responsiveOptions"
           :circular="true" 
-          :autoplayInterval="3000" 
+          :autoplayInterval="30000" 
           :showIndicators="true"
           :showNavigators="true"
           class="custom-carousel"
@@ -176,6 +174,31 @@ const responsiveOptions = ref([
       </div>
     </section>
 
+    <section class="bg-white py-16">
+    <div class="max-w-6xl mx-auto px-4 grid gap-10 md:grid-cols-3 text-center">
+      <div class="bg-gray-100 rounded-lg shadow-md p-8 hover:shadow-xl transition">
+        <i class="pi pi-briefcase text-4xl text-red-600 mb-4"></i>
+        <h3 class="text-xl font-bold text-gray-800 mb-2">Oportunidades Diversas</h3>
+        <p class="text-gray-600">Encuentra pasantías y trabajos en diferentes sectores y modalidades</p>
+      </div>
+
+      <div class="bg-gray-100 rounded-lg shadow-md p-8 hover:shadow-xl transition">
+        <i class="pi pi-users text-4xl text-red-600 mb-4"></i>
+        <h3 class="text-xl font-bold text-gray-800 mb-2">Empresas Líderes</h3>
+        <p class="text-gray-600">Conecta con las mejores empresas del mercado laboral</p>
+      </div>
+
+      <div class="bg-gray-100 rounded-lg shadow-md p-8 hover:shadow-xl transition">
+        <i class="pi pi-chart-line text-4xl text-red-600 mb-4"></i>
+        <h3 class="text-xl font-bold text-gray-800 mb-2">Desarrollo Profesional</h3>
+        <p class="text-gray-600">Impulsa tu carrera con experiencias prácticas y valiosas</p>
+      </div>
+    </div>
+  </section>
+
+    <section class="container mx-auto px-6 py-16 overflow-x-hidden">
+      <LatestInternships />
+    </section>
     <section class="h-1/2">
       <TestimonialsPage />
     </section>
@@ -243,7 +266,7 @@ const responsiveOptions = ref([
 }
 
 :deep(.p-carousel .p-carousel-indicators .p-carousel-indicator.p-highlight button) {
-  background: #3b82f6;
+  background: #f31414;
 }
 
 :deep(.p-carousel .p-carousel-indicators .p-carousel-indicator button) {
@@ -301,4 +324,6 @@ video:hover {
 video:not([poster]) {
   background: linear-gradient(45deg, #1a1a1a, #2a2a2a);
 }
+
+
 </style>

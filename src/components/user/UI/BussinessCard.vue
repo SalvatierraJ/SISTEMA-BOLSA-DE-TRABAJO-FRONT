@@ -34,7 +34,7 @@ export default {
 
     const fetchEmpresa = async () => {
       try {
-        const response = await axios.get('http://127.0.0.1:8000/');
+        const response = await axios.get('http://sistema-bolsa-de-trabajo-backend.test/');
         empresa.value = response.data;
       } catch (error) {
         console.error('Error al obtener los datos:', error);
