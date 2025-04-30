@@ -1,239 +1,221 @@
 <script setup>
 import { onMounted, ref } from 'vue';
 import { useToast } from 'primevue/usetoast';
+import { useMultimediaStore } from '@/stores/MultimediaStore';
 
 const toast = useToast();
+const ruta = 'http://127.0.0.1:8000/'; // Pruebas
 const loading = ref(false);
 const activeTab = ref(0);
-const heroIcons = ref([]);
-const videos = ref([
-    {
-        id: 1,
-        title: "Video de Ejemplo",
-        description: "Este es un video de ejemplo para probar la funcionalidad",
-        url: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4",
-        is_active: true,
-        created_at: new Date().toISOString(),
-        updated_at: new Date().toISOString()
-    }
-]);
+const multimedias = useMultimediaStore();
 const videoPreviewDialog = ref(false);
 const selectedVideo = ref(null);
 const heroIconDialog = ref(false);
 const videoDialog = ref(false);
+const editDialog = ref(false); 
+const editingMultimedia = ref({ 
+    Id_Multimedia: null,
+    Titulo: '',
+    Descripcion: '',
+    Nombre: null,
+    NombrePreview: null,
+    Tipo: '',
+    Estado: 'Activo',
+});
 const newHeroIcon = ref({
-    title: '',
-    description: '',
-    image: null,
-    imagePreview: null
+    Titulo: '',
+    Descripcion: '',
+    Nombre: null,
+    NombrePreview: null,
+    Tipo: 'heroicon',
+    Estado: 'Activo',
 });
 const newVideo = ref({
-    title: '',
-    description: '',
-    url: ''
+    Titulo: '',
+    Descripcion: '',
+    Nombre: '',
+    Tipo: 'Video',
+    Estado: 'Activo',
 });
 
 onMounted(() => {
-    fetchHeroIcons();
-    fetchVideos();
+    multimedias.fetchHeroIcons();
+    multimedias.fetchVideos();
 });
-
-async function fetchHeroIcons() {
-    try {
-        const response = await fetch('http://sistema-bolsa-de-trabajo-backend.test/api/hero-icons');
-        heroIcons.value = await response.json();
-    } catch (error) {
-        console.error('Error fetching hero icons:', error);
-        toast.add({ severity: 'error', summary: 'Error', detail: 'No se pudieron cargar los hero icons', life: 3000 });
-    }
-}
-
-async function fetchVideos() {
-    try {
-        const response = await fetch('http://sistema-bolsa-de-trabajo-backend.test/api/videos');
-        videos.value = await response.json();
-    } catch (error) {
-        console.error('Error fetching videos:', error);
-        toast.add({ severity: 'error', summary: 'Error', detail: 'No se pudieron cargar los videos', life: 3000 });
-    }
-}
-
-async function toggleHeroIconStatus(icon) {
-    loading.value = true;
-    try {
-        const response = await fetch(`http://sistema-bolsa-de-trabajo-backend.test/api/hero-icons/${icon.id}/toggle`, {
-            method: 'PUT',
-            headers: {
-                'Content-Type': 'application/json',
-            },
-        });
-        
-        if (response.ok) {
-            await fetchHeroIcons();
-            toast.add({ severity: 'success', summary: 'Éxito', detail: 'Estado del hero icon actualizado', life: 3000 });
-        }
-    } catch (error) {
-        console.error('Error toggling hero icon status:', error);
-        toast.add({ severity: 'error', summary: 'Error', detail: 'No se pudo actualizar el estado', life: 3000 });
-    } finally {
-        loading.value = false;
-    }
-}
-
-async function deleteHeroIcon(icon) {
-    loading.value = true;
-    try {
-        const response = await fetch(`http://sistema-bolsa-de-trabajo-backend.test/api/hero-icons/${icon.id}`, {
-            method: 'DELETE',
-        });
-        
-        if (response.ok) {
-            await fetchHeroIcons();
-            toast.add({ severity: 'success', summary: 'Éxito', detail: 'Hero icon eliminado', life: 3000 });
-        }
-    } catch (error) {
-        console.error('Error deleting hero icon:', error);
-        toast.add({ severity: 'error', summary: 'Error', detail: 'No se pudo eliminar el hero icon', life: 3000 });
-    } finally {
-        loading.value = false;
-    }
-}
-
-async function toggleVideoStatus(video) {
-    loading.value = true;
-    try {
-        const response = await fetch(`http://sistema-bolsa-de-trabajo-backend.test/api/videos/${video.id}/toggle`, {
-            method: 'PUT',
-            headers: {
-                'Content-Type': 'application/json',
-            },
-        });
-        
-        if (response.ok) {
-            await fetchVideos();
-            toast.add({ severity: 'success', summary: 'Éxito', detail: 'Estado del video actualizado', life: 3000 });
-        }
-    } catch (error) {
-        console.error('Error toggling video status:', error);
-        toast.add({ severity: 'error', summary: 'Error', detail: 'No se pudo actualizar el estado', life: 3000 });
-    } finally {
-        loading.value = false;
-    }
-}
-
-async function deleteVideo(video) {
-    loading.value = true;
-    try {
-        const response = await fetch(`http://sistema-bolsa-de-trabajo-backend.test/api/videos/${video.id}`, {
-            method: 'DELETE',
-        });
-        
-        if (response.ok) {
-            await fetchVideos();
-            toast.add({ severity: 'success', summary: 'Éxito', detail: 'Video eliminado', life: 3000 });
-        }
-    } catch (error) {
-        console.error('Error deleting video:', error);
-        toast.add({ severity: 'error', summary: 'Error', detail: 'No se pudo eliminar el video', life: 3000 });
-    } finally {
-        loading.value = false;
-    }
-}
 
 function openVideoPreview(video) {
     selectedVideo.value = video;
     videoPreviewDialog.value = true;
-    console.log(selectedVideo.value)
 }
 
 function formatDate(dateString) {
     if (!dateString) return 'N/A';
     const date = new Date(dateString);
-    return date.toLocaleDateString('es-ES', {
-        year: 'numeric',
-        month: 'long',
-        day: 'numeric'
-    });
+    return date.toLocaleDateString('es-ES', { year: 'numeric', month: 'long', day: 'numeric' });
 }
 
 function openNewHeroIcon() {
     newHeroIcon.value = {
-        title: '',
-        description: '',
-        image: null,
-        imagePreview: null
+        Titulo: '',
+        Descripcion: '',
+        Nombre: null,
+        NombrePreview: null,
+        Tipo: 'heroicon',
+        Estado: 'Activo',
     };
     heroIconDialog.value = true;
 }
 
 function openNewVideo() {
     newVideo.value = {
-        title: '',
-        description: '',
-        url: ''
+        Titulo: '',
+        Descripcion: '',
+        Nombre: '',
+        Tipo: 'Video',
+        Estado: 'Activo',
     };
     videoDialog.value = true;
 }
 
+function handleHeroIconImage(event) {
+    const file = event.target.files[0];
+    if (file && (file.type === 'image/png' || file.type === 'image/jpeg')) {
+        newHeroIcon.value.Nombre = file;
+        newHeroIcon.value.NombrePreview = URL.createObjectURL(file);
+    } else {
+        toast.add({ severity: 'warn', summary: 'Archivo inválido', detail: 'Solo se permiten imágenes PNG o JPG', life: 3000 });
+    }
+}
+
 async function saveHeroIcon() {
+    if (!newHeroIcon.value.Titulo || !newHeroIcon.value.Descripcion || !newHeroIcon.value.Nombre) {
+        toast.add({ severity: 'warn', summary: 'Campos incompletos', detail: 'Por favor, completa todos los campos y selecciona una imagen.', life: 3000 });
+        return;
+    }
+
     loading.value = true;
     try {
         const formData = new FormData();
-        formData.append('title', newHeroIcon.value.title);
-        formData.append('description', newHeroIcon.value.description);
-        if (newHeroIcon.value.image) {
-            formData.append('image', newHeroIcon.value.image);
-        }
-
-        const response = await fetch('http://sistema-bolsa-de-trabajo-backend.test/api/hero-icons', {
-            method: 'POST',
-            body: formData
-        });
-
-        if (response.ok) {
-            await fetchHeroIcons();
-            toast.add({ severity: 'success', summary: 'Éxito', detail: 'Hero icon creado correctamente', life: 3000 });
-            heroIconDialog.value = false;
-        }
+        formData.append('Titulo', newHeroIcon.value.Titulo);
+        formData.append('Descripcion', newHeroIcon.value.Descripcion);
+        formData.append('Nombre', newHeroIcon.value.Nombre);
+        formData.append('Tipo', newHeroIcon.value.Tipo);
+        formData.append('Estado', newHeroIcon.value.Estado);
+        await multimedias.addMultimedia(formData);
+        toast.add({ severity: 'success', summary: 'Hero Icon creado', detail: 'El hero icon se ha guardado correctamente.', life: 3000 });
+        heroIconDialog.value = false;
     } catch (error) {
-        console.error('Error creating hero icon:', error);
-        toast.add({ severity: 'error', summary: 'Error', detail: 'No se pudo crear el hero icon', life: 3000 });
+        console.error('Error al guardar Hero Icon:', error);
+        toast.add({ severity: 'error', summary: 'Error al guardar', detail: 'Hubo un problema al guardar el hero icon.', life: 3000 });
     } finally {
         loading.value = false;
     }
 }
 
 async function saveVideo() {
+    if (!newVideo.value.Titulo || !newVideo.value.Descripcion || !newVideo.value.Nombre) {
+        toast.add({ severity: 'warn', summary: 'Campos incompletos', detail: 'Por favor, completa todos los campos y la URL del video.', life: 3000 });
+        return;
+    }
+
     loading.value = true;
     try {
-        const response = await fetch('http://sistema-bolsa-de-trabajo-backend.test/api/videos', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-            },
-            body: JSON.stringify(newVideo.value)
-        });
-
-        if (response.ok) {
-            await fetchVideos();
-            toast.add({ severity: 'success', summary: 'Éxito', detail: 'Video creado correctamente', life: 3000 });
-            videoDialog.value = false;
-        }
+        const formData = new FormData();
+        formData.append('Titulo', newVideo.value.Titulo);
+        formData.append('Descripcion', newVideo.value.Descripcion);
+        formData.append('Nombre', newVideo.value.Nombre);
+        formData.append('Tipo', newVideo.value.Tipo);
+        formData.append('Estado', newVideo.value.Estado);
+        await multimedias.addMultimedia(formData);
+        toast.add({ severity: 'success', summary: 'Video creado', detail: 'El video se ha guardado correctamente.', life: 3000 });
+        videoDialog.value = false;
     } catch (error) {
-        console.error('Error creating video:', error);
-        toast.add({ severity: 'error', summary: 'Error', detail: 'No se pudo crear el video', life: 3000 });
+        console.error('Error al guardar video:', error);
+        toast.add({ severity: 'error', summary: 'Error al guardar', detail: 'Hubo un problema al guardar el video.', life: 3000 });
     } finally {
         loading.value = false;
     }
 }
 
-function handleHeroIconImage(event) {
+async function changeStatus(item) {
+    loading.value = true;
+    try {
+        const response = await multimedias.updateMultimediaState(item.Id_Multimedia);
+        item.Estado = response.nuevo_estado;
+        toast.add({ severity: 'success', summary: 'Estado actualizado', detail: `El estado del multimedia se ha cambiado a ${item.Estado}.`, life: 3000 });
+    } catch (error) {
+        toast.add({ severity: 'error', summary: 'Error al actualizar el estado', detail: 'Hubo un problema al actualizar el estado.', life: 3000 });
+    } finally {
+        loading.value = false;
+    }
+}
+
+function editMultimedia(item) {
+    editingMultimedia.value = { ...item };
+    if (item.Tipo === 'heroicon' && item.Nombre) {
+        editingMultimedia.value.NombrePreview = ruta + item.Nombre;
+    }
+    editDialog.value = true;
+}
+
+function handleEditHeroIconImage(event) {
     const file = event.target.files[0];
     if (file && (file.type === 'image/png' || file.type === 'image/jpeg')) {
-        newHeroIcon.value.image = file;
-        newHeroIcon.value.imagePreview = URL.createObjectURL(file);
+        editingMultimedia.value.Nombre = file;
+        editingMultimedia.value.NombrePreview = URL.createObjectURL(file);
     } else {
         toast.add({ severity: 'warn', summary: 'Archivo inválido', detail: 'Solo se permiten imágenes PNG o JPG', life: 3000 });
+    }
+}
+
+async function saveEditedMultimedia() {
+    if (!editingMultimedia.value.Titulo || !editingMultimedia.value.Descripcion || (!editingMultimedia.value.Nombre && editingMultimedia.value.Tipo === 'heroicon')) {
+        toast.add({ severity: 'warn', summary: 'Campos incompletos', detail: 'Por favor, completa todos los campos y selecciona una imagen para Hero Icon.', life: 3000 });
+        return;
+    }
+    if (!editingMultimedia.value.Titulo || !editingMultimedia.value.Descripcion || (!editingMultimedia.value.Nombre && editingMultimedia.value.Tipo === 'Video')) {
+        toast.add({ severity: 'warn', summary: 'Campos incompletos', detail: 'Por favor, completa todos los campos y la URL para el Video.', life: 3000 });
+        return;
+    }
+
+    loading.value = true;
+    try {
+        const formData = new FormData();
+        formData.append('Titulo', editingMultimedia.value.Titulo);
+        formData.append('Descripcion', editingMultimedia.value.Descripcion);
+        formData.append('Tipo', editingMultimedia.value.Tipo);
+        formData.append('Estado', editingMultimedia.value.Estado);
+
+        if (editingMultimedia.value.Nombre instanceof File) {
+            formData.append('Nombre', editingMultimedia.value.Nombre);
+        } else if (editingMultimedia.value.Tipo === 'Video' && editingMultimedia.value.Nombre) {
+            formData.append('Nombre', editingMultimedia.value.Nombre);
+        }
+
+        await multimedias.updateMultimedia(editingMultimedia.value.Id_Multimedia, formData);
+        toast.add({ severity: 'success', summary: 'Multimedia actualizado', detail: 'El multimedia se ha actualizado correctamente.', life: 3000 });
+        editDialog.value = false;
+        multimedias.multimediaItems = [];
+        multimedias.fetchHeroIcons();
+        multimedias.fetchVideos();
+    } catch (error) {
+        console.error('Error al actualizar multimedia:', error);
+        toast.add({ severity: 'error', summary: 'Error al actualizar', detail: 'Hubo un problema al actualizar el multimedia.', life: 3000 });
+    } finally {
+        loading.value = false;
+    }
+}
+
+async function deleteMultimedia(item) {
+    loading.value = true;
+    try {
+        await multimedias.deleteMultimediaItem(item.Id_Multimedia);
+        toast.add({ severity: 'success', summary: 'Archivo eliminado', detail: 'El archivo se ha eliminado correctamente.', life: 3000 });
+    } catch (error) {
+        console.error('Error al eliminar el archivo:', error);
+        toast.add({ severity: 'error', summary: 'Error al eliminar', detail: 'Hubo un problema al eliminar el multimedia.', life: 3000 });
+    } finally {
+        loading.value = false;
     }
 }
 </script>
@@ -246,58 +228,68 @@ function handleHeroIconImage(event) {
                     <Button label="Nuevo Hero Icon" icon="pi pi-plus" @click="openNewHeroIcon" />
                 </div>
                 <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                    <Card v-for="icon in heroIcons" :key="icon.id" class="hover:shadow-lg transition-shadow">
+                    <Card v-for="icon in multimedias.multimediaItems.filter(item => item && item.Tipo === 'heroicon')" :key="icon?.Id_Multimedia" class="hover:shadow-lg transition-shadow">
                         <template #header>
-                            <img :src="`https://picsum.photos/1080/1080`" 
-                                 :alt="icon.title" 
-                                 class="w-full h-48 object-cover" />
+                            <img :src="ruta + icon.Nombre"
+                                 :alt="'Hero Icon'"
+                                 class="w-full h-48 object-cover"
+                                 v-if="icon.Nombre" />
+                            <div v-else class="w-full h-48 bg-gray-100 flex items-center justify-center">
+                                <i class="pi pi-image text-5xl text-gray-500"></i>
+                            </div>
                         </template>
                         <template #title>
-                            {{ icon.title }}
+                            {{ icon.Titulo }}
+                            <Tag :value="icon.Estado" :severity="icon.Estado === 'Activo' ? 'success' : 'danger'" />
                         </template>
                         <template #content>
-                            <p class="text-gray-600">{{ icon.description }}</p>
+                            <p class="text-gray-600">{{ icon.Descripcion }}</p>
                         </template>
                         <template #footer>
                             <div class="flex justify-between">
-                                <Button :label="icon.is_active ? 'Desactivar' : 'Activar'" 
-                                        :severity="icon.is_active ? 'warning' : 'success'"
+                                <Button :label="icon.Estado === 'Activo' ? 'Desactivar' : 'Activar'"
+                                        :severity="icon.Estado === 'Activo' ? 'warning' : 'success'"
                                         :loading="loading"
-                                        @click="toggleHeroIconStatus(icon)" />
-                                <Button icon="pi pi-trash" 
-                                        severity="danger" 
-                                        :loading="loading"
-                                        @click="deleteHeroIcon(icon)" />
+                                        @click="changeStatus(icon)" />
+                                <div class="flex gap-2">
+                                    <Button icon="pi pi-pencil"
+                                            severity="info"
+                                            :loading="loading"
+                                            @click="editMultimedia(icon)" />
+                                    <Button icon="pi pi-trash"
+                                            severity="danger"
+                                            :loading="loading"
+                                            @click="deleteMultimedia(icon)" />
+                                </div>
                             </div>
                         </template>
                     </Card>
                 </div>
 
-                <!-- Diálogo para nuevo Hero Icon -->
                 <Dialog v-model:visible="heroIconDialog" header="Nuevo Hero Icon" :modal="true" :style="{ width: '500px' }" :closable="!loading">
                     <div class="grid grid-cols-1 gap-4">
                         <div>
                             <label>Título</label>
-                            <InputText v-model="newHeroIcon.title" class="w-full" />
+                            <InputText v-model="newHeroIcon.Titulo" class="w-full" />
                         </div>
                         <div>
                             <label>Descripción</label>
-                            <Textarea v-model="newHeroIcon.description" class="w-full" rows="3" />
+                            <Textarea v-model="newHeroIcon.Descripcion" class="w-full" rows="3" />
                         </div>
                         <div>
                             <label class="font-bold mb-2 block">Imagen (PNG/JPG)</label>
                             <div class="border-2 border-dashed border-gray-400 rounded-xl p-4 flex flex-col items-center justify-center text-center cursor-pointer hover:border-blue-400 transition"
-                                @click="$refs.heroIconInput?.click()">
+                                 @click="$refs.heroIconInputNew?.click()">
                                 <i class="pi pi-image text-4xl mb-2 text-gray-500" />
                                 <span class="text-gray-600">Haz clic aquí para seleccionar una imagen</span>
                                 <small class="text-gray-400">Formatos permitidos: .png, .jpg</small>
-                                <input type="file" ref="heroIconInput" accept="image/png, image/jpeg" @change="handleHeroIconImage"
-                                    class="hidden" />
+                                <input type="file" ref="heroIconInputNew" accept="image/png, image/jpeg" @change="handleHeroIconImage"
+                                       class="hidden" />
                             </div>
-                            <div v-if="newHeroIcon.imagePreview" class="mt-4 flex flex-col items-center gap-2">
-                                <img :src="newHeroIcon.imagePreview" alt="Vista previa"
-                                    class="rounded-xl shadow-md border border-gray-300"
-                                    style="max-width: 150px; max-height: 150px;" />
+                            <div v-if="newHeroIcon.NombrePreview" class="mt-4 flex flex-col items-center gap-2">
+                                <img :src="newHeroIcon.NombrePreview" alt="Vista previa"
+                                     class="rounded-xl shadow-md border border-gray-300"
+                                     style="max-width: 150px; max-height: 150px;" />
                             </div>
                         </div>
                     </div>
@@ -313,68 +305,72 @@ function handleHeroIconImage(event) {
                     <Button label="Nuevo Video" icon="pi pi-plus" @click="openNewVideo" />
                 </div>
                 <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                    <Card v-for="video in videos" :key="video.id" class="hover:shadow-lg transition-shadow">
+                    <Card v-for="video in multimedias.multimediaItems.filter(item => item && item.Tipo === 'Video')" :key="video?.Id_Multimedia" class="hover:shadow-lg transition-shadow">
                         <template #header>
                             <div class="relative w-full h-48 bg-gray-100 rounded-t-lg overflow-hidden">
                                 <div class="absolute inset-0 flex items-center justify-center">
                                     <i class="pi pi-video text-6xl text-blue-600"/>
                                 </div>
                                 <div class="absolute inset-0 bg-black bg-opacity-40 flex items-center justify-center">
-                                    <Button icon="pi pi-play" 
-                                            class="p-button-rounded p-button-text p-button-lg" 
+                                    <Button icon="pi pi-play"
+                                            class="p-button-rounded p-button-text p-button-lg"
                                             @click="openVideoPreview(video)" />
                                 </div>
                             </div>
                         </template>
                         <template #title>
                             <div class="flex items-center justify-between">
-                                <span>{{ video.title }}</span>
-                                <Tag :value="video.is_active ? 'Activo' : 'Inactivo'" 
-                                     :severity="video.is_active ? 'success' : 'danger'" />
+                                <span>{{ video.Titulo }}</span>
+                                <Tag :value="video.Estado" :severity="video.Estado === 'Activo' ? 'success' : 'danger'" />
                             </div>
                         </template>
                         <template #content>
-                            <p class="text-gray-600 mb-2">{{ video.description }}</p>
+                            <p class="text-gray-600 mb-2">{{ video.Descripcion }}</p>
                             <div class="text-sm text-gray-500">
                                 <div class="flex items-center mb-1">
                                     <i class="pi pi-calendar mr-2" />
                                     <span>Publicado: {{ formatDate(video.created_at) }}</span>
                                 </div>
                                 <div class="flex items-center">
-                                    <i class="pi pi-clock mr-2" />
+                                    <i class="pipi-clock mr-2" />
                                     <span>Última actualización: {{ formatDate(video.updated_at) }}</span>
                                 </div>
                             </div>
                         </template>
                         <template #footer>
                             <div class="flex justify-between">
-                                <Button :label="video.is_active ? 'Desactivar' : 'Activar'" 
-                                        :severity="video.is_active ? 'warning' : 'success'"
+                                <Button :label="video.Estado === 'Activo' ? 'Desactivar' : 'Activar'"
+                                        :severity="video.Estado === 'Activo' ? 'warning' : 'success'"
                                         :loading="loading"
-                                        @click="toggleVideoStatus(video)" />
-                                <Button icon="pi pi-trash" 
-                                        severity="danger" 
-                                        :loading="loading"
-                                        @click="deleteVideo(video)" />
+                                        @click="changeStatus(video)" />
+                                <div class="flex gap-2">
+                                    <Button icon="pi pi-pencil"
+                                            severity="info"
+                                            :loading="loading"
+                                            @click="editMultimedia(video)" />
+                                    <Button icon="pi pi-trash"
+                                            severity="danger"
+                                            :loading="loading"
+                                            @click="deleteMultimedia(video)" />
+                                </div>
                             </div>
                         </template>
                     </Card>
                 </div>
 
-                <!-- Diálogo para nuevo Video -->
                 <Dialog v-model:visible="videoDialog" header="Nuevo Video" :modal="true" :style="{ width: '500px' }" :closable="!loading">
                     <div class="grid grid-cols-1 gap-4">
                         <div>
                             <label>Título</label>
-                            <InputText v-model="newVideo.title" class="w-full" />
+                            <InputText v-model="newVideo.Titulo" class="w-full" />
                         </div>
                         <div>
                             <label>Descripción</label>
-                            <Textarea v-model="newVideo.description" class="w-full" rows="3" />
+                            <Textarea v-model="newVideo.Descripcion" class="w-full" rows="3" />
                         </div>
                         <div>
                             <label>URL del Video</label>
-                            <InputText v-model="newVideo.url" class="w-full" placeholder="https://..." />
+                            <InputText v-model="newVideo.Nombre" class="w-full" placeholder="https://..." />
                             <small class="text-gray-500">Ingresa la URL del video (YouTube, Vimeo, etc.)</small>
                         </div>
                     </div>
@@ -384,22 +380,19 @@ function handleHeroIconImage(event) {
                     </template>
                 </Dialog>
 
-                <!-- Diálogo de previsualización de video -->
-                <Dialog v-model:visible="videoPreviewDialog" 
-                        :style="{ width: '90vw', maxWidth: '800px' }" 
+                <Dialog v-model:visible="videoPreviewDialog"
+                        :style="{ width: '90vw', maxWidth: '800px' }"
                         :modal="true"
                         :closable="true"
                         :dismissableMask="true">
                     <template #header>
                         <div class="flex items-center">
-                            <span class="text-xl font-bold">{{ selectedVideo?.title }}</span>
+                            <span class="text-xl font-bold">{{ selectedVideo?.Titulo }}</span>
                         </div>
                     </template>
                     <div class="video-container">
-                        <iframe v-if="selectedVideo" 
-                                
-                                :src="selectedVideo.url" 
-                                class="w-full h-[60vh]"
+                        <iframe v-if="selectedVideo"
+                                :src="selectedVideo.Nombre" class="w-full h-[60vh]"
                                 frameborder="0"
                                 allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                                 allowfullscreen></iframe>
@@ -407,13 +400,51 @@ function handleHeroIconImage(event) {
                 </Dialog>
             </TabPanel>
         </TabView>
+
+        <Dialog v-model:visible="editDialog" :header="editingMultimedia.Tipo === 'heroicon' ? 'Editar Hero Icon' : 'Editar Video'" :modal="true" :style="{ width: '500px' }" :closable="!loading">
+            <div class="grid grid-cols-1 gap-4">
+                <div>
+                    <label>Título</label>
+                    <InputText v-model="editingMultimedia.Titulo" class="w-full" />
+                </div>
+                <div>
+                    <label>Descripción</label>
+                    <Textarea v-model="editingMultimedia.Descripcion" class="w-full" rows="3" />
+                </div>
+                <div v-if="editingMultimedia.Tipo === 'heroicon'">
+                    <label class="font-bold mb-2 block">Imagen (PNG/JPG)</label>
+                    <div class="border-2 border-dashed border-gray-400 rounded-xl p-4 flex flex-col items-center justify-center text-center cursor-pointer hover:border-blue-400 transition"
+                         @click="$refs.editHeroIconInput?.click()">
+                        <i class="pi pi-image text-4xl mb-2 text-gray-500" />
+                        <span class="text-gray-600">Haz clic aquí para seleccionar una nueva imagen</span>
+                        <small class="text-gray-400">Formatos permitidos: .png, .jpg</small>
+                        <input type="file" ref="editHeroIconInput" accept="image/png, image/jpeg" @change="handleEditHeroIconImage"
+                               class="hidden" />
+                    </div>
+                    <div v-if="editingMultimedia.NombrePreview" class="mt-4 flex flex-col items-center gap-2">
+                        <img :src="editingMultimedia.NombrePreview" alt="Vista previa"
+                             class="rounded-xl shadow-md border border-gray-300"
+                             style="max-width: 150px; max-height: 150px;" />
+                    </div>
+                </div>
+                <div v-else-if="editingMultimedia.Tipo === 'Video'">
+                    <label>URL del Video</label>
+                    <InputText v-model="editingMultimedia.Nombre" class="w-full" placeholder="https://..." />
+                    <small class="text-gray-500">Ingresa la URL del video (YouTube, Vimeo, etc.)</small>
+                </div>
+            </div>
+            <template #footer>
+                <Button label="Cancelar" icon="pi pi-times" text @click="editDialog = false" :disabled="loading" />
+                <Button label="Guardar" icon="pi pi-check" @click="saveEditedMultimedia" :loading="loading" />
+            </template>
+        </Dialog>
     </div>
 </template>
 
 <style scoped>
 .video-container {
     position: relative;
-    padding-bottom: 56.25%; /* 16:9 Aspect Ratio */
+    padding-bottom: 56.25%; /* Proporción 16:9 para el iframe */
     height: 0;
     overflow: hidden;
 }
