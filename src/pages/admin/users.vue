@@ -2,12 +2,19 @@
 import { ref, onMounted } from "vue";
 import { useToast } from "primevue/usetoast";
 import { UserService } from "@/services/UserService";
-import { useAuthStore } from "@/stores/auth";
 import Password from "primevue/password";
-import Checkbox from "primevue/checkbox";
+import SelectButton from "primevue/selectbutton";
+import InputNumber from "primevue/inputnumber";
+import Dropdown from "primevue/dropdown";
 
+const loadingCredentials = ref(false);
+const loadingEdit = ref(false);
+const loadingDelete = ref(false);
+const loadingSave = ref(false);
+const loadingConfirmDelete = ref(false);
+
+const emailRegex = /^[a-zA-Z0-9._-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,6}$/;
 const toast = useToast();
-const auth = useAuthStore();
 const dt = ref();
 const students = ref([]);
 const userDialog = ref(false);
@@ -17,9 +24,50 @@ const submitted = ref(false);
 const filters = ref({
   global: { value: null, matchMode: "contains" },
 });
+const carreras = ref([]);
+
+const studentData = ref({
+  Nro_Registro: "",
+  CI: "",
+  Nombre: "",
+  Apellido1: "",
+  Apellido2: "",
+  Telefonos: [
+    {
+      numero: null,
+    },
+  ],
+  Correo: "",
+  Usuario: "",
+  Clave: "",
+  Clave_confirmation: "",
+  carrera: null,
+  Genero: false,
+  Id_Rol: "Estudiante",
+});
+
+const fetchCarreras = async () => {
+  try {
+    const response = await UserService.getCarreras();
+    carreras.value = response.data.carreras || [];
+    console.log("Carreras cargadas:", carreras.value);
+  } catch (error) {
+    console.error("Error al cargar carreras:", error);
+    carreras.value = [];
+    toast.add({
+      severity: "error",
+      summary: "Error",
+      detail: "No se pudieron cargar las carreras disponibles",
+      life: 3000,
+    });
+  } finally {
+    loadingSave.value = false;
+  }
+};
 
 onMounted(async () => {
   try {
+    await fetchCarreras();
     const token = localStorage.getItem("token");
     if (!token) {
       toast.add({
@@ -28,9 +76,13 @@ onMounted(async () => {
         detail: "Debe iniciar sesión primero",
         life: 3000,
       });
+      // Redirigir al login si no hay token
+      router.push("/login");
       return;
     }
-    const response = await UserService.getStudents();
+
+    // Cambiamos getStudents() por allStudents()
+    const response = await UserService.allStudents();
     console.log("API Response:", response);
 
     if (response.data) {
@@ -45,10 +97,17 @@ onMounted(async () => {
   } catch (error) {
     console.error("Error loading students:", error);
     let errorMessage = "Error al cargar estudiantes";
+
     if (error.response) {
-      console.log("Error response:", error.response);
-      if (error.response.data && error.response.data.message) {
-        errorMessage = error.response.data.message;
+      if (error.response.status === 401 || error.response.status === 403) {
+        errorMessage =
+          "Sesión expirada o no autorizada. Por favor, inicie sesión nuevamente.";
+        // Limpiar el token y redirigir al login
+        localStorage.removeItem("token");
+        router.push("/login");
+      } else {
+        errorMessage =
+          error.response.data?.message || "Error al cargar estudiantes";
       }
     }
 
@@ -75,7 +134,19 @@ const credentials = ref({
 });
 
 const openCredentialsDialog = (student) => {
-  currentStudentId.value = student.Id_Usuario;
+  console.log("Student data:", student); // Para depuración
+  
+  if (!student || !student.persona?.Id_Usuario) {
+    toast.add({
+      severity: "error",
+      summary: "Error",
+      detail: "No se pudo obtener el ID del usuario",
+      life: 3000,
+    });
+    return;
+  }
+  
+  currentStudentId.value = student.persona.Id_Usuario;
   credentials.value = {
     Usuario: "",
     Clave: "",
@@ -84,8 +155,17 @@ const openCredentialsDialog = (student) => {
   credentialsDialog.value = true;
 };
 
-// Función para guardar las credenciales actualizadas
 const saveCredentials = async () => {
+  if (!currentStudentId.value) {
+    toast.add({
+      severity: "error",
+      summary: "Error",
+      detail: "ID de usuario no válido",
+      life: 3000,
+    });
+    return;
+  }
+
   if (
     !credentials.value.Clave ||
     credentials.value.Clave !== credentials.value.Clave_confirmation
@@ -99,11 +179,16 @@ const saveCredentials = async () => {
     return;
   }
 
+  loadingCredentials.value = true;
   try {
-    await UserService.updateUserCredentials(
-      currentStudentId.value,
-      credentials.value
-    );
+    const updateData = {
+      Usuario: credentials.value.Usuario,
+      Clave: credentials.value.Clave,
+      Clave_confirmation: credentials.value.Clave_confirmation,
+      Rol: 'estudiante'
+    };
+
+    await UserService.updateUserCredentials(currentStudentId.value, updateData);
 
     toast.add({
       severity: "success",
@@ -115,62 +200,116 @@ const saveCredentials = async () => {
     credentialsDialog.value = false;
   } catch (error) {
     console.error("Error updating credentials:", error);
+    let errorMessage = "Error al actualizar credenciales";
+    
+    if (error.response?.data?.errors) {
+      const errors = error.response.data.errors;
+      errorMessage = Object.values(errors).flat().join('\n');
+    } else if (error.response?.data?.message) {
+      errorMessage = error.response.data.message;
+    }
+    
     toast.add({
       severity: "error",
       summary: "Error",
-      detail:
-        error.response?.data?.message || "Error al actualizar credenciales",
+      detail: errorMessage,
       life: 3000,
     });
+  } finally {
+    loadingCredentials.value = false;
   }
 };
 
-const studentDialog = ref(false);
-
-const studentData = ref({
-  Id_Estudiante: null,
-  Nro_Registro: "",
-  Carnet: "",
-  Nombre: "",
-  Apellido: "",
-  Correo: "",
-  Carrera: "",
-  Id_Usuario: null,
-});
-
 const openNew = () => {
   studentData.value = {
-    Id_Estudiante: null,
     Nro_Registro: "",
-    Carnet: "",
+    CI: "",
     Nombre: "",
-    Apellido: "",
+    Apellido1: "",
+    Apellido2: "",
+    Telefonos: [
+      {
+        numero: null,
+      },
+    ],
     Correo: "",
-    Carrera: "",
-    Id_Usuario: null,
+    Usuario: "",
+    Clave: "",
+    Clave_confirmation: "",
+    carrera: null,
+    Genero: false,
+    Id_Rol: "Estudiante",
   };
   submitted.value = false;
   userDialog.value = true;
 };
+
 const editStudent = (student) => {
-  studentData.value = { ...student };
+  studentData.value = {
+    Id_Estudiante: student.Id_Estudiante,
+    Nro_Registro: student.Nro_Registro,
+    CI: student.persona?.CI || "",
+    Nombre: student.persona?.Nombre || "",
+    Apellido1: student.persona?.Apellido1 || "",
+    Apellido2: student.persona?.Apellido2 || "",
+    Telefonos: student.persona?.telefonos || [{ numero: null }],
+    Correo: student.persona?.Correo || "",
+    carrera: student.carreras?.[0]?.Id_Carrera,
+    Genero: student.Genero,
+    Id_Rol: "Estudiante"
+  };
   userDialog.value = true;
 };
+
 const saveStudent = async () => {
   submitted.value = true;
+  loadingSave.value = true;
 
-  if (!studentData.value.Nro_Registro || !studentData.value.Carnet) {
+  // Validaciones existentes
+  if (
+    !studentData.value.Nro_Registro ||
+    !studentData.value.Nombre ||
+    !studentData.value.Apellido1 ||
+    !studentData.value.CI ||
+    !studentData.value.Telefonos.length ||
+    !studentData.value.Correo ||
+    !studentData.value.carrera
+  ) {
+    toast.add({
+      severity: "error",
+      summary: "Error",
+      detail: "Por favor complete todos los campos obligatorios",
+      life: 3000,
+    });
+    return;
+  }
+
+  if (!emailRegex.test(studentData.value.Correo)) {
+    toast.add({
+      severity: "error",
+      summary: "Error",
+      detail: "El formato del correo electrónico no es válido",
+      life: 3000,
+    });
     return;
   }
 
   try {
-    if (studentData.value.Id_Estudiante) {
-      // Actualizar estudiante existente
-      await UserService.updateStudent(
-        studentData.value.Id_Estudiante,
-        studentData.value
-      );
+    const studentFormData = {
+      Nro_Registro: studentData.value.Nro_Registro,
+      CI: studentData.value.CI,
+      Nombre: studentData.value.Nombre,
+      Apellido1: studentData.value.Apellido1,
+      Apellido2: studentData.value.Apellido2 || null,
+      Genero: studentData.value.Genero,
+      telefonos: studentData.value.Telefonos.map((tel) => tel.numero),
+      Correo: studentData.value.Correo,
+      Id_Carrera: studentData.value.carrera,
+    };
 
+    if (studentData.value.Id_Estudiante) {
+      // Si tiene ID, es una actualización
+      await UserService.updateStudent(studentData.value.Id_Estudiante, studentFormData);
       toast.add({
         severity: "success",
         summary: "Éxito",
@@ -178,57 +317,13 @@ const saveStudent = async () => {
         life: 3000,
       });
     } else {
-      const usersResponse = await UserService.getUsers();
-      const allUsers = Array.isArray(usersResponse.data)
-        ? usersResponse.data
-        : usersResponse.data.users || [];
-
-      const existingUser = allUsers.find(
-        (u) => u.Usuario === studentData.value.Nro_Registro
-      );
-
-      let userId;
-
-      if (existingUser) {
-        userId = existingUser.Id_Usuario;
-        console.log("Usuario ya existe, usando ID:", userId);
-      } else {
-        const userData = {
-          Usuario: studentData.value.Nro_Registro,
-          Rol: "user",
-          Clave: studentData.value.Carnet,
-          Clave_confirmation: studentData.value.Carnet,
-        };
-
-        console.log("Creando nuevo usuario con datos:", userData);
-        const userResponse = await UserService.registerUser(userData);
-        console.log("Respuesta de creación de usuario:", userResponse.data);
-
-        const updatedUsersResponse = await UserService.getUsers();
-        const updatedUsers = Array.isArray(updatedUsersResponse.data)
-          ? updatedUsersResponse.data
-          : updatedUsersResponse.data.users || [];
-
-        const newUser = updatedUsers.find(
-          (u) => u.Usuario === userData.Usuario
-        );
-
-        if (!newUser) {
-          throw new Error("No se pudo encontrar el usuario recién creado");
-        }
-
-        userId = newUser.Id_Usuario;
-        console.log("Nuevo usuario creado con ID:", userId);
-      }
-
-      const studentFormData = {
-        ...studentData.value,
-        Id_Usuario: userId,
-      };
-
-      console.log("Creando estudiante con datos:", studentFormData);
+      // Si no tiene ID, es una creación
+      studentFormData.Usuario = studentData.value.Usuario;
+      studentFormData.Clave = studentData.value.Clave;
+      studentFormData.Clave_confirmation = studentData.value.Clave_confirmation;
+      studentFormData.Id_Rol = "Estudiante";
+      
       await UserService.createStudent(studentFormData);
-
       toast.add({
         severity: "success",
         summary: "Éxito",
@@ -238,28 +333,23 @@ const saveStudent = async () => {
     }
 
     userDialog.value = false;
-
-    // Actualizar la lista de estudiantes
-    const response = await UserService.getStudents();
+    const response = await UserService.allStudents();
     students.value = Array.isArray(response.data)
       ? response.data
       : response.data.students || [];
   } catch (error) {
-    console.error("Error completo:", error);
-
-    let errorMessage = "Error al registrar estudiante";
+    console.error("Error:", error);
+    let errorMessage = studentData.value.Id_Estudiante 
+      ? "Error al actualizar estudiante"
+      : "Error al registrar estudiante";
 
     if (error.response) {
-      console.error("Respuesta de error:", error.response.data);
-
-      // Verificar si hay un mensaje específico en la respuesta
       if (error.response.data.message) {
         errorMessage = error.response.data.message;
       } else if (error.response.data.error) {
         errorMessage = error.response.data.error;
       } else if (error.response.status === 409) {
-        errorMessage =
-          "Ya existe un estudiante con ese número de registro o carnet";
+        errorMessage = "Ya existe un estudiante con ese número de registro o CI";
       }
     }
 
@@ -269,32 +359,67 @@ const saveStudent = async () => {
       detail: errorMessage,
       life: 5000,
     });
+  } finally {
+    loadingSave.value = false;
   }
 };
 
 const deleteStudent = async () => {
   try {
-    await UserService.deleteStudent(studentData.value.Id_Estudiante);
-    students.value = students.value.filter(
-      (val) => val.Id_Estudiante !== studentData.value.Id_Estudiante
-    );
+    loadingConfirmDelete.value = true;
+    
+    if (!studentData.value?.Id_Estudiante) {
+      toast.add({
+        severity: "error",
+        summary: "Error",
+        detail: "No se pudo obtener el ID del estudiante",
+        life: 3000,
+      });
+      return;
+    }
+
+    console.log("Datos del estudiante a eliminar:", studentData.value);
+    
+    const response = await UserService.deleteStudent(studentData.value.Id_Estudiante);
+    
+    // Actualizar la lista de estudiantes después de eliminar
+    const updatedResponse = await UserService.allStudents();
+    students.value = Array.isArray(updatedResponse.data)
+      ? updatedResponse.data
+      : updatedResponse.data.students || [];
+    
     deleteStudentDialog.value = false;
     studentData.value = {};
-
+    
     toast.add({
       severity: "success",
       summary: "Éxito",
-      detail: "Estudiante Eliminado",
+      detail: response.data?.message || "Estudiante eliminado correctamente",
       life: 3000,
     });
   } catch (error) {
-    console.error("Error deleting student:", error);
+    console.error("Error completo al eliminar estudiante:", error);
+    let errorMessage = "Error al eliminar estudiante";
+    
+    if (error.response) {
+      console.error("Detalles del error del servidor:", error.response.data);
+      if (error.response.status === 404) {
+        errorMessage = "No se encontró el estudiante";
+      } else if (error.response.status === 500) {
+        errorMessage = error.response.data?.error || 
+                      error.response.data?.message || 
+                      "Error interno del servidor al eliminar el estudiante";
+      }
+    }
+    
     toast.add({
       severity: "error",
       summary: "Error",
-      detail: error.response?.data?.message || "Error al eliminar estudiante",
+      detail: errorMessage,
       life: 3000,
     });
+  } finally {
+    loadingConfirmDelete.value = false;
   }
 };
 
@@ -324,6 +449,8 @@ const deleteSelectedStudents = async () => {
       detail: error.response?.data?.message || "Error al eliminar estudiantes",
       life: 3000,
     });
+  } finally {
+    loadingSave.value = false;
   }
 };
 
@@ -347,6 +474,11 @@ const confirmDeleteSelected = () => {
 
 const exportCSV = () => {
   dt.value.exportCSV();
+};
+const addPhone = () => {
+  studentData.value.Telefonos.push({
+    numero: null,
+  });
 };
 </script>
 
@@ -418,36 +550,84 @@ const exportCSV = () => {
           sortable
           style="min-width: 8rem"
         ></Column>
+        <Column field="persona.CI" header="CI" sortable style="min-width: 8rem">
+          <template #body="slotProps">
+            {{ slotProps.data.Id_Persona ? slotProps.data.persona?.CI : "" }}
+          </template>
+        </Column>
         <Column
-          field="Carnet"
-          header="Carnet"
-          sortable
-          style="min-width: 8rem"
-        ></Column>
-        <Column
-          field="Nombre"
+          field="persona.Nombre"
           header="Nombre"
           sortable
           style="min-width: 10rem"
-        ></Column>
+        >
+          <template #body="slotProps">
+            {{
+              slotProps.data.Id_Persona ? slotProps.data.persona?.Nombre : ""
+            }}
+          </template>
+        </Column>
         <Column
-          field="Apellido"
-          header="Apellido"
+          field="persona.Apellido1"
+          header="Primer Apellido"
           sortable
           style="min-width: 10rem"
-        ></Column>
+        >
+          <template #body="slotProps">
+            {{
+              slotProps.data.Id_Persona ? slotProps.data.persona?.Apellido1 : ""
+            }}
+          </template>
+        </Column>
         <Column
-          field="Correo"
+          field="persona.Apellido2"
+          header="Segundo Apellido"
+          sortable
+          style="min-width: 10rem"
+        >
+          <template #body="slotProps">
+            {{
+              slotProps.data.Id_Persona ? slotProps.data.persona?.Apellido2 : ""
+            }}
+          </template>
+        </Column>
+        <Column header="Teléfonos" style="min-width: 12rem">
+          <template #body="slotProps">
+            {{
+              slotProps.data.Id_Persona
+                ? slotProps.data.persona?.telefonos
+                    ?.map((tel) => tel.numero)
+                    .join(", ")
+                : ""
+            }}
+          </template>
+        </Column>
+        <Column
+          field="persona.Correo"
           header="Correo"
           sortable
           style="min-width: 12rem"
-        ></Column>
+        >
+          <template #body="slotProps">
+            {{
+              slotProps.data.Id_Persona ? slotProps.data.persona?.Correo : ""
+            }}
+          </template>
+        </Column>
         <Column
-          field="Carrera"
+          field="carreras"
           header="Carrera"
           sortable
           style="min-width: 10rem"
-        ></Column>
+        >
+          <template #body="slotProps">
+            {{
+              slotProps.data?.carreras
+                ?.map((carrera) => carrera.Nombre)
+                .join(", ") || ""
+            }}
+          </template>
+        </Column>
         <Column :exportable="false" style="min-width: 12rem">
           <template #body="slotProps">
             <Button
@@ -456,6 +636,7 @@ const exportCSV = () => {
               rounded
               class="mr-2"
               @click="editStudent(slotProps.data)"
+              :loading="loadingEdit"
               title="Editar estudiante"
             />
             <Button
@@ -473,6 +654,7 @@ const exportCSV = () => {
               rounded
               severity="danger"
               @click="confirmDeleteStudent(slotProps.data)"
+              :loading="loadingDelete"
               title="Eliminar estudiante"
             />
           </template>
@@ -482,108 +664,221 @@ const exportCSV = () => {
 
     <Dialog
       v-model:visible="userDialog"
-      :style="{ width: '450px' }"
+      :style="{ width: '500px', margin: '0 auto' }"
       :header="
         studentData.Id_Estudiante ? 'Editar Estudiante' : 'Registrar Estudiante'
       "
       :modal="true"
+      class="p-fluid"
     >
-      <div class="flex flex-col gap-4">
-        <div>
-          <label for="nroRegistro" class="block font-bold mb-3"
-            >Número de Registro</label
+      <div class="flex flex-col gap-4 p-4">
+        <!-- Número de Registro -->
+        <div class="field">
+          <label for="nroRegistro" class="block font-bold mb-2 text-lg"
+            >Número de Registro*</label
           >
           <InputText
             id="nroRegistro"
             v-model="studentData.Nro_Registro"
             required="true"
             :class="{ 'p-invalid': submitted && !studentData.Nro_Registro }"
-            class="w-full"
-            :disabled="studentData.Id_Estudiante"
+            maxlength="100"
+            class="w-full p-inputtext-lg"
           />
           <small
-            class="text-red-500"
+            class="text-red-500 block mt-1"
             v-if="submitted && !studentData.Nro_Registro"
           >
             El número de registro es requerido.
           </small>
         </div>
 
-        <div>
-          <label for="carnet" class="block font-bold mb-3">Carnet</label>
-          <InputText
-            id="carnet"
-            v-model="studentData.Carnet"
+        <!-- CI -->
+        <div class="field">
+          <label for="ci" class="block font-bold mb-2 text-lg">CI*</label>
+          <InputNumber
+            id="ci"
+            v-model="studentData.CI"
             required="true"
-            :class="{ 'p-invalid': submitted && !studentData.Carnet }"
-            class="w-full"
+            :useGrouping="false"
+            :class="{ 'p-invalid': submitted && !studentData.CI }"
+            class="w-full p-inputtext-lg"
           />
-          <small class="text-red-500" v-if="submitted && !studentData.Carnet">
-            El carnet es requerido.
+          <small
+            class="text-red-500 block mt-1"
+            v-if="submitted && !studentData.CI"
+          >
+            El CI es requerido.
           </small>
         </div>
 
-        <div>
-          <label for="nombre" class="block font-bold mb-3">Nombre</label>
+        <!-- Nombre -->
+        <div class="field">
+          <label for="nombre" class="block font-bold mb-2 text-lg"
+            >Nombre*</label
+          >
           <InputText
             id="nombre"
             v-model="studentData.Nombre"
             required="true"
             :class="{ 'p-invalid': submitted && !studentData.Nombre }"
-            class="w-full"
+            maxlength="100"
+            class="w-full p-inputtext-lg"
           />
-          <small class="text-red-500" v-if="submitted && !studentData.Nombre">
+          <small
+            class="text-red-500 block mt-1"
+            v-if="submitted && !studentData.Nombre"
+          >
             El nombre es requerido.
           </small>
         </div>
 
-        <div>
-          <label for="apellido" class="block font-bold mb-3">Apellido</label>
+        <!-- Primer Apellido -->
+        <div class="field">
+          <label for="apellido1" class="block font-bold mb-2 text-lg"
+            >Primer Apellido*</label
+          >
           <InputText
-            id="apellido"
-            v-model="studentData.Apellido"
+            id="apellido1"
+            v-model="studentData.Apellido1"
             required="true"
-            :class="{ 'p-invalid': submitted && !studentData.Apellido }"
-            class="w-full"
+            :class="{ 'p-invalid': submitted && !studentData.Apellido1 }"
+            maxlength="100"
+            class="w-full p-inputtext-lg"
           />
-          <small class="text-red-500" v-if="submitted && !studentData.Apellido">
-            El apellido es requerido.
+          <small
+            class="text-red-500 block mt-1"
+            v-if="submitted && !studentData.Apellido1"
+          >
+            El primer apellido es requerido.
           </small>
         </div>
 
-        <div>
-          <label for="correo" class="block font-bold mb-3">Correo</label>
+        <!-- Segundo Apellido (Opcional) -->
+        <div class="field">
+          <label for="apellido2" class="block font-bold mb-2 text-lg"
+            >Segundo Apellido</label
+          >
+          <InputText
+            id="apellido2"
+            v-model="studentData.Apellido2"
+            maxlength="100"
+            class="w-full p-inputtext-lg"
+          />
+        </div>
+
+        <!-- Teléfonos -->
+        <div class="field">
+          <label class="block font-bold mb-2 text-lg">Teléfonos*</label>
+          <div
+            v-for="(telefono, index) in studentData.Telefonos"
+            :key="index"
+            class="flex gap-2 mb-2"
+          >
+            <InputNumber
+              v-model="telefono.numero"
+              placeholder="Número de teléfono"
+              :minlength="7"
+              :maxlength="15"
+              required="true"
+              :useGrouping="false"
+              class="w-full p-inputtext-lg"
+            />
+            <Button
+              icon="pi pi-trash"
+              severity="danger"
+              @click="studentData.Telefonos.splice(index, 1)"
+              v-if="studentData.Telefonos.length > 1"
+              class="p-button-lg"
+            />
+          </div>
+          <Button
+            label="Agregar teléfono"
+            icon="pi pi-plus"
+            type="button"
+            @click="addPhone"
+            class="mt-2 p-button-secondary p-button-lg"
+          />
+          <small
+            class="text-red-500 block mt-1"
+            v-if="submitted && studentData.Telefonos.length === 0"
+          >
+            Al menos un teléfono es requerido.
+          </small>
+        </div>
+
+        <!-- Correo Electrónico -->
+        <div class="field">
+          <label for="correo" class="block font-bold mb-2 text-lg"
+            >Correo Electrónico*</label
+          >
           <InputText
             id="correo"
             v-model="studentData.Correo"
-            required="true"
             type="email"
-            :class="{ 'p-invalid': submitted && !studentData.Correo }"
-            class="w-full"
+            required="true"
+            maxlength="100"
+            class="w-full p-inputtext-lg"
           />
-          <small class="text-red-500" v-if="submitted && !studentData.Correo">
-            El correo es requerido y debe ser válido.
+        </div>
+        <!-- Carreras -->
+        <div class="field">
+          <label for="carrera" class="block font-bold mb-2 text-lg"
+            >Carrera*</label
+          >
+          <Dropdown
+            id="carrera"
+            v-model="studentData.carrera"
+            :options="carreras"
+            optionLabel="Nombre"
+            optionValue="Id_Carrera"
+            placeholder="Seleccione una carrera"
+            class="w-full p-inputtext-lg"
+            :class="{ 'p-invalid': submitted && !studentData.carrera }"
+          />
+          <small
+            class="text-red-500 block mt-1"
+            v-if="submitted && !studentData.carrera"
+          >
+            Debe seleccionar una carrera.
           </small>
         </div>
-
-        <div>
-          <label for="carrera" class="block font-bold mb-3">Carrera</label>
-          <InputText
-            id="carrera"
-            v-model="studentData.Carrera"
-            required="true"
-            :class="{ 'p-invalid': submitted && !studentData.Carrera }"
+        <!-- Género (Opcional) -->
+        <div class="field">
+          <label for="genero" class="block font-bold mb-2 text-lg"
+            >Género</label
+          >
+          <SelectButton
+            v-model="studentData.Genero"
+            :options="[
+              { label: 'Masculino', value: true },
+              { label: 'Femenino', value: false },
+            ]"
+            optionLabel="label"
+            optionValue="value"
             class="w-full"
           />
-          <small class="text-red-500" v-if="submitted && !studentData.Carrera">
-            La carrera es requerida.
-          </small>
         </div>
       </div>
 
       <template #footer>
-        <Button label="Cancelar" icon="pi pi-times" text @click="hideDialog" />
-        <Button label="Guardar" icon="pi pi-check" @click="saveStudent" />
+        <div class="flex justify-end gap-2">
+          <Button
+            label="Cancelar"
+            icon="pi pi-times"
+            outlined
+            @click="hideDialog"
+            :disabled="loadingSave"
+            class="p-button-lg"
+          />
+          <Button
+            label="Guardar"
+            icon="pi pi-check"
+            @click="saveStudent"
+            :loading="loadingSave"
+            class="p-button-lg"
+          />
+        </div>
       </template>
     </Dialog>
 
@@ -637,10 +932,16 @@ const exportCSV = () => {
         <Button
           label="Cancelar"
           icon="pi pi-times"
-          text
+          outlined
           @click="credentialsDialog = false"
+          :disabled="loadingCredentials"
         />
-        <Button label="Guardar" icon="pi pi-check" @click="saveCredentials" />
+        <Button
+          label="Guardar"
+          icon="pi pi-check"
+          @click="saveCredentials"
+          :loading="loadingCredentials"
+        />
       </template>
     </Dialog>
 
@@ -653,20 +954,22 @@ const exportCSV = () => {
     >
       <div class="confirmation-content">
         <i class="pi pi-exclamation-triangle mr-3" style="font-size: 2rem" />
-        <span>¿Está seguro de eliminar este estudiante?</span>
+        <span v-if="studentData">¿Está seguro que desea eliminar a <b>{{ studentData.Nombre }}</b>?</span>
       </div>
       <template #footer>
         <Button
           label="No"
           icon="pi pi-times"
-          text
+          outlined
           @click="deleteStudentDialog = false"
+          :disabled="loadingConfirmDelete"
         />
         <Button
           label="Sí"
           icon="pi pi-check"
           severity="danger"
           @click="deleteStudent"
+          :loading="loadingConfirmDelete"
         />
       </template>
     </Dialog>

@@ -37,7 +37,8 @@ onMounted(() => {
 
 function openNew() {
     empresa.value = {
-        telefonos: [{ Numero: '' }]
+        telefonos: [{ numero: '' }],
+        sector: null
     };
     isEditMode.value = false;
     submitted.value = false;
@@ -47,12 +48,13 @@ function openNew() {
 function editEmpresa(emp) {
     empresa.value = { 
         ...emp,
-        telefonos: emp.telefonos?.length ? emp.telefonos : [{ Numero: '' }]
+        telefonos: emp.telefonos?.length ? emp.telefonos : [{ numero: '' }],
+        sector: emp.sector || null
     };
     companyCopy.value = { ...emp };
 
-    if (emp.multimedia && emp.multimedia.length > 0) {
-        empresa.value.logoPreview = `http://sistema-bolsa-de-trabajo-backend.test/${emp.multimedia[0].direccion}`;
+    if (emp.usuario?.multimedia && emp.usuario.multimedia.length > 0) {
+        empresa.value.logoPreview = `http://sistema-bolsa-de-trabajo-backend.test/storage/${emp.usuario.multimedia[0].Nombre}`;
     }
 
     isEditMode.value = true;
@@ -65,11 +67,34 @@ function hideDialog() {
 }
 
 function addTelefono() {
-    empresa.value.telefonos.push({ Numero: '' });
+    if (!empresa.value.telefonos) {
+        empresa.value.telefonos = [];
+    }
+    empresa.value.telefonos.push({ numero: '' });
 }
 
 function removeTelefono(index) {
-    empresa.value.telefonos.splice(index, 1);
+    if (empresa.value.telefonos && empresa.value.telefonos.length > 1) {
+        const telefono = empresa.value.telefonos[index];
+        if (telefono.Id_Telefono) {
+            
+            loading.value = true;
+            empresas.deletePhone(empresa.value.Id_Empresa, telefono.Id_Telefono)
+                .then(() => {
+                    empresa.value.telefonos.splice(index, 1);
+                    toast.add({ severity: 'success', summary: 'Correcto', detail: 'Teléfono eliminado correctamente', life: 3000 });
+                })
+                .catch(error => {
+                    console.error('Error al eliminar teléfono:', error);
+                    toast.add({ severity: 'error', summary: 'Error', detail: 'No se pudo eliminar el teléfono', life: 3000 });
+                })
+                .finally(() => {
+                    loading.value = false;
+                });
+        } else {
+            empresa.value.telefonos.splice(index, 1);
+        }
+    }
 }
 
 async function saveEmpresa() {
@@ -82,13 +107,13 @@ async function saveEmpresa() {
         formData.append('Id_Sector', empresa.value.sector?.Id_Sector ?? '');
         formData.append('Correo', empresa.value.Correo ?? '');
         formData.append('Direccion', empresa.value.Direccion ?? '');
-        formData.append('Contacto', empresa.value.Contacto ?? '');
         formData.append('Direccion_Web', empresa.value.Direccion_Web ?? '');
         
-        empresa.value.telefonos.forEach((telefono, index) => {
-            if (telefono.Numero) {
-                formData.append(`telefonos[${index}]`, telefono.Numero);
-            }
+        const telefonosArray = empresa.value.telefonos
+            .filter(telefono => telefono.numero && telefono.numero.trim() !== '')
+            .map(telefono => telefono.numero);
+        telefonosArray.forEach((numero, index) => {
+            formData.append(`telefonos[${index}]`, numero);
         });
 
         if (empresa.value.logoFile) {
@@ -102,11 +127,21 @@ async function saveEmpresa() {
                 Object.entries(empresa.value).forEach(([key, value]) => {
                     if (key === 'logoFile' && value) {
                         formData.append('imagen', value);
+                    } else if (key === 'telefonos') {
+                        const telefonosArray = value
+                            .filter(telefono => telefono.numero && telefono.numero.trim() !== '')
+                            .map(telefono => telefono.numero);
+                        telefonosArray.forEach((numero, index) => {
+                            formData.append(`telefonos[${index}]`, numero);
+                        });
+
+                    } else if (key === 'sector') {
+                        formData.append('Id_Sector', value?.Id_Sector ?? '');
                     } else if (companyCopy.value[key] !== value) {
                         formData.append(key, value ?? '');
                     }
                 });
-               
+
                 await empresas.updateEmpresa(empresa.value.Id_Empresa, formData);
                 await empresas.fetchEmpresas();
                 toast.add({ severity: 'success', summary: 'Actualizada', detail: 'Empresa actualizada correctamente', life: 3000 });
@@ -198,7 +233,7 @@ function handleImageUpload(event) {
 }
 
 function removeLogo(id) {
-    if(isEditMode.value){
+    if (isEditMode.value) {
         empresas.deleteImageCompany(id);
         toast.add({ severity: 'success', summary: 'Correcto', detail: 'Imagen eliminada', life: 3000 });
     }
@@ -208,15 +243,15 @@ function removeLogo(id) {
 }
 
 function getLogo(empresa) {
-    if (empresa.multimedia && empresa.multimedia.length > 0) {
-        return `http://sistema-bolsa-de-trabajo-backend.test/${empresa.multimedia[0].direccion}`;
+    if (empresa.usuario?.multimedia && empresa.usuario?.multimedia?.length > 0) {
+        return `http://sistema-bolsa-de-trabajo-backend.test/storage/${empresa.usuario.multimedia[0].Nombre}`;
     }
-    return 'https://via.placeholder.com/64'; 
+    return 'https://via.placeholder.com/64';
 }
 
 function searchSector(event) {
     const query = event.query.toLowerCase();
-    filteredSectors.value = empresas.sector.filter(sector => 
+    filteredSectors.value = empresas.sector.filter(sector =>
         sector.Nombre.toLowerCase().includes(query)
     );
 }
@@ -226,7 +261,7 @@ function editCredenciales(emp) {
     credenciales.value = {
         Usuario: emp.usuario?.Usuario || '',
         Clave: '',
-        Estado: emp.usuario?.Estado || 'Activo'
+        Estado: emp.usuario?.Estado || 'Inactivo'
     };
     credencialesDialog.value = true;
 }
@@ -235,11 +270,18 @@ async function saveCredenciales() {
     loading.value = true;
     try {
         const formData = new FormData();
-        formData.append('Usuario', credenciales.value.Usuario);
+        formData.append('_method', 'PUT');
+        
+        formData.append('Usuario', credenciales.value.Usuario || '');
         if (credenciales.value.Clave) {
             formData.append('Clave', credenciales.value.Clave);
         }
-        formData.append('Estado', credenciales.value.Estado);
+        formData.append('Estado', credenciales.value.Estado || 'Inactivo');
+        console.log('Datos a enviar:', {
+            Usuario: credenciales.value.Usuario,
+            Clave: credenciales.value.Clave,
+            Estado: credenciales.value.Estado
+        });
 
         await empresas.updateCredenciales(empresa.value.Id_Empresa, formData);
         await empresas.fetchEmpresas();
@@ -251,6 +293,32 @@ async function saveCredenciales() {
     } finally {
         loading.value = false;
     }
+}
+
+function toggleCompanyStatus(emp) {
+    loading.value = true;
+    empresas.toggleCompanyStatus(emp.Id_Empresa)
+        .then(() => {
+            empresas.fetchEmpresas();
+            toast.add({ 
+                severity: 'success', 
+                summary: 'Correcto', 
+                detail: `Estado del usuario ${emp.usuario?.Estado === 'Activo' ? 'desactivado' : 'activado'} correctamente`, 
+                life: 3000 
+            });
+        })
+        .catch(error => {
+            console.error('Error al cambiar estado:', error);
+            toast.add({ 
+                severity: 'error', 
+                summary: 'Error', 
+                detail: 'No se pudo cambiar el estado del usuario', 
+                life: 3000 
+            });
+        })
+        .finally(() => {
+            loading.value = false;
+        });
 }
 </script>
 
@@ -293,7 +361,7 @@ async function saveCredenciales() {
                 <template #body="slotProps">
                     <div v-if="slotProps.data.telefonos?.length">
                         <div v-for="(telefono, index) in slotProps.data.telefonos" :key="index">
-                            {{ telefono.Numero }}
+                            {{ telefono.numero }}
                         </div>
                     </div>
                     <span v-else>Sin teléfonos</span>
@@ -306,41 +374,25 @@ async function saveCredenciales() {
             </Column>
             <Column field="Correo" header="Correo" />
             <Column field="Direccion" header="Dirección" />
-            <Column field="Contacto" header="Contacto" />
             <Column field="Direccion_Web" header="Web" />
+            
             <Column :exportable="false">
                 <template #body="slotProps">
                     <div class="flex gap-2">
-                        <Button icon="pi pi-user-edit" 
-                                outlined 
-                                rounded 
-                                class="p-button-info" 
-                                @click="editCredenciales(slotProps.data)"
-                                v-tooltip.top="'Editar credenciales'" />
-                        <Button icon="pi pi-pencil" 
-                                outlined 
-                                rounded 
-                                class="p-button-primary" 
-                                @click="editEmpresa(slotProps.data)"
-                                v-tooltip.top="'Editar empresa'" />
-                        <Button icon="pi pi-trash" 
-                                outlined 
-                                rounded 
-                                severity="danger"
-                                @click="confirmDeleteEmpresa(slotProps.data)"
-                                v-tooltip.top="'Eliminar empresa'" />
+                        <Button icon="pi pi-user-edit" outlined rounded class="p-button-info"
+                            @click="editCredenciales(slotProps.data)" v-tooltip.top="'Editar credenciales'" />
+                        <Button icon="pi pi-pencil" outlined rounded class="p-button-primary"
+                            @click="editEmpresa(slotProps.data)" v-tooltip.top="'Editar empresa'" />
+                        <Button icon="pi pi-trash" outlined rounded severity="danger"
+                            @click="confirmDeleteEmpresa(slotProps.data)" v-tooltip.top="'Eliminar empresa'" />
                     </div>
                 </template>
             </Column>
         </DataTable>
 
         <!-- Diálogo Crear / Editar -->
-        <Dialog v-model:visible="empresaDialog" 
-                :header="isEditMode ? 'Editar Empresa' : 'Nueva Empresa'" 
-                :modal="true" 
-                :style="{ width: '600px' }" 
-                :closable="!loading"
-                class="p-dialog-sm">
+        <Dialog v-model:visible="empresaDialog" :header="isEditMode ? 'Editar Empresa' : 'Nueva Empresa'" :modal="true"
+            :style="{ width: '600px' }" :closable="!loading" class="p-dialog-sm">
             <div class="grid grid-cols-1 gap-6">
                 <!-- Sección de Información Básica -->
                 <div class="bg-gray-50 p-4 rounded-lg">
@@ -348,22 +400,17 @@ async function saveCredenciales() {
                     <div class="grid grid-cols-1 gap-4">
                         <div>
                             <label class="block text-sm font-medium text-gray-700 mb-1">Nombre</label>
-                            <InputText v-model="empresa.Nombre" 
-                                      class="w-full" 
-                                      :class="{ 'p-invalid': submitted && !empresa.Nombre }"
-                                      placeholder="Ingrese el nombre de la empresa" />
+                            <InputText v-model="empresa.Nombre" class="w-full"
+                                :class="{ 'p-invalid': submitted && !empresa.Nombre }"
+                                placeholder="Ingrese el nombre de la empresa" />
                             <small v-if="submitted && !empresa.Nombre" class="text-red-500">Nombre requerido</small>
                         </div>
 
                         <div>
                             <label class="block text-sm font-medium text-gray-700 mb-1">Sector</label>
-                            <AutoComplete v-model="empresa.sector" 
-                                        :suggestions="filteredSectors" 
-                                        @complete="searchSector"
-                                        field="Nombre" 
-                                        class="w-full" 
-                                        placeholder="Buscar sector..."
-                                        optionLabel="Nombre" />
+                            <AutoComplete v-model="empresa.sector" :suggestions="filteredSectors"
+                                @complete="searchSector" field="Nombre" class="w-full" placeholder="Buscar sector..."
+                                optionLabel="Nombre" />
                         </div>
                     </div>
                 </div>
@@ -374,44 +421,35 @@ async function saveCredenciales() {
                     <div class="grid grid-cols-1 gap-4">
                         <div>
                             <label class="block text-sm font-medium text-gray-700 mb-1">Correo Electrónico</label>
-                            <InputText v-model="empresa.Correo" 
-                                      class="w-full" 
-                                      placeholder="ejemplo@empresa.com" />
+                            <InputText v-model="empresa.Correo" class="w-full" placeholder="ejemplo@empresa.com" />
                         </div>
 
                         <div>
                             <label class="block text-sm font-medium text-gray-700 mb-1">Dirección</label>
-                            <InputText v-model="empresa.Direccion" 
-                                      class="w-full" 
-                                      placeholder="Ingrese la dirección" />
+                            <InputText v-model="empresa.Direccion" class="w-full" placeholder="Ingrese la dirección" />
                         </div>
 
                         <div>
                             <label class="block text-sm font-medium text-gray-700 mb-1">Sitio Web</label>
-                            <InputText v-model="empresa.Direccion_Web" 
-                                      class="w-full" 
-                                      placeholder="www.empresa.com" />
+                            <InputText v-model="empresa.Direccion_Web" class="w-full" placeholder="www.empresa.com" />
                         </div>
 
                         <div class="space-y-2">
                             <div class="flex justify-between items-center">
                                 <label class="block text-sm font-medium text-gray-700">Teléfonos</label>
-                                <Button icon="pi pi-plus" 
-                                        @click="addTelefono" 
-                                        class="p-button-rounded p-button-sm p-button-success" 
-                                        v-tooltip.top="'Agregar teléfono'" />
+                                <Button icon="pi pi-plus" @click="addTelefono"
+                                    class="p-button-rounded p-button-sm p-button-success"
+                                    v-tooltip.top="'Agregar teléfono'" />
                             </div>
-                            <div v-for="(telefono, index) in empresa.telefonos" 
-                                 :key="index" 
-                                 class="flex gap-2 items-center">
-                                <InputText v-model="telefono.Numero" 
-                                          class="w-full" 
-                                          :placeholder="'Teléfono ' + (index + 1)" />
-                                <Button icon="pi pi-times" 
-                                        @click="removeTelefono(index)" 
-                                        class="p-button-rounded p-button-danger p-button-sm" 
-                                        :disabled="empresa.telefonos.length === 1"
-                                        v-tooltip.top="'Eliminar teléfono'" />
+                            <div v-for="(telefono, index) in empresa.telefonos" :key="index"
+                                class="flex gap-2 items-center">
+                                <InputText v-model="telefono.numero" class="w-full"
+                                    :placeholder="'Teléfono ' + (index + 1)" />
+                                <Button icon="pi pi-times" @click="removeTelefono(index)"
+                                    class="p-button-rounded p-button-danger p-button-sm"
+                                    :disabled="empresa.telefonos.length === 1"
+                                    :loading="loading"
+                                    v-tooltip.top="'Eliminar teléfono'" />
                             </div>
                         </div>
                     </div>
@@ -421,49 +459,36 @@ async function saveCredenciales() {
                 <div class="bg-gray-50 p-4 rounded-lg">
                     <h3 class="text-lg font-semibold text-gray-700 mb-4">Logo de la Empresa</h3>
                     <div class="border-2 border-dashed border-gray-300 rounded-lg p-6 flex flex-col items-center justify-center text-center cursor-pointer hover:border-blue-400 transition-colors"
-                         @click="triggerFileInput">
+                        @click="triggerFileInput">
                         <i class="pi pi-image text-4xl mb-2 text-gray-400" />
                         <span class="text-gray-600 font-medium">Haz clic aquí para seleccionar una imagen</span>
                         <small class="text-gray-400 mt-1">Formatos permitidos: .png, .jpg</small>
-                        <input type="file" 
-                               ref="fileInput" 
-                               accept="image/png, image/jpeg" 
-                               @change="handleImageUpload"
-                               class="hidden" />
+                        <input type="file" ref="fileInput" accept="image/png, image/jpeg" @change="handleImageUpload"
+                            class="hidden" />
                     </div>
 
                     <div v-if="empresa.logoPreview" class="mt-4 flex flex-col items-center gap-2">
-                        <img :src="empresa.logoPreview" 
-                             alt="Vista previa del logo"
-                             class="rounded-lg shadow-md border border-gray-300"
-                             style="max-width: 150px; max-height: 150px;" />
-                        <Button label="Eliminar imagen" 
-                                icon="pi pi-times" 
-                                severity="danger" 
-                                size="small"
-                                @click="removeLogo(empresa.Id_Empresa)" />
+                        <img :src="empresa.logoPreview" alt="Vista previa del logo"
+                            class="rounded-lg shadow-md border border-gray-300"
+                            style="max-width: 150px; max-height: 150px;" />
+                        <Button label="Eliminar imagen" icon="pi pi-times" severity="danger" size="small"
+                            @click="removeLogo(empresa.Id_Empresa)" />
                     </div>
                 </div>
             </div>
 
             <template #footer>
                 <div class="flex justify-end gap-2">
-                    <Button label="Cancelar" 
-                            icon="pi pi-times" 
-                            text 
-                            @click="hideDialog" 
-                            :disabled="loading" />
-                    <Button label="Guardar" 
-                            icon="pi pi-check" 
-                            @click="saveEmpresa" 
-                            :loading="loading"
-                            class="p-button-success" />
+                    <Button label="Cancelar" icon="pi pi-times" text @click="hideDialog" :disabled="loading" />
+                    <Button label="Guardar" icon="pi pi-check" @click="saveEmpresa" :loading="loading"
+                        class="p-button-success" />
                 </div>
             </template>
         </Dialog>
 
         <!-- Diálogo Confirmar Eliminación Individual -->
-        <Dialog v-model:visible="deleteEmpresaDialog" header="Confirmar" :modal="true" :style="{ width: '400px' }" :closable="!loading">
+        <Dialog v-model:visible="deleteEmpresaDialog" header="Confirmar" :modal="true" :style="{ width: '400px' }"
+            :closable="!loading">
             <span>¿Estás seguro de eliminar <b>{{ empresa.Nombre }}</b>?</span>
             <template #footer>
                 <Button label="No" icon="pi pi-times" text @click="deleteEmpresaDialog = false" :disabled="loading" />
@@ -472,7 +497,8 @@ async function saveCredenciales() {
         </Dialog>
 
         <!-- Diálogo Confirmar Eliminación Múltiple -->
-        <Dialog v-model:visible="deleteEmpresasDialog" header="Confirmar" :modal="true" :style="{ width: '400px' }" :closable="!loading">
+        <Dialog v-model:visible="deleteEmpresasDialog" header="Confirmar" :modal="true" :style="{ width: '400px' }"
+            :closable="!loading">
             <span>¿Estás seguro de eliminar las empresas seleccionadas?</span>
             <template #footer>
                 <Button label="No" icon="pi pi-times" text @click="deleteEmpresasDialog = false" :disabled="loading" />
@@ -481,49 +507,45 @@ async function saveCredenciales() {
         </Dialog>
 
         <!-- Diálogo de Credenciales -->
-        <Dialog v-model:visible="credencialesDialog" 
-                header="Editar Credenciales" 
-                :modal="true" 
-                :style="{ width: '450px' }" 
-                :closable="!loading"
-                class="p-dialog-sm">
+        <Dialog v-model:visible="credencialesDialog" header="Editar Credenciales" :modal="true"
+            :style="{ width: '450px' }" :closable="!loading" class="p-dialog-sm">
             <div class="grid grid-cols-1 gap-4">
                 <div>
                     <label class="block text-sm font-medium text-gray-700 mb-1">Usuario</label>
-                    <InputText v-model="credenciales.Usuario" 
-                              class="w-full" 
-                              placeholder="Nombre de usuario" />
+                    <InputText v-model="credenciales.Usuario" class="w-full" placeholder="Nombre de usuario" />
                 </div>
 
                 <div>
                     <label class="block text-sm font-medium text-gray-700 mb-1">Contraseña</label>
-                    <Password v-model="credenciales.Clave" 
-                             class="w-full" 
-                             placeholder="Dejar vacío para mantener la actual"
-                             :feedback="false" 
-                             toggleMask />
+                    <Password v-model="credenciales.Clave" class="w-full"
+                        placeholder="Dejar vacío para mantener la actual" :feedback="false" toggleMask />
                 </div>
 
-                <div class="flex items-center justify-between">
-                    <label class="block text-sm font-medium text-gray-700">Estado del Usuario</label>
+                <div class="flex items-center justify-between p-4 bg-gray-50 rounded-lg">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Estado del Usuario</label>
+                        <span class="text-sm" :class="{
+                            'text-green-600': credenciales.Estado === 'Activo',
+                            'text-red-600': credenciales.Estado === 'Inactivo'
+                        }">
+                            {{ credenciales.Estado }}
+                        </span>
+                    </div>
                     <InputSwitch v-model="credenciales.Estado" 
                                 trueValue="Activo" 
-                                falseValue="Inactivo" />
+                                falseValue="Inactivo"
+                                :class="{
+                                    'p-inputswitch-checked': credenciales.Estado === 'Activo'
+                                }" />
                 </div>
             </div>
 
             <template #footer>
                 <div class="flex justify-end gap-2">
-                    <Button label="Cancelar" 
-                            icon="pi pi-times" 
-                            text 
-                            @click="credencialesDialog = false" 
-                            :disabled="loading" />
-                    <Button label="Guardar" 
-                            icon="pi pi-check" 
-                            @click="saveCredenciales" 
-                            :loading="loading"
-                            class="p-button-success" />
+                    <Button label="Cancelar" icon="pi pi-times" text @click="credencialesDialog = false"
+                        :disabled="loading" />
+                    <Button label="Guardar" icon="pi pi-check" @click="saveCredenciales" :loading="loading"
+                        class="p-button-success" />
                 </div>
             </template>
         </Dialog>
