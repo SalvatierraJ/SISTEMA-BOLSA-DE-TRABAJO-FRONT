@@ -111,28 +111,11 @@ function validateForm() {
 
 function validarCampos() {
     const errores = [];
-    if (!product.value.titulo) errores.push("El título es requerido.");
-    if (!product.value.tipo && product.value.tipo !== 0) errores.push("El tipo es requerido.");
-    if (!product.value.empresa) errores.push("La empresa es requerida.");
-    if (!product.value.descripcion) errores.push("La descripción es requerida.");
-    if (!product.value.requisitos) errores.push("Los requisitos son requeridos.");
-    if (!product.value.ubicacion) errores.push("La ubicación es requerida.");
-    if (!product.value.modalidad) errores.push("La modalidad es requerida.");
-    if (!product.value.salario) errores.push("El salario es requerido.");
-    if (!product.value.fecha_inicio) errores.push("La fecha de inicio es requerida.");
-    if (!product.value.fecha_fin) errores.push("La fecha de fin es requerida.");
-    if (!product.value.fecha_fin) errores.push("La fecha de fin es requerida.");
     if (!imageBack.value) errores.push("La imagen es requerida.");
     return errores;
 }
 function saveProduct() {    
-    const error = validateForm();
-    if (Object.keys(error).length > 0) {
-        for (const key in error) {
-            toast.add({ severity: 'error', summary: 'Error', detail: error[key], life: 3000 });
-        }
-        return;
-    }
+ 
     if (editar.value) {  // Si estamos creando un nuevo trabajo
         submitted.value = true;
         if (product?.value.titulo?.trim()) {
