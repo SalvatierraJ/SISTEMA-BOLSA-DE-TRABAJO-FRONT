@@ -28,6 +28,7 @@ declare module 'vue' {
     JobsDetail: typeof import('./src/components/user/UI/JobsDetail.vue')['default']
     LatestInternships: typeof import('./src/components/user/UI/LatestInternships.vue')['default']
     Login_flotante: typeof import('./src/components/user/UI/Login_flotante.vue')['default']
+    MultiSelect: typeof import('primevue/multiselect')['default']
     Nabvar: typeof import('./src/components/user/UI/Nabvar.vue')['default']
     PasswordUpdateForm: typeof import('./src/components/user/Forms/passwordUpdateForm.vue')['default']
     Profile: typeof import('./src/components/user/UI/Profile.vue')['default']

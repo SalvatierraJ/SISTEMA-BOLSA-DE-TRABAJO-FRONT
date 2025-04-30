@@ -26,7 +26,7 @@ export const useEmpresaStore = defineStore('empresa', {
         async addEmpresa(data) {
             try {
                 const response = await companieService.create(data);
-                this.empresas.push(response.data);
+                this.empresas.push(response.data.company);
                 return response.data;
             } catch (error) {
                 throw error;
@@ -71,6 +71,22 @@ export const useEmpresaStore = defineStore('empresa', {
         async updateCredenciales(id, data) {
             try {
                 const response = await companieService.updateCredenciales(id, data);
+                return response.data;
+            } catch (error) {
+                throw error;
+            }
+        },
+        async deletePhone(id, phoneId) {
+            try {
+                const response = await companieService.deletePhone(id, phoneId);
+                return response.data;
+            } catch (error) {
+                throw error;
+            }
+        },
+        async toggleCompanyStatus(id) {
+            try {
+                const response = await companieService.toggleCompanyStatus(id);
                 return response.data;
             } catch (error) {
                 throw error;
