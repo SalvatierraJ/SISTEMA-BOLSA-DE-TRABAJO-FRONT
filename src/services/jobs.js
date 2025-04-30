@@ -12,10 +12,7 @@ export default {
   deleteJob(id) {
     return api.delete(`/job/${id}`);
   },
-<<<<<<< HEAD
   updatejob(id, data) {
     return api.put(`/job/${id}`, data);
   },
-=======
->>>>>>> 99d178f657600d791fae5bf10a2e06e2921dcb12
 };
