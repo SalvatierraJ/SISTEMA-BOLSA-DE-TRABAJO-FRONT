@@ -92,9 +92,31 @@ function hideDialog() {
     submitted.value = false;
 }
 
+function validarCampos() {
+    const errores = [];
+    if (!product.value.titulo) errores.push("El título es requerido.");
+    if (!product.value.tipo && product.value.tipo !== 0) errores.push("El tipo es requerido.");
+    if (!product.value.empresa) errores.push("La empresa es requerida.");
+    if (!product.value.descripcion) errores.push("La descripción es requerida.");
+    if (!product.value.requisitos) errores.push("Los requisitos son requeridos.");
+    if (!product.value.ubicacion) errores.push("La ubicación es requerida.");
+    if (!product.value.modalidad) errores.push("La modalidad es requerida.");
+    if (!product.value.salario) errores.push("El salario es requerido.");
+    if (!product.value.fecha_inicio) errores.push("La fecha de inicio es requerida.");
+    if (!product.value.fecha_fin) errores.push("La fecha de fin es requerida.");
+    if (!product.value.fecha_fin) errores.push("La fecha de fin es requerida.");
+    if (!imageBack.value) errores.push("La imagen es requerida.");
+    return errores;
+}
 function saveProduct() {    
+    const errores = validarCampos();
+    if (errores.length > 0) {
+        errores.forEach(error => {
+            toast.add({ severity: 'error', summary: 'Error', detail: error, life: 3000 });
+        });
+        return; 
+    }
     if (editar.value) {  // Si estamos creando un nuevo trabajo
-        console.log("CREANDO UN TRABAJO");
         submitted.value = true;
         if (product?.value.titulo?.trim()) {
             product.value.id = createId(); // Asigna un id nuevo
@@ -114,7 +136,7 @@ function saveProduct() {
             Trabajo.append('Empresa', product.value.empresa);
             Trabajo.append('Fecha_Inicio', new Date(product.value.fecha_inicio).toISOString());
             Trabajo.append('Fecha_Final', new Date(product.value.fecha_fin).toISOString());
-            Trabajo.append('imagenes', imageBack.value);
+            Trabajo.append('imagenes[]', imageBack.value);
 
             try {
                 jobstate.createJobs(Trabajo);
@@ -136,7 +158,7 @@ function saveProduct() {
         product.value.image = 'product-placeholder.svg';
         product.value.inventoryStatus = product.value.inventoryStatus ? product.value.inventoryStatus.value : 'INSTOCK';
 
-        const Trabajo = new FormData();
+        /*const Trabajo = new FormData();
         Trabajo.append('Titulo', product.value.titulo);
         Trabajo.append('Descripcion', product.value.descripcion);
         Trabajo.append('Requisitos', product.value.requisitos);
@@ -151,7 +173,23 @@ function saveProduct() {
         Trabajo.append('imagenes', product.value.image);
         Trabajo.append("Id_Trabajo", product.value.trabajo);
         console.log("UPDATE JOB", Trabajo.data);
-        console.log("ID JOB", product.value.trabajo);   
+        console.log("ID JOB", product.value.trabajo);   */
+        const Trabajo = {
+  Titulo: product.value.titulo,
+  Descripcion: product.value.descripcion,
+  Requisitos: product.value.requisitos,
+  Ubicacion: product.value.ubicacion,
+  Modalidad: product.value.modalidad,
+  Salario: product.value.salario,
+  Categoria: product.value.categoria,
+  Tipo: product.value.tipo.toString(),
+  Empresa: product.value.empresa,
+  Fecha_Inicio: new Date(product.value.fecha_inicio).toISOString(),
+  Fecha_Final: new Date(product.value.fecha_fin).toISOString(),
+  Imagen: imageBack.value, // o el campo correcto
+  Id_Trabajo: product.value.trabajo,
+};
+jobstate.updateJob(product.value.trabajo, Trabajo);
         try {
             jobstate.updateJob( product.value.trabajo, Trabajo);
             nextTick(() => {
@@ -237,8 +275,7 @@ async function deleteProduct(id) {
                 <Column field="Titulo" header="Título" sortable style="min-width: 20rem"></Column>
                 <Column header="Image">
                     <template #body="slotProps">
-                        <img :src="`https://primefaces.org/cdn/primevue/images/product/${slotProps.data.image}`" :alt="slotProps.data.image" class="rounded" style="width: 64px" />
-                    </template>
+                        <img :src="slotProps.data.Nombre_Imagen" :alt="slotProps.data.Nombre_Imagen" class="rounded" style="width: 64px" />                    </template>
                 </Column>
                 <Column field="Ubicacion" header="Ubicación" sortable style="min-width: 15rem"></Column>
                 <Column field="Salario" header="Salario" sortable style="min-width: 10rem">

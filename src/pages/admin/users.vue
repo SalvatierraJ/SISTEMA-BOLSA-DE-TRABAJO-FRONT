@@ -7,6 +7,12 @@ import SelectButton from "primevue/selectbutton";
 import InputNumber from "primevue/inputnumber";
 import Dropdown from "primevue/dropdown";
 
+const loadingCredentials = ref(false);
+const loadingEdit = ref(false);
+const loadingDelete = ref(false);
+const loadingSave = ref(false);
+const loadingConfirmDelete = ref(false);
+
 const emailRegex = /^[a-zA-Z0-9._-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,6}$/;
 const toast = useToast();
 const dt = ref();
@@ -37,7 +43,7 @@ const studentData = ref({
   Clave_confirmation: "",
   carrera: null,
   Genero: false,
-  Id_Rol: "estudiante",
+  Id_Rol: "Estudiante",
 });
 
 const fetchCarreras = async () => {
@@ -54,6 +60,8 @@ const fetchCarreras = async () => {
       detail: "No se pudieron cargar las carreras disponibles",
       life: 3000,
     });
+  } finally {
+    loadingSave.value = false;
   }
 };
 
@@ -126,7 +134,19 @@ const credentials = ref({
 });
 
 const openCredentialsDialog = (student) => {
-  currentStudentId.value = student.Id_Usuario;
+  console.log("Student data:", student); // Para depuración
+  
+  if (!student || !student.persona?.Id_Usuario) {
+    toast.add({
+      severity: "error",
+      summary: "Error",
+      detail: "No se pudo obtener el ID del usuario",
+      life: 3000,
+    });
+    return;
+  }
+  
+  currentStudentId.value = student.persona.Id_Usuario;
   credentials.value = {
     Usuario: "",
     Clave: "",
@@ -135,8 +155,17 @@ const openCredentialsDialog = (student) => {
   credentialsDialog.value = true;
 };
 
-// Función para guardar las credenciales actualizadas
 const saveCredentials = async () => {
+  if (!currentStudentId.value) {
+    toast.add({
+      severity: "error",
+      summary: "Error",
+      detail: "ID de usuario no válido",
+      life: 3000,
+    });
+    return;
+  }
+
   if (
     !credentials.value.Clave ||
     credentials.value.Clave !== credentials.value.Clave_confirmation
@@ -150,11 +179,16 @@ const saveCredentials = async () => {
     return;
   }
 
+  loadingCredentials.value = true;
   try {
-    await UserService.updateUserCredentials(
-      currentStudentId.value,
-      credentials.value
-    );
+    const updateData = {
+      Usuario: credentials.value.Usuario,
+      Clave: credentials.value.Clave,
+      Clave_confirmation: credentials.value.Clave_confirmation,
+      Rol: 'estudiante'
+    };
+
+    await UserService.updateUserCredentials(currentStudentId.value, updateData);
 
     toast.add({
       severity: "success",
@@ -166,13 +200,23 @@ const saveCredentials = async () => {
     credentialsDialog.value = false;
   } catch (error) {
     console.error("Error updating credentials:", error);
+    let errorMessage = "Error al actualizar credenciales";
+    
+    if (error.response?.data?.errors) {
+      const errors = error.response.data.errors;
+      errorMessage = Object.values(errors).flat().join('\n');
+    } else if (error.response?.data?.message) {
+      errorMessage = error.response.data.message;
+    }
+    
     toast.add({
       severity: "error",
       summary: "Error",
-      detail:
-        error.response?.data?.message || "Error al actualizar credenciales",
+      detail: errorMessage,
       life: 3000,
     });
+  } finally {
+    loadingCredentials.value = false;
   }
 };
 
@@ -194,16 +238,34 @@ const openNew = () => {
     Clave_confirmation: "",
     carrera: null,
     Genero: false,
-    Id_Rol: "estudiante",
+    Id_Rol: "Estudiante",
   };
   submitted.value = false;
   userDialog.value = true;
 };
 
+const editStudent = (student) => {
+  studentData.value = {
+    Id_Estudiante: student.Id_Estudiante,
+    Nro_Registro: student.Nro_Registro,
+    CI: student.persona?.CI || "",
+    Nombre: student.persona?.Nombre || "",
+    Apellido1: student.persona?.Apellido1 || "",
+    Apellido2: student.persona?.Apellido2 || "",
+    Telefonos: student.persona?.telefonos || [{ numero: null }],
+    Correo: student.persona?.Correo || "",
+    carrera: student.carreras?.[0]?.Id_Carrera,
+    Genero: student.Genero,
+    Id_Rol: "Estudiante"
+  };
+  userDialog.value = true;
+};
+
 const saveStudent = async () => {
   submitted.value = true;
+  loadingSave.value = true;
 
-  // Validaciones
+  // Validaciones existentes
   if (
     !studentData.value.Nro_Registro ||
     !studentData.value.Nombre ||
@@ -217,16 +279,6 @@ const saveStudent = async () => {
       severity: "error",
       summary: "Error",
       detail: "Por favor complete todos los campos obligatorios",
-      life: 3000,
-    });
-    return;
-  }
-
-  if (studentData.value.Clave !== studentData.value.Clave_confirmation) {
-    toast.add({
-      severity: "error",
-      summary: "Error",
-      detail: "Las contraseñas no coinciden",
       life: 3000,
     });
     return;
@@ -252,44 +304,52 @@ const saveStudent = async () => {
       Genero: studentData.value.Genero,
       telefonos: studentData.value.Telefonos.map((tel) => tel.numero),
       Correo: studentData.value.Correo,
-      Usuario: studentData.value.Usuario,
-      Clave: studentData.value.Clave,
-      Clave_confirmation: studentData.value.Clave_confirmation,
-      Id_Rol: "estudiante",
       Id_Carrera: studentData.value.carrera,
     };
 
-    console.log("Creando estudiante con datos:", studentFormData);
-    await UserService.createStudent(studentFormData);
-
-    toast.add({
-      severity: "success",
-      summary: "Éxito",
-      detail: "Estudiante registrado correctamente",
-      life: 3000,
-    });
+    if (studentData.value.Id_Estudiante) {
+      // Si tiene ID, es una actualización
+      await UserService.updateStudent(studentData.value.Id_Estudiante, studentFormData);
+      toast.add({
+        severity: "success",
+        summary: "Éxito",
+        detail: "Estudiante actualizado correctamente",
+        life: 3000,
+      });
+    } else {
+      // Si no tiene ID, es una creación
+      studentFormData.Usuario = studentData.value.Usuario;
+      studentFormData.Clave = studentData.value.Clave;
+      studentFormData.Clave_confirmation = studentData.value.Clave_confirmation;
+      studentFormData.Id_Rol = "Estudiante";
+      
+      await UserService.createStudent(studentFormData);
+      toast.add({
+        severity: "success",
+        summary: "Éxito",
+        detail: "Estudiante registrado correctamente",
+        life: 3000,
+      });
+    }
 
     userDialog.value = false;
-
     const response = await UserService.allStudents();
     students.value = Array.isArray(response.data)
       ? response.data
       : response.data.students || [];
   } catch (error) {
-    console.error("Error completo:", error);
-
-    let errorMessage = "Error al registrar estudiante";
+    console.error("Error:", error);
+    let errorMessage = studentData.value.Id_Estudiante 
+      ? "Error al actualizar estudiante"
+      : "Error al registrar estudiante";
 
     if (error.response) {
-      console.error("Respuesta de error:", error.response.data);
-
       if (error.response.data.message) {
         errorMessage = error.response.data.message;
       } else if (error.response.data.error) {
         errorMessage = error.response.data.error;
       } else if (error.response.status === 409) {
-        errorMessage =
-          "Ya existe un estudiante con ese número de registro o CI";
+        errorMessage = "Ya existe un estudiante con ese número de registro o CI";
       }
     }
 
@@ -299,32 +359,67 @@ const saveStudent = async () => {
       detail: errorMessage,
       life: 5000,
     });
+  } finally {
+    loadingSave.value = false;
   }
 };
 
 const deleteStudent = async () => {
   try {
-    await UserService.deleteStudent(studentData.value.Id_Estudiante);
-    students.value = students.value.filter(
-      (val) => val.Id_Estudiante !== studentData.value.Id_Estudiante
-    );
+    loadingConfirmDelete.value = true;
+    
+    if (!studentData.value?.Id_Estudiante) {
+      toast.add({
+        severity: "error",
+        summary: "Error",
+        detail: "No se pudo obtener el ID del estudiante",
+        life: 3000,
+      });
+      return;
+    }
+
+    console.log("Datos del estudiante a eliminar:", studentData.value);
+    
+    const response = await UserService.deleteStudent(studentData.value.Id_Estudiante);
+    
+    // Actualizar la lista de estudiantes después de eliminar
+    const updatedResponse = await UserService.allStudents();
+    students.value = Array.isArray(updatedResponse.data)
+      ? updatedResponse.data
+      : updatedResponse.data.students || [];
+    
     deleteStudentDialog.value = false;
     studentData.value = {};
-
+    
     toast.add({
       severity: "success",
       summary: "Éxito",
-      detail: "Estudiante Eliminado",
+      detail: response.data?.message || "Estudiante eliminado correctamente",
       life: 3000,
     });
   } catch (error) {
-    console.error("Error deleting student:", error);
+    console.error("Error completo al eliminar estudiante:", error);
+    let errorMessage = "Error al eliminar estudiante";
+    
+    if (error.response) {
+      console.error("Detalles del error del servidor:", error.response.data);
+      if (error.response.status === 404) {
+        errorMessage = "No se encontró el estudiante";
+      } else if (error.response.status === 500) {
+        errorMessage = error.response.data?.error || 
+                      error.response.data?.message || 
+                      "Error interno del servidor al eliminar el estudiante";
+      }
+    }
+    
     toast.add({
       severity: "error",
       summary: "Error",
-      detail: error.response?.data?.message || "Error al eliminar estudiante",
+      detail: errorMessage,
       life: 3000,
     });
+  } finally {
+    loadingConfirmDelete.value = false;
   }
 };
 
@@ -354,6 +449,8 @@ const deleteSelectedStudents = async () => {
       detail: error.response?.data?.message || "Error al eliminar estudiantes",
       life: 3000,
     });
+  } finally {
+    loadingSave.value = false;
   }
 };
 
@@ -539,6 +636,7 @@ const addPhone = () => {
               rounded
               class="mr-2"
               @click="editStudent(slotProps.data)"
+              :loading="loadingEdit"
               title="Editar estudiante"
             />
             <Button
@@ -556,6 +654,7 @@ const addPhone = () => {
               rounded
               severity="danger"
               @click="confirmDeleteStudent(slotProps.data)"
+              :loading="loadingDelete"
               title="Eliminar estudiante"
             />
           </template>
@@ -767,14 +866,16 @@ const addPhone = () => {
           <Button
             label="Cancelar"
             icon="pi pi-times"
-            text
+            outlined
             @click="hideDialog"
+            :disabled="loadingSave"
             class="p-button-lg"
           />
           <Button
             label="Guardar"
             icon="pi pi-check"
             @click="saveStudent"
+            :loading="loadingSave"
             class="p-button-lg"
           />
         </div>
@@ -831,10 +932,16 @@ const addPhone = () => {
         <Button
           label="Cancelar"
           icon="pi pi-times"
-          text
+          outlined
           @click="credentialsDialog = false"
+          :disabled="loadingCredentials"
         />
-        <Button label="Guardar" icon="pi pi-check" @click="saveCredentials" />
+        <Button
+          label="Guardar"
+          icon="pi pi-check"
+          @click="saveCredentials"
+          :loading="loadingCredentials"
+        />
       </template>
     </Dialog>
 
@@ -847,20 +954,22 @@ const addPhone = () => {
     >
       <div class="confirmation-content">
         <i class="pi pi-exclamation-triangle mr-3" style="font-size: 2rem" />
-        <span>¿Está seguro de eliminar este estudiante?</span>
+        <span v-if="studentData">¿Está seguro que desea eliminar a <b>{{ studentData.Nombre }}</b>?</span>
       </div>
       <template #footer>
         <Button
           label="No"
           icon="pi pi-times"
-          text
+          outlined
           @click="deleteStudentDialog = false"
+          :disabled="loadingConfirmDelete"
         />
         <Button
           label="Sí"
           icon="pi pi-check"
           severity="danger"
           @click="deleteStudent"
+          :loading="loadingConfirmDelete"
         />
       </template>
     </Dialog>
