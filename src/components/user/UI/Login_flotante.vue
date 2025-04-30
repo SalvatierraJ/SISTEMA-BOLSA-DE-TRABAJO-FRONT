@@ -66,8 +66,6 @@ const handleLogin = async () => {
     const userData = await auth.login(Usuario.value, Clave.value); 
     Usuario.value = '';
     Clave.value = '';
-    window.location.reload();
-
 
     emit('update:isLog', true);
     emit('update:buttonLogin', 'Log out');

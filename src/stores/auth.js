@@ -45,8 +45,6 @@ export const useAuthStore = defineStore("auth", {
                     
                     this.user = userRes.data.user;
                     localStorage.setItem("Rol", userRes.data.user.rol.Nombre);
-
-                    // Redirigir según el rol
                     if (userRes.data.user.rol.Nombre === "Administrador") {
                         console.log("Redirigiendo a /admin");
                         router.push("/admin");

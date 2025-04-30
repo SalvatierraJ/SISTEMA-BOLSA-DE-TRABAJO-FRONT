@@ -6,6 +6,22 @@ import TestimonialsPage from '@/components/user/UI/TestimonialsPage.vue';
 import FAQ from '@/components/user/UI/FAQ.vue';
 import { ref, onMounted } from 'vue'
 import Carousel from 'primevue/carousel';
+import { useMultimediaStore } from '@/stores/MultimediaStore';
+
+const multimediaStore = useMultimediaStore();
+const activeHeroImage = ref('');
+
+onMounted(async () => {
+  try {
+    await multimediaStore.fetchHeroIcons();
+    const activeHero =multimediaStore.multimediaItems.find(item => item.Tipo === 'heroicon' && item.Estado === 'Activo');
+    if (activeHero) {
+      activeHeroImage.value = activeHero.Url;
+    }
+  } catch (error) {
+    console.error('Error al cargar la imagen del hero:', error);
+  }
+});
 
 const carouselVideos = [
   {
@@ -86,10 +102,15 @@ const responsiveOptions = ref([
 </script>
 <template>
   <div>
-    <HeroSection title="¡Consigue una pasantía con empresas líderes!"
+    <HeroSection 
+      title="¡Consigue una pasantía con empresas líderes!"
       description="Desarrolla tus habilidades con el respaldo de grandes empresas aliadas a UTEPSA."
-      bannerImage="https://picsum.photos/1920/1080" :showButton="true" buttonLink="/internships"
-      buttonText="Ver Pasantías Disponibles" variant="fullscreen" />
+      bannerType="custom"
+      :showButton="true" 
+      buttonLink="/internships"
+      buttonText="Ver Pasantías Disponibles" 
+      variant="fullscreen" 
+    />
 
     <section class="container mx-auto px-6 py-16 overflow-x-hidden">
       <LatestInternships />
