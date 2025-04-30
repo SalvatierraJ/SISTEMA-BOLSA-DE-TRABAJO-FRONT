@@ -241,9 +241,7 @@ async function deleteProduct(id) {
                     </template>
                 </Column>
                 <Column field="Ubicacion" header="Ubicación" sortable style="min-width: 15rem"></Column>
-                <Column field="Salario" header="Salario" sortable style="min-width: 10rem">
-                    <template #body="slotProps">{{ formatCurrency(slotProps.data.salario) }}</template>
-                </Column>
+                <Column field="Salario" header="Salario" sortable style="min-width: 10rem"></Column>
                 <Column field="Categoria" header="Categoría" sortable style="min-width: 12rem"></Column>
                 <Column field="Modalidad" header="Modalidad" sortable style="min-width: 15rem"></Column>
                 <Column field="Fecha_Inicio" header="Fecha Inicio" sortable style="min-width: 12rem"></Column>
