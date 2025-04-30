@@ -8,8 +8,10 @@ export {}
 /* prettier-ignore */
 declare module 'vue' {
   export interface GlobalComponents {
+    AutoComplete: typeof import('primevue/autocomplete')['default']
     BussinessCard: typeof import('./src/components/user/UI/BussinessCard.vue')['default']
     Button: typeof import('primevue/button')['default']
+    Card: typeof import('primevue/card')['default']
     Column: typeof import('primevue/column')['default']
     CompanyDetail: typeof import('./src/components/user/UI/CompanyDetail.vue')['default']
     CompanyList: typeof import('./src/components/user/UI/CompanyList.vue')['default']
@@ -26,6 +28,7 @@ declare module 'vue' {
     JobsDetail: typeof import('./src/components/user/UI/JobsDetail.vue')['default']
     LatestInternships: typeof import('./src/components/user/UI/LatestInternships.vue')['default']
     Login_flotante: typeof import('./src/components/user/UI/Login_flotante.vue')['default']
+    MultiSelect: typeof import('primevue/multiselect')['default']
     Nabvar: typeof import('./src/components/user/UI/Nabvar.vue')['default']
     PasswordUpdateForm: typeof import('./src/components/user/Forms/passwordUpdateForm.vue')['default']
     Profile: typeof import('./src/components/user/UI/Profile.vue')['default']
@@ -35,8 +38,12 @@ declare module 'vue' {
     SearchBar: typeof import('./src/components/user/UI/SearchBar.vue')['default']
     SelectButton: typeof import('primevue/selectbutton')['default']
     StatsWidget: typeof import('./src/components/admin/UI/StatsWidget.vue')['default']
+    TabPanel: typeof import('primevue/tabpanel')['default']
+    TabView: typeof import('primevue/tabview')['default']
+    Tag: typeof import('primevue/tag')['default']
     TestimonialItem: typeof import('./src/components/user/UI/TestimonialItem.vue')['default']
     TestimonialsPage: typeof import('./src/components/user/UI/TestimonialsPage.vue')['default']
+    Textarea: typeof import('primevue/textarea')['default']
     Toast: typeof import('primevue/toast')['default']
     Toolbar: typeof import('primevue/toolbar')['default']
     ToTop: typeof import('./src/components/user/UI/ToTop.vue')['default']
@@ -44,5 +51,6 @@ declare module 'vue' {
   }
   export interface ComponentCustomProperties {
     StyleClass: typeof import('primevue/styleclass')['default']
+    Tooltip: typeof import('primevue/tooltip')['default']
   }
 }

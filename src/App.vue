@@ -1,7 +1,7 @@
 <script setup>
 import { useRoute } from 'vue-router';
 import { onMounted, watch } from 'vue';
-
+import ChatbotFAQ from '@/components/user/UI/ChatbotFAQ.vue';
 const route = useRoute();
 
 watch(
@@ -17,6 +17,7 @@ watch(
 <template>
   <div class="app-background flex flex-col min-h-screen">
     <router-view />
+    <ChatbotFAQ />
   </div>
 </template>
 <style>

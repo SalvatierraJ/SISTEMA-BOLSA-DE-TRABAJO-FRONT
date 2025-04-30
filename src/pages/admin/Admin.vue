@@ -34,12 +34,12 @@ const chartOptions = ref({
 });
 
 onMounted(async () => {
-    await fetchPostulaciones();
-    await fetchSectorStats();
+    //await fetchPostulaciones();
+    //await fetchSectorStats();
 });
 
 async function fetchPostulaciones() {
-    loading.value = true;
+    /*loading.value = true;
     try {
         const response = await fetch('http://sistema-bolsa-de-trabajo-backend.test/api/postulaciones/recientes');
         postulaciones.value = await response.json();
@@ -48,11 +48,11 @@ async function fetchPostulaciones() {
         toast.add({ severity: 'error', summary: 'Error', detail: 'No se pudieron cargar las postulaciones', life: 3000 });
     } finally {
         loading.value = false;
-    }
+    }*/
 }
 
 async function fetchSectorStats() {
-    try {
+    /*try {
         const response = await fetch('http://sistema-bolsa-de-trabajo-backend.test/api/postulaciones/sectores');
         const data = await response.json();
         
@@ -61,7 +61,7 @@ async function fetchSectorStats() {
     } catch (error) {
         console.error('Error fetching sector stats:', error);
         toast.add({ severity: 'error', summary: 'Error', detail: 'No se pudieron cargar las estadísticas', life: 3000 });
-    }
+    }*/
 }
 
 function formatDate(dateString) {
