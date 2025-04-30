@@ -91,6 +91,23 @@ function hideDialog() {
     productDialog.value = false;
     submitted.value = false;
 }
+function validateForm() {
+  const errors = {}; 
+  if (!product.titulo) errors.titulo = "El título es requerido.";
+  if (!product.descripcion) errors.descripcion = "La descripción es requerida.";
+  if (!product.tipo) errors.tipo = "El tipo de trabajo es requerido.";
+  if (!product.empresa) errors.empresa = "La empresa es requerida.";
+  if (!product.fecha_inicio) errors.fecha_inicio = "La fecha de inicio es requerida.";
+  if (!product.fecha_fin) errors.fecha_fin = "La fecha de fin es requerida.";
+    if (!product.ubicacion) errors.ubicacion = "La ubicación es requerida.";
+    if (!product.modalidad) errors.modalidad = "La modalidad es requerida.";
+    if (!product.requisitos) errors.requisitos = "Los requisitos son requeridos.";
+    if (!product.salario) errors.salario = "El salario es requerido.";
+    if (!imageBack.value) errors.image = "La imagen es requerida.";
+    if (!product.requisitos) errors.requisitos = "Los requisitos son requeridos.";
+  return errors; 
+}
+
 
 function validarCampos() {
     const errores = [];
@@ -109,12 +126,12 @@ function validarCampos() {
     return errores;
 }
 function saveProduct() {    
-    const errores = validarCampos();
-    if (errores.length > 0) {
-        errores.forEach(error => {
-            toast.add({ severity: 'error', summary: 'Error', detail: error, life: 3000 });
-        });
-        return; 
+    const error = validateForm();
+    if (Object.keys(error).length > 0) {
+        for (const key in error) {
+            toast.add({ severity: 'error', summary: 'Error', detail: error[key], life: 3000 });
+        }
+        return;
     }
     if (editar.value) {  // Si estamos creando un nuevo trabajo
         submitted.value = true;
@@ -271,22 +288,20 @@ async function deleteProduct(id) {
                 </template>
                 <Column selectionMode="multiple" style="width: 3rem" :exportable="false"></Column>
                 <Column field="Id_Trabajo" header="Id" sortable style="min-width: 8rem"></Column>
-                <Column field="Codigo" header="Código" sortable style="min-width: 12rem"></Column>
-                <Column field="Titulo" header="Título" sortable style="min-width: 20rem"></Column>
+                <Column field="Titulo" header="Titulo" sortable style="min-width: 12rem"></Column>
+                <Column field="Descripcion" header="Descripcion" sortable style="min-width: 20rem"></Column>
                 <Column header="Image">
-                    <template #body="slotProps">
-                        <img :src="slotProps.data.Nombre_Imagen" :alt="slotProps.data.Nombre_Imagen" class="rounded" style="width: 64px" />                    </template>
-                </Column>
+    <template #body="slotProps">
+        <img :src="`${slotProps.data.Nombre_Imagen}`" alt="Icono" class="rounded" style="width: 64px" />
+    </template>
+</Column>
                 <Column field="Ubicacion" header="Ubicación" sortable style="min-width: 15rem"></Column>
-                <Column field="Salario" header="Salario" sortable style="min-width: 10rem">
-                    <template #body="slotProps">{{ formatCurrency(slotProps.data.salario) }}</template>
-                </Column>
-                <Column field="Categoria" header="Categoría" sortable style="min-width: 12rem"></Column>
+                <Column field="Salario" header="Salario" sortable style="min-width: 10rem"></Column>
                 <Column field="Modalidad" header="Modalidad" sortable style="min-width: 15rem"></Column>
                 <Column field="Fecha_Inicio" header="Fecha Inicio" sortable style="min-width: 12rem"></Column>
                 <Column field="Fecha_Fin" header="Fecha Final" sortable style="min-width: 12rem"></Column>
 
-                <Column field="Tipo" header="Tipo" sortable style="min-width: 12rem"></Column>
+                <Column field="Tipo_Trabajo" header="Tipo de trabajo" sortable style="min-width: 12rem"></Column>
                 <Column :exportable="false" style="min-width: 12rem">
                     <template #body="slotProps">
                         <Button icon="pi pi-pencil" outlined rounded class="mr-2" @click="editProduct(slotProps.data)" />
@@ -365,10 +380,6 @@ async function deleteProduct(id) {
                             <div>
                                 <label for="fecha_fin" class="block font-bold mb-2">Fecha de fin</label>
                                 <DatePicker id="fecha_fin" v-model="product.fecha_fin" class="w-full" />
-                            </div>
-                            <div>
-                                <label for="tipo" class="block font-bold mb-2">Tipo</label>
-                                <InputText id="tipo" v-model="product.tipo" class="w-full" />
                             </div>
                         </div>
                         <div class="flex pt-6 justify-between flex-col items-center">
