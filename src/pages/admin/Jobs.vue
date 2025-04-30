@@ -93,18 +93,17 @@ function hideDialog() {
 }
 function validateForm() {
   const errors = {}; 
-  if (!product.titulo) errors.titulo = "El título es requerido.";
-  if (!product.descripcion) errors.descripcion = "La descripción es requerida.";
-  if (!product.tipo) errors.tipo = "El tipo de trabajo es requerido.";
-  if (!product.empresa) errors.empresa = "La empresa es requerida.";
-  if (!product.fecha_inicio) errors.fecha_inicio = "La fecha de inicio es requerida.";
-  if (!product.fecha_fin) errors.fecha_fin = "La fecha de fin es requerida.";
-    if (!product.ubicacion) errors.ubicacion = "La ubicación es requerida.";
-    if (!product.modalidad) errors.modalidad = "La modalidad es requerida.";
-    if (!product.requisitos) errors.requisitos = "Los requisitos son requeridos.";
-    if (!product.salario) errors.salario = "El salario es requerido.";
+  if (!product.value.titulo) errors.titulo = "El título es requerido.";
+  if (!product.value.descripcion) errors.descripcion = "La descripción es requerida.";
+  if (!product.value.empresa) errors.empresa = "La empresa es requerida.";
+  if (!product.value.fecha_inicio) errors.fecha_inicio = "La fecha de inicio es requerida.";
+  if (!product.value.fecha_fin) errors.fecha_fin = "La fecha de fin es requerida.";
+    if (!product.value.ubicacion) errors.ubicacion = "La ubicación es requerida.";
+    if (!product.value.modalidad) errors.modalidad = "La modalidad es requerida.";
+    if (!product.value.requisitos) errors.requisitos = "Los requisitos son requeridos.";
+    if (!product.value.salario) errors.salario = "El salario es requerido.";
     if (!imageBack.value) errors.image = "La imagen es requerida.";
-    if (!product.requisitos) errors.requisitos = "Los requisitos son requeridos.";
+    if (!product.value.requisitos) errors.requisitos = "Los requisitos son requeridos.";
   return errors; 
 }
 
@@ -161,7 +160,7 @@ function saveProduct() {
         product.value.inventoryStatus = product.value.inventoryStatus ? product.value.inventoryStatus.value : 'INSTOCK';
 
         const Trabajo = new FormData();
-        Trabajo.append('Titulo', product.value.titulo);
+       /* Trabajo.append('Titulo', product.value.titulo);
         Trabajo.append('Descripcion', product.value.descripcion);
         Trabajo.append('Requisitos', product.value.requisitos);
         Trabajo.append('Ubicacion', product.value.ubicacion);
@@ -173,11 +172,29 @@ function saveProduct() {
         Trabajo.append('Fecha_Inicio', new Date(product.value.fecha_inicio).toISOString());
         Trabajo.append('Fecha_Final', new Date(product.value.fecha_fin).toISOString());
         Trabajo.append('imagenes', product.value.image);
-        Trabajo.append("Id_Trabajo", product.value.trabajo);
+        Trabajo.append("Id_Trabajo", product.value.trabajo);*/ 
+const trabajoObj = {
+    Titulo: product.value.titulo,
+    Descripcion: product.value.descripcion,
+    Requisitos: product.value.requisitos,
+    Ubicacion: product.value.ubicacion,
+    Modalidad: product.value.modalidad,
+    Salario: product.value.salario,
+    Categoria: product.value.categoria,
+    Tipo: product.value.tipo.Tostring(),
+    Empresa: product.value.empresa,
+    Fecha_Inicio: new Date(product.value.fecha_inicio).toISOString(),
+    Fecha_Final: new Date(product.value.fecha_fin).toISOString(),
+    Id_Trabajo: product.value.trabajo
+};
+if (product.value.image) {
+    trabajoObj.imagenes = product.value.image;
+    // Esto se debe implementar si la imagen es un archivo en lugar de un string
+}
         console.log("UPDATE JOB", Trabajo.data);
         console.log("ID JOB", product.value.trabajo);   
         try {
-            jobstate.updateJob( product.value.trabajo, Trabajo);
+            jobstate.updateJob( product.value.trabajo, trabajoObj);
             nextTick(() => {
                 toast.add({ severity: 'success', summary: 'Successful', detail: 'Trabajo Editado', life: 3000 });
                 jobstate.fetchJobs();
