@@ -1,12 +1,12 @@
-import { defineStore } from 'pinia';
-import companieService from '@/services/comapniesServices'; 
+import { defineStore } from "pinia";
+import companieService from "@/services/comapniesServices";
 
-export const useEmpresaStore = defineStore('empresa', {
+export const useEmpresaStore = defineStore("empresa", {
     state: () => ({
         empresas: [],
         loading: false,
         error: null,
-        sector:[],
+        sector: [],
     }),
 
     actions: {
@@ -17,7 +17,7 @@ export const useEmpresaStore = defineStore('empresa', {
                 this.empresas = response.data.companys;
             } catch (error) {
                 this.error = error;
-                console.error('Error al cargar empresas:', error);
+                console.error("Error al cargar empresas:", error);
             } finally {
                 this.loading = false;
             }
@@ -32,39 +32,41 @@ export const useEmpresaStore = defineStore('empresa', {
                 throw error;
             }
         },
-        async updateEmpresa(Id_Empresa,data) {
-            try{
-                const response = await companieService.edit(Id_Empresa,data);
-                const index = this.empresas.findIndex(empresa => empresa.Id_Empresa === data.Id_Empresa);
+        async updateEmpresa(Id_Empresa, data) {
+            try {
+                const response = await companieService.edit(Id_Empresa, data);
+                const index = this.empresas.findIndex(
+                    (empresa) => empresa.Id_Empresa === data.Id_Empresa
+                );
                 if (index !== -1) {
                     this.empresas[index] = response.data;
                 }
                 return response.data;
-            }catch(error){
+            } catch (error) {
                 throw error;
             }
         },
-        async deleteImageCompany(id){
-            try{
+        async deleteImageCompany(id) {
+            try {
                 const response = await companieService.deletImageComapny(id);
                 return response.data;
-            }catch(error){
+            } catch (error) {
                 throw error;
             }
         },
-        async deleteCompany(id){
-            try{
+        async deleteCompany(id) {
+            try {
                 const response = await companieService.deleteCompany(id);
                 return response.data;
-            }catch(error){
+            } catch (error) {
                 throw error;
             }
         },
-        async fetchSector(){
-            try{
+        async fetchSector() {
+            try {
                 const response = await companieService.getSector();
                 this.sector = response.data.sector;
-            }catch(error){
+            } catch (error) {
                 throw error;
             }
         },

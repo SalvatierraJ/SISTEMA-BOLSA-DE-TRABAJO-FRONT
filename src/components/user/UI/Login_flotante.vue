@@ -63,7 +63,7 @@ const handleLogin = async () => {
   error.value = '';
 
   try {
-    const userData = await auth.login(Usuario.value, Clave.value);
+    const userData = await auth.login(Usuario.value, Clave.value); 
     Usuario.value = '';
     Clave.value = '';
 
@@ -76,6 +76,7 @@ const handleLogin = async () => {
     console.error('Login error:', err);
   } finally {
     isLoading.value = false;
+
   }
 };
 
