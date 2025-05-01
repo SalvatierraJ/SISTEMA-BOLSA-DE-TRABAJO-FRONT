@@ -13,6 +13,6 @@ export default {
     return api.delete(`/job/${id}`);
   },
   updatejob(id, data) {
-    return api.put(`/job/${id}`, data);
+    return api.put(`/job/${id}`, data, { method: "put" });
   },
 };
