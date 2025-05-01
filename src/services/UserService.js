@@ -56,8 +56,8 @@ export const UserService = {
     return api.delete(`/student/${studentId}`);
   },
 
-  updateUserCredentials(userId, credentialsData) {
-    return api.put(`/user/${userId}`, credentialsData);
+  updateStudentCredentials(studentId, credentialsData) {
+    return api.put(`/student/${studentId}/user`, credentialsData);
   },
 
   getTelefonos() {

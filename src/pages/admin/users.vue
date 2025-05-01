@@ -184,11 +184,10 @@ const saveCredentials = async () => {
     const updateData = {
       Usuario: credentials.value.Usuario,
       Clave: credentials.value.Clave,
-      Clave_confirmation: credentials.value.Clave_confirmation,
-      Rol: 'estudiante'
+      Clave_confirmation: credentials.value.Clave_confirmation
     };
 
-    await UserService.updateUserCredentials(currentStudentId.value, updateData);
+    await UserService.updateStudentCredentials(currentStudentId.value, updateData);
 
     toast.add({
       severity: "success",
