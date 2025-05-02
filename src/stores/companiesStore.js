@@ -93,6 +93,14 @@ export const useEmpresaStore = defineStore("empresa", {
             } catch (error) {
                 throw error;
             }
+        },
+        async getCompanyById(id){
+            try{
+                const response = await companieService.getById(id);
+                return response.data.company;
+            }catch(error){
+                throw error;
+            }
         }
     }
 });

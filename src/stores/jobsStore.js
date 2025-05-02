@@ -52,7 +52,34 @@ const JobStore = defineStore("job", {
         console.log("Error updating job:", error);
       }
     },
+    async getPasantias() {
+      try {
+        const response = await jobs.jobInterships();
+        this.jobs = response.data.job; 
+      } catch (error) {
+        console.error("Error al obtener pasantías:", error);
+      }
+    },
+    async getTrabajos(){
+      try{
+        const response= await jobs.getJobs();
+        this.jobs = response.data.job;
+      }catch(error){
+        console.error("Error al obtener Trabajos:",error);
+      }
+    },
+    async getJobById(id) {
+      try {
+        const response = await jobs.getById(id);
+        return response.data.job;
+      } catch (error) {
+        console.error('Error al obtener el trabajo:', error);
+        return null;
+      }
+    }    
+    
   },
+
 });
 
 export default JobStore;

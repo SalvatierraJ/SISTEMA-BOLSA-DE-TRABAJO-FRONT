@@ -40,8 +40,8 @@ const newVideo = ref({
 });
 
 onMounted(() => {
-   // multimedias.fetchHeroIcons();
-   // multimedias.fetchVideos();
+   multimedias.fetchHeroIcons();
+   multimedias.fetchVideos();
 });
 
 function openVideoPreview(video) {

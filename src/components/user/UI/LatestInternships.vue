@@ -8,7 +8,7 @@
         :numScroll="1"
         :responsiveOptions="responsiveOptions"
         :circular="true"
-        :autoplayInterval="3000"
+        :autoplayInterval="30000"
         :showIndicators="true"
         :showNavigators="true"
       >
@@ -66,7 +66,7 @@ import { useInternshipStore } from "@/stores/InternshipStore";
 const props = defineProps({
   title: {
     type: String,
-    default: "Últimas Pasantías",
+    default: "Últimas Propuestas Laborales",
   },
 });
 

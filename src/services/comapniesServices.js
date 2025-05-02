@@ -27,4 +27,7 @@ export default {
   toggleCompanyStatus(id) {
     return api.post(`/company/${id}/status`);
   },
+  getById(id){
+    return api.get(`/company/${id}`);
+  }
 };

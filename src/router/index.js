@@ -7,7 +7,6 @@ import AppLayout from "@/layouts/admin/AppLayout.vue";
 //User Pages
 import Home from "@/pages/user/Home.vue";
 import Internships from "@/pages/user/Internships.vue";
-import InternshipDetail from "@/pages/user/InternshipDetail.vue";
 import JobsDetail from "../components/user/UI/JobsDetail.vue";
 import Companies from "@/pages/user/Companies.vue";
 import CompanyDetail from "@/components/user/UI/CompanyDetail.vue";
@@ -53,7 +52,7 @@ const routes = [
       },
       {
         path: "internships/:id",
-        component: InternshipDetail,
+        component: JobsDetail,
         meta: { 
           title: "Detalle de Pasantía",
           requiresAuth: true,
