@@ -26,43 +26,37 @@
         </div>
         <div>
           <p class="text-left mb-4 mt-4 px-4 text-lg font-normal">
-            Existen 20 Trabajos disponibles:
+            Existen  {{ allJobs.length }}  Trabajos disponibles:
           </p>
-          <div
-            class="grid md:grid-cols-3 gap-8 p-4 overflow-hidden">
-            <JobsCard v-for="job in allJobs" :key="job.id" :job="job"
-              class="animate-fadeIn" />
+          <div class="grid md:grid-cols-3 gap-8 p-4 overflow-hidden">
+            <JobsCard v-for="job in paginatedCompanies" :key="job.Id_Trabajo" :job="job" class="animate-fadeIn" />
           </div>
         </div>
-        
-            <!-- Controles de paginación -->
-      <div class="flex justify-center items-center mt-10 gap-6">
-  <button
-    @click="prevPage"
-    :disabled="currentPage === 1"
-    class="flex items-center gap-2 px-6 py-2 bg-[#cf152d] text-white rounded-full shadow-md hover:bg-[#cf152d] transition disabled:bg-gray-300 disabled:cursor-not-allowed disabled:shadow-none"
-  >
-    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
-    </svg>
-    Anterior
-  </button>
 
-  <div class="bg-white px-6 py-2 rounded-full shadow-inner text-gray-700 font-semibold text-base">
-    Página {{ currentPage }} de {{ totalPages }}
-  </div>
+        <!-- Controles de paginación -->
+        <div class="flex justify-center items-center mt-10 gap-6">
+          <button @click="prevPage" :disabled="currentPage === 1"
+            class="flex items-center gap-2 px-6 py-2 bg-[#cf152d] text-white rounded-full shadow-md hover:bg-[#cf152d] transition disabled:bg-gray-300 disabled:cursor-not-allowed disabled:shadow-none">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24"
+              stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+            </svg>
+            Anterior
+          </button>
 
-  <button
-    @click="nextPage"
-    :disabled="currentPage === totalPages"
-    class="flex items-center gap-2 px-6 py-2 bg-[#cf152d] text-white rounded-full shadow-md hover:bg-[#cf152d] transition disabled:bg-gray-300 disabled:cursor-not-allowed disabled:shadow-none"
-  >
-    Siguiente
-    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
-    </svg>
-  </button>
-</div>
+          <div class="bg-white px-6 py-2 rounded-full shadow-inner text-gray-700 font-semibold text-base">
+            Página {{ currentPage }} de {{ totalPages }}
+          </div>
+
+          <button @click="nextPage" :disabled="currentPage === totalPages"
+            class="flex items-center gap-2 px-6 py-2 bg-[#cf152d] text-white rounded-full shadow-md hover:bg-[#cf152d] transition disabled:bg-gray-300 disabled:cursor-not-allowed disabled:shadow-none">
+            Siguiente
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24"
+              stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+            </svg>
+          </button>
+        </div>
         <!--  -->
       </div>
     </div>
@@ -70,9 +64,8 @@
 </template>
 
 <script>
-import HeroSection from "@/components/user/UI/HeroSection.vue";
 import JobsCard from "@/components/user/UI/JobsCard.vue";
-
+import useJobStore from '@/stores/jobsStore';
 export default {
   name: "Jobs",
   components: {
@@ -82,7 +75,9 @@ export default {
     return {
       allJobs: [],
       itemsPerPage: 10, // 3 filas x 4 columnas en pantallas grandes
-      currentPage: 1
+      currentPage: 1,
+      categoria: '',
+      empresa: ''
     };
   },
   computed: {
@@ -95,15 +90,10 @@ export default {
     }
   },
   mounted() {
-    fetch('/data.json')
-      .then(response => response.json())
-      .then(data => {
-        this.allJobs = data.Job;
-        console.log("LDKAJSLDKJALSkd");
-      })
-      .catch(error => {
-        console.error('Error al cargar las empresas:', error);
-      });
+    const jobStore = useJobStore();
+    jobStore.getTrabajos().then(() => {
+      this.allJobs = jobStore.jobs;
+    });
   },
   methods: {
     scrollToTop() {
@@ -125,4 +115,4 @@ export default {
 };
 </script>
 
-<style scoped></style> 
+<style scoped></style>

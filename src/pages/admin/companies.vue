@@ -54,7 +54,7 @@ function editEmpresa(emp) {
     companyCopy.value = { ...emp };
 
     if (emp.usuario?.multimedia && emp.usuario.multimedia.length > 0) {
-        empresa.value.logoPreview = `http://sistema-bolsa-de-trabajo-backend.test/storage/${emp.usuario.multimedia[0].Nombre}`;
+        empresa.value.logoPreview = emp.usuario.multimedia[0].Nombre;
     }
 
     isEditMode.value = true;
@@ -244,7 +244,7 @@ function removeLogo(id) {
 
 function getLogo(empresa) {
     if (empresa.usuario?.multimedia && empresa.usuario?.multimedia?.length > 0) {
-        return `http://sistema-bolsa-de-trabajo-backend.test/storage/${empresa.usuario.multimedia[0].Nombre}`;
+        return empresa.usuario.multimedia[0].Nombre;
     }
     return 'https://via.placeholder.com/64';
 }

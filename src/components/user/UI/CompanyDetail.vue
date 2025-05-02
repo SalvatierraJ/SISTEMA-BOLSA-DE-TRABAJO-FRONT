@@ -35,27 +35,9 @@
 
     <!-- PASANTÍAS DISPONIBLES -->
     <section class="container mx-auto px-6 py-8">
-      <h3 class="text-2xl font-bold text-gray-800 text-center mb-6">🎓 Pasantías Disponibles</h3>
+      <h3 class="text-2xl font-bold text-red-600 text-center mb-6">Trabajos/Pasantias Disponibles</h3>
       <div class="grid md:grid-cols-3 gap-8">
-        <div
-          v-for="internship in internships"
-          :key="internship.id"
-          class="bg-white rounded-lg shadow-lg overflow-hidden transition transform hover:scale-105"
-        >
-          <img :src="internship.image" alt="Imagen Pasantía" class="w-full h-48 object-cover" />
-          <div class="p-6">
-            <h6 class="text-blue-500 font-semibold uppercase text-sm mb-2">{{ internship.area }}</h6>
-            <h4 class="text-xl font-bold text-gray-900 mb-4">{{ internship.title }}</h4>
-            <p class="text-gray-600">📅 Fecha de Publicación: {{ internship.date }}</p>
-            <p class="text-gray-600">📍 Ubicación: {{ internship.location }}</p>
-            <p class="text-gray-600">🕒 Tipo: {{ internship.type }}</p>
-            <div class="mt-4">
-              <a href="#" class="bg-[#cf152d] text-white px-5 py-2 rounded-lg font-semibold text-sm hover:bg-[#cf152d] transition">
-                Postularme
-              </a>
-            </div>
-          </div>
-        </div>
+        <JobsCard v-for="job in paginatedCompanies" :key="job.Id_Trabajo" :job="job" class="animate-fadeIn" />
       </div>
     </section>
   </div>
@@ -63,71 +45,62 @@
 
 <script>
 import HeroSection from '../UI/HeroSection.vue';
+import JobsCard from "@/components/user/UI/JobsCard.vue";
+import { useEmpresaStore } from '@/stores/companiesStore';
 
 export default {
   name: 'CompaniesDetail',
   components: {
     HeroSection,
+    JobsCard
   },
   data() {
     return {
       company: {},
-      internships: [
-        {
-          id: 1,
-          image: 'https://images.unsplash.com/photo-1598257006626-3b1d4d8d3b53?ixlib=rb-4.0.3&auto=format&fit=crop&w=1471&q=80',
-          area: 'Agroindustria',
-          title: 'Auxiliar Contable',
-          date: '12/02/2025',
-          location: 'Santa Cruz',
-          type: 'Tiempo Completo',
-        },
-        {
-          id: 2,
-          image: 'https://images.unsplash.com/photo-1612197553891-b5eb6b7cfd7c?ixlib=rb-4.0.3&auto=format&fit=crop&w=1470&q=80',
-          area: 'Tecnología',
-          title: 'Desarrollador Web Jr.',
-          date: '15/03/2025',
-          location: 'Santa Cruz',
-          type: 'Medio Tiempo',
-        },
-        {
-          id: 3,
-          image: 'https://images.unsplash.com/photo-1612197553891-b5eb6b7cfd7c?ixlib=rb-4.0.3&auto=format&fit=crop&w=1470&q=80',
-          area: 'Tecnología',
-          title: 'Desarrollador Web Jr.',
-          date: '15/03/2025',
-          location: 'Santa Cruz',
-          type: 'Medio Tiempo',
-        },
-        // Agregá más pasantías si querés
-      ],
+      paginatedCompanies: [] // Aquí podrías cargar trabajos reales si los conectás también
     };
   },
-  mounted() {
-    const companiesId = this.$route.params.id;
-    const companies = [
-      {
-        id: 1,
-        address: 'Parque Industrial - MZ 16, Santa Cruz',
-        phone: '*911',
-        mail: '*@gmail.com',
-        website: 'inolsa.com.bo',
-        primaryIndustry: 'Industria Alimentaria',
-        openJobs: '1',
-        socialNetworks: 'Linkedin | Facebook',
-        description_1:
-          'En Inolsa SRL trabajamos en la comercialización de granos de soya...',
-        description_2:
-          'En 2015, sumamos tecnología de punta para refinar aceite de soya...',
-        description_3:
-          'Si quieres formar parte de nuestro equipo, ¡únete y hagamos juntos la diferencia! 💪',
-      },
-    ];
-    this.company = companies.find((company) => company.id === parseInt(companiesId));
-  },
+  async mounted() {
+    const id = this.$route.params.id;
+    const empresaStore = useEmpresaStore();
+    const empresa = await empresaStore.getCompanyById(id);
+
+    if (empresa) {
+      this.company = {
+        address: empresa.Direccion,
+        phone: empresa.Contacto || 'No disponible',
+        mail: empresa.Correo,
+        website: empresa.Direccion_Web || '-',
+        primaryIndustry: empresa.sector?.Nombre || 'Sin sector',
+        openJobs: empresa.trabajos?.length || 0,
+        socialNetworks: empresa.Redes || 'No disponible',
+        description_1: empresa.Descripcion || '',
+        description_2: empresa.Mision || '',
+        description_3: empresa.Vision || ''
+      };
+
+      this.paginatedCompanies = (empresa.trabajos || [])
+        .filter(job => job.Estado === 'Activo')
+        .map(job => ({
+          ...job,
+          Requisitos: parseJSONString(job.Requisitos),
+          Competencia: parseJSONString(job.Competencia)
+        }));
+
+      function parseJSONString(json) {
+        try {
+          const parsed = JSON.parse(json);
+          return Array.isArray(parsed) ? parsed : [parsed];
+        } catch {
+          return [json]; 
+        }
+      }
+
+    }
+  }
 };
 </script>
+
 
 <style scoped>
 .content-container {
@@ -135,7 +108,8 @@ export default {
 }
 
 .company-detail {
-  max-width: 64rem; /* max-w-4xl */
+  max-width: 64rem;
+  /* max-w-4xl */
   margin-left: auto;
   margin-right: auto;
   padding: 1rem;
@@ -145,7 +119,8 @@ export default {
 }
 
 .header {
-  background-color: #3b82f6; /* bg-blue-500 */
+  background-color: #3b82f6;
+  /* bg-blue-500 */
   color: white;
   padding: 1rem;
   border-top-left-radius: 0.375rem;
@@ -160,15 +135,18 @@ export default {
 }
 
 .detail-item h2 {
-  font-size: 1.125rem; /* text-lg */
+  font-size: 1.125rem;
+  /* text-lg */
   font-weight: 500;
-  color: #374151; /* text-gray-700 */
+  color: #374151;
+  /* text-gray-700 */
   display: flex;
   align-items: center;
 }
 
 .detail-item p {
-  color: #4b5563; /* text-gray-600 */
+  color: #4b5563;
+  /* text-gray-600 */
   display: flex;
   align-items: center;
   margin-top: 0.5rem;
