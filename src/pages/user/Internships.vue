@@ -8,25 +8,14 @@
         <div class="mb-6 flex justify-between">
           <!-- Filtros -->
           <div class="flex space-x-5 mt-5 md:mx-3">
-            <select x-model="categoria"
-              class="p-2 border border-gray-300 rounded-lg :hover:bg-gray-200 :hover:border-gray-400 in-focus:border-gray-400">
-              <option value="">Todas las Categorías</option>
-              <option value="Tecnología">Tecnología</option>
-              <option value="Marketing">Marketing</option>
-              <option value="Administración">Administración</option>
-            </select>
-            <select x-model="empresa"
-              class="p-2 border border-gray-300 rounded-lg :hover:bg-gray-200 :hover:border-gray-400 in-focus:border-gray-400">
-              <option value="">Todas las Empresas</option>
-              <option value="Google">Google</option>
-              <option value="Microsoft">Microsoft</option>
-              <option value="Facebook">Facebook</option>
-            </select>
+            <Select v-model="option" :options="cities" optionLabel="name" placeholder="Seleccionar categoria" checkmark :highlightOnSelect="false" class="w-full md:w-56" />
+ 
+          <AutoComplete  placeholder="Buscar por empresa"/> 
           </div>
         </div>
         <div>
           <p class="text-left mb-4 mt-4 px-4 text-lg font-normal">
-            Existen 20 pasantías disponibles:
+            Existen {{ cantidad  }}  pasantías disponibles:
           </p>
           <div
             class="grid md:grid-cols-3 gap-8 p-4 overflow-hidden">
@@ -72,6 +61,8 @@
 <script>
 import HeroSection from "@/components/user/UI/HeroSection.vue";
 import InternshipCard from "@/components/user/UI/InternshipCard.vue";
+import AutoComplete from 'primevue/autocomplete';
+import Select from 'primevue/select';
 
 export default {
   name: "Internships",
@@ -83,7 +74,8 @@ export default {
     return {
       allInterships: [],
       itemsPerPage: 10, // 3 filas x 4 columnas en pantallas grandes
-      currentPage: 1
+      currentPage: 1,
+      cantidad: 0
     };
   },
   computed: {
