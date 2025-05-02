@@ -19,10 +19,20 @@
     >
       <div class="p-3 bg-red-600 text-white font-semibold rounded-t-xl">Chat Bolsa UTEPSA</div>
       
-      <div class="flex-1 p-3 overflow-y-auto space-y-2">
+      <div ref="chatContainer" class="flex-1 p-3 overflow-y-auto space-y-2">
         <div v-for="(msg, i) in messages" :key="i" :class="msg.from === 'user' ? 'text-right' : 'text-left'">
           <div :class="msg.from === 'user' ? 'bg-red-100 text-black ml-auto' : 'bg-gray-200 text-gray-800 mr-auto'" class="px-3 py-2 rounded-lg inline-block max-w-[80%]">
             {{ msg.text }}
+          </div>
+        </div>
+        <!-- Indicador de "pensando" -->
+        <div v-if="isThinking" class="text-left">
+          <div class="bg-gray-200 text-gray-800 px-3 py-2 rounded-lg inline-block">
+            <div class="flex items-center space-x-2">
+              <div class="w-2 h-2 bg-gray-600 rounded-full animate-bounce" style="animation-delay: 0ms"></div>
+              <div class="w-2 h-2 bg-gray-600 rounded-full animate-bounce" style="animation-delay: 150ms"></div>
+              <div class="w-2 h-2 bg-gray-600 rounded-full animate-bounce" style="animation-delay: 300ms"></div>
+            </div>
           </div>
         </div>
       </div>
@@ -37,20 +47,32 @@
 </template>
 
 <script setup>
-import { ref } from 'vue'
+import { ref, nextTick } from 'vue'
 
 const isOpen = ref(false)
 const input = ref('')
 const messages = ref([])
+const isThinking = ref(false)
+const chatContainer = ref(null)
+
+const scrollToBottom = () => {
+  nextTick(() => {
+    if (chatContainer.value) {
+      chatContainer.value.scrollTop = chatContainer.value.scrollHeight
+    }
+  })
+}
 
 const sendMessage = async () => {
   if (!input.value.trim()) return
 
   // Mostrar mensaje del usuario
   messages.value.push({ text: input.value, from: 'user' })
+  scrollToBottom()
 
   const userMessage = input.value
   input.value = ''
+  isThinking.value = true
 
   try {
     const res = await fetch('http://sistema-bolsa-de-trabajo-backend.test/api/chatbot', {
@@ -67,6 +89,9 @@ const sendMessage = async () => {
     messages.value.push({ text: botReply, from: 'bot' })
   } catch (e) {
     messages.value.push({ text: 'Error al conectar con el bot.', from: 'bot' })
+  } finally {
+    isThinking.value = false
+    scrollToBottom()
   }
 }
 </script>
@@ -74,5 +99,18 @@ const sendMessage = async () => {
 <style scoped>
 button {
   transition: color 0.2s ease;
+}
+
+@keyframes bounce {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-5px);
+  }
+}
+
+.animate-bounce {
+  animation: bounce 1s infinite;
 }
 </style>
