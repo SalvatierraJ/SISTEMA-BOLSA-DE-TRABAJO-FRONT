@@ -86,6 +86,58 @@ onMounted(async () => {
   await empresaStore.fetchEmpresas();
   allCompanies.value = empresaStore.empresas;
 });
+
+export default {
+  name: 'Companies',
+  components: {
+    SearchBar,
+    BusinessCard
+  },
+  data() {
+    return {
+      allCompanies: [],
+      itemsPerPage: 12,
+      currentPage: 1
+    };
+  },
+  computed: {
+    totalPages() {
+      return Math.ceil(this.allCompanies.length / this.itemsPerPage);
+    },
+    paginatedCompanies() {
+      const startIndex = (this.currentPage - 1) * this.itemsPerPage;
+      return this.allCompanies.slice(startIndex, startIndex + this.itemsPerPage);
+    }
+  },
+  async mounted() {
+    const empresaStore = useEmpresaStore();
+    //await empresaStore.fetchEmpresas(); // Llama a la API
+    if (!empresaStore) {
+        console.error('Store no inicializado');
+        return;
+    }
+    await empresaStore.fetchEmpresas();
+    this.allCompanies = empresaStore.empresas; 
+    console.log(this.allCompanies);
+},
+  methods: {
+    scrollToTop() {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    },
+    prevPage() {
+      if (this.currentPage > 1) {
+        this.currentPage--;
+        this.$nextTick(() => this.scrollToTop());
+      }
+    },
+    nextPage() {
+      if (this.currentPage < this.totalPages) {
+        this.currentPage++;
+        this.$nextTick(() => this.scrollToTop());
+      }
+    }
+  }
+};
 </script>
 
 <style scoped></style>
