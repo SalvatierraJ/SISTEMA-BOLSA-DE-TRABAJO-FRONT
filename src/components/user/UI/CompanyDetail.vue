@@ -1,4 +1,3 @@
-<!-- src/pages/companies/C_CompaniesDetail.vue -->
 <template>
   <div>
     <HeroSection 
@@ -7,8 +6,6 @@
       :bannerImage="company.usuario?.multimedia?.length > 0 ? company.usuario.multimedia[0].Nombre : '/default-logo.jpg'"
       class="mb-8"
     />
-
-    <!-- INFORMACIÓN GENERAL -->
     <section class="container mx-auto px-6 py-8">
       <div class="bg-white p-6 rounded-lg shadow-lg">
         <h3 class="text-2xl font-bold text-gray-800 mb-4">
@@ -45,7 +42,6 @@
       </div>
     </section>
 
-    <!-- DESCRIPCIÓN -->
     <section class="container mx-auto px-6 py-8">
       <div class="bg-white p-6 rounded-lg shadow-lg">
         <h3 class="text-2xl font-bold text-gray-800 mb-4">
@@ -61,7 +57,6 @@
       </div>
     </section>
 
-    <!-- PASANTÍAS DISPONIBLES -->
     <section class="container mx-auto px-6 py-8">
       <h3 class="text-2xl font-bold text-red-600 text-center mb-6">
         Trabajos/Pasantias Disponibles
