@@ -252,7 +252,7 @@ async function deleteMultimedia(item) {
                 <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                     <Card v-for="icon in multimedias.multimediaItems.filter(item => item && item.Tipo === 'heroicon')" :key="icon?.Id_Multimedia" class="hover:shadow-lg transition-shadow">
                         <template #header>
-                            <img :src="ruta + icon.Nombre"
+                            <img :src="icon.Nombre"
                                  :alt="'Hero Icon'"
                                  class="w-full h-48 object-cover"
                                  v-if="icon.Nombre" />

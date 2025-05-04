@@ -1,8 +1,13 @@
 <template>
   <div v-if="job">
     <!-- Hero Section -->
-    <HeroSection :title="job.Title" :description="job.Subtitle" bannerType="custom" :bannerImage="job.Image"
-      variant="normal" customClass="mb-8" />
+    <HeroSection 
+      :title="job.Title" 
+      :description="job.Subtitle" 
+      bannerType="custom" 
+      :bannerImage="job.Image"
+      variant="normal" 
+      customClass="mb-8" />
 
     <div class="m-1">
       <section class="container mx-auto px-6 py-12 grid grid-cols-1 md:grid-cols-3 gap-8">
@@ -72,7 +77,6 @@ export default {
 
     const jobStore = useJobStore();
     const job = await jobStore.getJobById(id);
-
     if (!job) {
       console.warn('No se encontró el trabajo con ese ID');
       return;
