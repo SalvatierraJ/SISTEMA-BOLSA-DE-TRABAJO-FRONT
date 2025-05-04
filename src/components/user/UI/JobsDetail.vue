@@ -1,35 +1,48 @@
 <template>
   <div v-if="job">
     <!-- Hero Section -->
-    <HeroSection 
-      :title="job.Title" 
-      :description="job.Subtitle" 
-      bannerType="custom" 
+    <HeroSection
+      :title="job.Title"
+      :description="job.Subtitle"
+      bannerType="custom"
       :bannerImage="job.Image"
-      variant="normal" 
-      customClass="mb-8" />
+      variant="normal"
+      customClass="mb-8"
+    />
 
     <div class="m-1">
-      <section class="container mx-auto px-6 py-12 grid grid-cols-1 md:grid-cols-3 gap-8">
+      <section
+        class="container mx-auto px-6 py-12 grid grid-cols-1 md:grid-cols-3 gap-8"
+      >
         <!-- Contenido Principal -->
         <div class="md:col-span-2 bg-white p-6 rounded-lg shadow-lg">
-          <h3 class="text-2xl font-bold text-gray-800">🎯 Objetivo del Cargo</h3>
+          <h3 class="text-2xl font-bold text-gray-800">
+            🎯 Objetivo del Cargo
+          </h3>
           <p class="text-gray-600 mt-2">{{ job.Description }}</p>
 
           <h3 class="text-2xl font-bold text-gray-800 mt-6">🔹 Requisitos</h3>
           <ul class="list-disc pl-6 text-gray-600">
-            <li v-for="(item, index) in job.requisitos" :key="index">{{ item }}</li>
+            <li v-for="(item, index) in job.requisitos" :key="index">
+              {{ item }}
+            </li>
           </ul>
 
-          <h3 class="text-2xl font-bold text-gray-800 mt-6">🔹 Competencias Clave</h3>
+          <h3 class="text-2xl font-bold text-gray-800 mt-6">
+            🔹 Competencias Clave
+          </h3>
           <ul class="list-disc pl-6 text-gray-600">
-            <li v-for="(item, index) in job.competencias" :key="index">📌 {{ item }}</li>
+            <li v-for="(item, index) in job.competencias" :key="index">
+              📌 {{ item }}
+            </li>
           </ul>
         </div>
 
         <!-- Sidebar -->
         <aside class="bg-white p-6 rounded-lg shadow-lg">
-          <h3 class="text-xl font-bold text-gray-800">📌 Detalles del Trabajo</h3>
+          <h3 class="text-xl font-bold text-gray-800">
+            📌 Detalles del Trabajo
+          </h3>
           <ul class="mt-4 space-y-2 text-gray-600">
             <li><strong>📅 Fecha de publicación:</strong> {{ job.Date }}</li>
             <li><strong>📅 Fecha de caducidad:</strong> {{ job.EndDate }}</li>
@@ -41,13 +54,24 @@
           <h3 class="text-xl font-bold text-gray-800 mt-6">📞 Contacto</h3>
           <ul class="mt-4 space-y-2 text-gray-600">
             <li>📱 <strong>Teléfono:</strong> {{ job.Telefono }}</li>
-            <li>📧 <strong>Correo:</strong>
-              <a :href="'mailto:' + job.Correo" class="text-blue-500 underline">{{ job.Correo }}</a>
+            <li>
+              📧 <strong>Correo:</strong>
+              <a
+                :href="'mailto:' + job.Correo"
+                class="text-blue-500 underline"
+                >{{ job.Correo }}</a
+              >
             </li>
           </ul>
 
-          <h3 class="text-xl font-bold text-gray-800 mt-6">🌍 Redes Sociales</h3>
-          <a :href="job.RedSocial" target="_blank" class="text-blue-500 hover:underline">
+          <h3 class="text-xl font-bold text-gray-800 mt-6">
+            🌍 Redes Sociales
+          </h3>
+          <a
+            :href="job.RedSocial"
+            target="_blank"
+            class="text-blue-500 hover:underline"
+          >
             {{ job.RedSocial }}
           </a>
         </aside>
@@ -55,17 +79,19 @@
     </div>
   </div>
 
-  <div v-else class="text-center text-gray-500 text-lg mt-12">Cargando detalles del trabajo...</div>
+  <div v-else class="text-center text-gray-500 text-lg mt-12">
+    Cargando detalles del trabajo...
+  </div>
 </template>
 
 <script>
-import HeroSection from '@/components/user/UI/HeroSection.vue'
-import useJobStore from '@/stores/jobsStore'
+import HeroSection from "@/components/user/UI/HeroSection.vue";
+import useJobStore from "@/stores/jobsStore";
 
 export default {
-  name: 'JobsDetail',
+  name: "JobsDetail",
   components: {
-    HeroSection
+    HeroSection,
   },
   data() {
     return {
@@ -78,34 +104,53 @@ export default {
     const jobStore = useJobStore();
     const job = await jobStore.getJobById(id);
     if (!job) {
-      console.warn('No se encontró el trabajo con ese ID');
+      console.warn("No se encontró el trabajo con ese ID");
       return;
     }
-
-
     try {
+      const procesarCampo = (campo) => {
+        if (!campo) return [];
+
+        try {
+          let parsed = JSON.parse(campo);
+
+          if (typeof parsed === "string") {
+            parsed = parsed.replace(/^\\"|\\\"$/g, "");
+            return parsed.split(",").map((item) => item.trim());
+          }
+          if (Array.isArray(parsed)) {
+            return parsed;
+          }
+          return [parsed];
+        } catch (e) {
+          if (typeof campo === "string") {
+            return campo.split(",").map((item) => item.trim());
+          }
+          return [campo];
+        }
+      };
+
       this.job = {
         Title: job.Titulo,
-        Subtitle: job.Duracion || 'Duración no especificada',
-        Description: job.Descripcion || 'Sin descripción',
-        requisitos: JSON.parse(job.Requisitos || '[]'),
-        competencias: JSON.parse(job.Competencia || '[]'),
+        Subtitle: job.Duracion || "Duración no especificada",
+        Description: job.Descripcion || "Sin descripción",
+        requisitos: procesarCampo(job.Requisitos),
+        competencias: procesarCampo(job.Competencia),
         Date: new Date(job.Fecha_Inicio).toLocaleDateString(),
         EndDate: new Date(job.Fecha_Fin).toLocaleDateString(),
-        Location: job.Ubicacion || 'No especificada',
-        Tipo: job.Modalidad || 'N/A',
-        Company: job.empresa?.Nombre || 'Empresa no registrada',
-        Telefono: job.empresa?.Contacto || 'No disponible',
-        Correo: job.empresa?.Correo || 'No disponible',
-        RedSocial: job.empresa?.Direccion_Web || '#',
-        Image: job.multimedia?.[0]?.Nombre || '/default.jpg'
+        Location: job.Ubicacion || "No especificada",
+        Tipo: job.Modalidad || "N/A",
+        Company: job.empresa?.Nombre || "Empresa no registrada",
+        Telefono: job.empresa?.Id_Telefono || "No Disponible",
+        Correo: job.empresa?.Correo || "No disponible",
+        RedSocial: job.empresa?.Direccion_Web || "#",
+        Image: job.multimedia?.[0]?.Nombre || "/default.jpg",
       };
     } catch (err) {
-      console.error('Error procesando los datos del trabajo:', err);
+      console.error("Error procesando los datos del trabajo:", err);
     }
-  }
-}
+  },
+};
 </script>
-
 
 <style scoped></style>
