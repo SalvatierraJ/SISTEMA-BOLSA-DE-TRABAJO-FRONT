@@ -1,7 +1,12 @@
 <!-- src/pages/companies/C_CompaniesDetail.vue -->
 <template>
   <div>
-    <HeroSection />
+    <HeroSection 
+      :title="company.Nombre"
+      :subtitle="company.sector?.Nombre || 'Sin sector'"
+      :bannerImage="company.usuario?.multimedia?.length > 0 ? company.usuario.multimedia[0].Nombre : '/default-logo.jpg'"
+      class="mb-8"
+    />
 
     <!-- INFORMACIÓN GENERAL -->
     <section class="container mx-auto px-6 py-8">
