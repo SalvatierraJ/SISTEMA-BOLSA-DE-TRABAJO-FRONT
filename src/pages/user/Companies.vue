@@ -1,17 +1,15 @@
 <template>
   <div class="bg-gray-100 w-full min-h-screen flex flex-col items-center">
     <div class="mb-5 w-full max-w-6xl px-3">
-
-      <SearchBar id="search-bar" />
-
+      <SearchBar @updateFilters="handleFiltersUpdate" />
       <div class="grid grid-cols-1 p-3 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-3 xl:grid-cols-4 gap-6">
         <BusinessCard
           v-for="company in paginatedCompanies"
-          :key="company?.Id_Empresa" :company="company"
+          :key="company?.Id_Empresa"
+          :company="company"
           class="animate-fadeIn"
         />
       </div>
-
       <div class="flex justify-center items-center mt-10 gap-6">
         <button
           @click="prevPage"
@@ -48,20 +46,32 @@
 import SearchBar from '@/components/user/UI/SearchBar.vue';
 import BusinessCard from '@/components/user/UI/BussinessCard.vue';
 import { useEmpresaStore } from '@/stores/companiesStore';
-import { ref, computed, onMounted } from 'vue';
+import { ref, computed, onMounted, watch, nextTick } from 'vue';
 
 const empresaStore = useEmpresaStore();
 const allCompanies = ref([]);
 const itemsPerPage = ref(12);
 const currentPage = ref(1);
+const searchFilters = ref({
+  name: '',
+  sector: '',
+});
+
+const filteredCompanies = computed(() => {
+  return allCompanies.value.filter((company) => {
+    const nameMatch = !searchFilters.value.name || company.Nombre.toLowerCase().includes(searchFilters.value.name.toLowerCase());
+    const sectorMatch = !searchFilters.value.sector || company.Sector === searchFilters.value.sector;
+    return nameMatch && sectorMatch;
+  });
+});
 
 const totalPages = computed(() => {
-  return Math.ceil(allCompanies.value.length / itemsPerPage.value) || 1;
+  return Math.ceil(filteredCompanies.value.length / itemsPerPage.value) || 1;
 });
 
 const paginatedCompanies = computed(() => {
   const startIndex = (currentPage.value - 1) * itemsPerPage.value;
-  return allCompanies.value.slice(startIndex, startIndex + itemsPerPage.value);
+  return filteredCompanies.value.slice(startIndex, startIndex + itemsPerPage.value);
 });
 
 const scrollToTop = () => {
@@ -82,62 +92,13 @@ const nextPage = () => {
   }
 };
 
+const handleFiltersUpdate = (newFilters) => {
+  searchFilters.value = newFilters;
+  currentPage.value = 1; 
+};
+
 onMounted(async () => {
   await empresaStore.fetchEmpresas();
   allCompanies.value = empresaStore.empresas;
 });
-
-export default {
-  name: 'Companies',
-  components: {
-    SearchBar,
-    BusinessCard
-  },
-  data() {
-    return {
-      allCompanies: [],
-      itemsPerPage: 12,
-      currentPage: 1
-    };
-  },
-  computed: {
-    totalPages() {
-      return Math.ceil(this.allCompanies.length / this.itemsPerPage);
-    },
-    paginatedCompanies() {
-      const startIndex = (this.currentPage - 1) * this.itemsPerPage;
-      return this.allCompanies.slice(startIndex, startIndex + this.itemsPerPage);
-    }
-  },
-  async mounted() {
-    const empresaStore = useEmpresaStore();
-    //await empresaStore.fetchEmpresas(); // Llama a la API
-    if (!empresaStore) {
-        console.error('Store no inicializado');
-        return;
-    }
-    await empresaStore.fetchEmpresas();
-    this.allCompanies = empresaStore.empresas; 
-    console.log(this.allCompanies);
-},
-  methods: {
-    scrollToTop() {
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    },
-    prevPage() {
-      if (this.currentPage > 1) {
-        this.currentPage--;
-        this.$nextTick(() => this.scrollToTop());
-      }
-    },
-    nextPage() {
-      if (this.currentPage < this.totalPages) {
-        this.currentPage++;
-        this.$nextTick(() => this.scrollToTop());
-      }
-    }
-  }
-};
 </script>
-
-<style scoped></style>
