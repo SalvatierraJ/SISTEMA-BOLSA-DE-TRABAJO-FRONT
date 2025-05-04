@@ -71,10 +71,15 @@ export default {
   },
   async mounted() {
     const empresaStore = useEmpresaStore();
-    await empresaStore.fetchEmpresas(); // Llama a la API
+    //await empresaStore.fetchEmpresas(); // Llama a la API
+    if (!empresaStore) {
+        console.error('Store no inicializado');
+        return;
+    }
+    await empresaStore.fetchEmpresas();
     this.allCompanies = empresaStore.empresas; 
     console.log(this.allCompanies);
-  },
+},
   methods: {
     scrollToTop() {
       window.scrollTo({ top: 0, behavior: "smooth" });

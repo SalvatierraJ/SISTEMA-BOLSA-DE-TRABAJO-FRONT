@@ -6,18 +6,35 @@
     <!-- INFORMACIÓN GENERAL -->
     <section class="container mx-auto px-6 py-8">
       <div class="bg-white p-6 rounded-lg shadow-lg">
-        <h3 class="text-2xl font-bold text-gray-800 mb-4">📌 Información General</h3>
+        <h3 class="text-2xl font-bold text-gray-800 mb-4">
+          📌 Información General
+        </h3>
         <div class="grid md:grid-cols-2 gap-6">
           <div>
-            <p class="text-gray-700"><strong>📍 Dirección:</strong> {{ company.address }}</p>
-            <p class="text-gray-700"><strong>📞 Teléfono:</strong> {{ company.phone }}</p>
-            <p class="text-gray-700"><strong>📧 Correo:</strong> {{ company.mail }}</p>
-            <p class="text-gray-700"><strong>🌍 Sitio Web:</strong> {{ company.website }}</p>
+            <p class="text-gray-700">
+              <strong>📍 Dirección:</strong> {{ company.address }}
+            </p>
+            <p class="text-gray-700">
+              <strong>📞 Teléfono:</strong> {{ company.phone }}
+            </p>
+            <p class="text-gray-700">
+              <strong>📧 Correo:</strong> {{ company.mail }}
+            </p>
+            <p class="text-gray-700">
+              <strong>🌍 Sitio Web:</strong> {{ company.website }}
+            </p>
           </div>
           <div>
-            <p class="text-gray-700"><strong>🏭 Industria Primaria:</strong> {{ company.primaryIndustry }}</p>
-            <p class="text-gray-700"><strong>📢 Empleos Abiertos:</strong> {{ company.openJobs }}</p>
-            <p class="text-gray-700"><strong>🔗 Redes Sociales:</strong> {{ company.socialNetworks }}</p>
+            <p class="text-gray-700">
+              <strong>🏭 Industria Primaria:</strong>
+              {{ company.primaryIndustry }}
+            </p>
+            <p class="text-gray-700">
+              <strong>📢 Empleos Abiertos:</strong> {{ company.openJobs }}
+            </p>
+            <p class="text-gray-700">
+              <strong>🔗 Redes Sociales:</strong> {{ company.socialNetworks }}
+            </p>
           </div>
         </div>
       </div>
@@ -26,38 +43,51 @@
     <!-- DESCRIPCIÓN -->
     <section class="container mx-auto px-6 py-8">
       <div class="bg-white p-6 rounded-lg shadow-lg">
-        <h3 class="text-2xl font-bold text-gray-800 mb-4">📝 Acerca de la Empresa</h3>
+        <h3 class="text-2xl font-bold text-gray-800 mb-4">
+          📝 Acerca de la Empresa
+        </h3>
         <p class="text-gray-600 leading-relaxed">{{ company.description_1 }}</p>
-        <p class="text-gray-600 leading-relaxed mt-4">{{ company.description_2 }}</p>
-        <p class="text-gray-600 leading-relaxed mt-4">{{ company.description_3 }}</p>
+        <p class="text-gray-600 leading-relaxed mt-4">
+          {{ company.description_2 }}
+        </p>
+        <p class="text-gray-600 leading-relaxed mt-4">
+          {{ company.description_3 }}
+        </p>
       </div>
     </section>
 
     <!-- PASANTÍAS DISPONIBLES -->
     <section class="container mx-auto px-6 py-8">
-      <h3 class="text-2xl font-bold text-red-600 text-center mb-6">Trabajos/Pasantias Disponibles</h3>
+      <h3 class="text-2xl font-bold text-red-600 text-center mb-6">
+        Trabajos/Pasantias Disponibles
+      </h3>
       <div class="grid md:grid-cols-3 gap-8">
-        <JobsCard v-for="job in paginatedCompanies" :key="job.Id_Trabajo" :job="job" class="animate-fadeIn" />
+        <JobsCard
+          v-for="job in paginatedCompanies"
+          :key="job.Id_Trabajo"
+          :job="job"
+          class="animate-fadeIn"
+        />
       </div>
     </section>
   </div>
 </template>
 
 <script>
-import HeroSection from '../UI/HeroSection.vue';
+import HeroSection from "../UI/HeroSection.vue";
 import JobsCard from "@/components/user/UI/JobsCard.vue";
-import { useEmpresaStore } from '@/stores/companiesStore';
+import { useEmpresaStore } from "@/stores/companiesStore";
 
 export default {
-  name: 'CompaniesDetail',
+  name: "CompaniesDetail",
   components: {
     HeroSection,
-    JobsCard
+    JobsCard,
   },
   data() {
     return {
       company: {},
-      paginatedCompanies: [] // Aquí podrías cargar trabajos reales si los conectás también
+      paginatedCompanies: [],
     };
   },
   async mounted() {
@@ -68,23 +98,23 @@ export default {
     if (empresa) {
       this.company = {
         address: empresa.Direccion,
-        phone: empresa.Contacto || 'No disponible',
+        phone: empresa.Contacto || "No disponible",
         mail: empresa.Correo,
-        website: empresa.Direccion_Web || '-',
-        primaryIndustry: empresa.sector?.Nombre || 'Sin sector',
+        website: empresa.Direccion_Web || "-",
+        primaryIndustry: empresa.sector?.Nombre || "Sin sector",
         openJobs: empresa.trabajos?.length || 0,
-        socialNetworks: empresa.Redes || 'No disponible',
-        description_1: empresa.Descripcion || '',
-        description_2: empresa.Mision || '',
-        description_3: empresa.Vision || ''
+        socialNetworks: empresa.Redes_Sociales || "No disponible",
+        description_1: empresa.Descripcion || "No hay descripción disponible",
+        description_2: empresa.Mision || "",
+        description_3: empresa.Vision || "",
       };
 
       this.paginatedCompanies = (empresa.trabajos || [])
-        .filter(job => job.Estado === 'Activo')
-        .map(job => ({
+        .filter((job) => job.Estado === "Activo")
+        .map((job) => ({
           ...job,
           Requisitos: parseJSONString(job.Requisitos),
-          Competencia: parseJSONString(job.Competencia)
+          Competencia: parseJSONString(job.Competencia),
         }));
 
       function parseJSONString(json) {
@@ -92,15 +122,19 @@ export default {
           const parsed = JSON.parse(json);
           return Array.isArray(parsed) ? parsed : [parsed];
         } catch {
-          return [json]; 
+          return [json];
         }
       }
-
+      function getLogo(empresa) {
+        if (empresa?.usuario?.multimedia?.length) {
+          return empresa.usuario.multimedia[0].Nombre;
+        }
+        return "https://via.placeholder.com/64";
+      }
     }
-  }
+  },
 };
 </script>
-
 
 <style scoped>
 .content-container {
