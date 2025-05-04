@@ -1,45 +1,66 @@
 <template>
   <div>
     <div class="bg-gray-100 w-full min-h-screen flex flex-col items-center">
-      <HeroSection title="Pasantías Disponibles"
+      <HeroSection
+        title="Pasantías Disponibles"
         description="Explora las oportunidades de pasantías con empresas líderes."
-        bannerImage="/banners/pasantia-principal.jpg" variant="normal" />
+        bannerImage="/banners/pasantia-principal.jpg"
+        variant="normal"
+      />
       <div class="mb-5 w-full max-w-6xl px-4">
         <div class="mb-6 flex justify-between">
-          <!-- Filtros -->
           <div class="flex space-x-5 mt-5 md:mx-3">
-            <select v-model="categoria"
-              class="p-2 border border-gray-300 rounded-lg :hover:bg-gray-200 :hover:border-gray-400 in-focus:border-gray-400">
-              <option value="">Todas las Categorías</option>
-              <option value="Tecnología">Tecnología</option>
-              <option value="Marketing">Marketing</option>
-              <option value="Administración">Administración</option>
+            <select
+              v-model="selectedSector"
+              class="sector-filter w-64 p-2 border border-gray-300 rounded-lg :hover:bg-gray-200 :hover:border-gray-400 in-focus:border-gray-400"
+            >
+              <option value="">Todos los Sectores</option>
+              <option v-for="sector in allSectors" :key="sector.Id_Sector" :value="sector.Nombre">
+                {{ sector.Nombre }}
+              </option>
             </select>
-            <select v-model="empresa"
-              class="p-2 border border-gray-300 rounded-lg :hover:bg-gray-200 :hover:border-gray-400 in-focus:border-gray-400">
-              <option value="">Todas las Empresas</option>
-              <option value="Google">Google</option>
-              <option value="Microsoft">Microsoft</option>
-              <option value="Facebook">Facebook</option>
-            </select>
+            <AutoComplete
+              v-model="selectedCompany"
+              :suggestions="filteredCompanies"
+              @complete="searchCompanies"
+              field="Nombre"
+              optionLabel="Nombre"
+              placeholder="Buscar Empresa..."
+              class="w-64 rounded-lg :hover:bg-gray-200 :hover:border-gray-400 in-focus:border-gray-400"
+            >
+              <template #item="slotProps">
+                <div>{{ slotProps.item.Nombre }}</div>
+              </template>
+            </AutoComplete>
           </div>
         </div>
         <div>
           <p class="text-left mb-4 mt-4 px-4 text-lg font-normal">
-            Existen  {{ allInterships.length }}  pasantías disponibles:
+            Existen {{ filteredInternships.length }} pasantías disponibles:
           </p>
           <div class="grid md:grid-cols-3 gap-8 p-4 overflow-hidden">
-            <JobsCard v-for="internship in paginatedCompanies" :key="internship.Id_Trabajo" :job="internship"
-              class="animate-fadeIn" />
+            <JobsCard
+              v-for="internship in paginatedInternships"
+              :key="internship.Id_Trabajo"
+              :job="internship"
+              class="animate-fadeIn"
+            />
           </div>
         </div>
 
-        <!-- Controles de paginación -->
         <div class="flex justify-center items-center mt-10 gap-6">
-          <button @click="prevPage" :disabled="currentPage === 1"
-            class="flex items-center gap-2 px-6 py-2 bg-[#cf152d] text-white rounded-full shadow-md hover:bg-[#cf152d] transition disabled:bg-[#cf152d] disabled:cursor-not-allowed disabled:shadow-none">
-            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24"
-              stroke="currentColor">
+          <button
+            @click="prevPage"
+            :disabled="currentPage === 1"
+            class="flex items-center gap-2 px-6 py-2 bg-[#cf152d] text-white rounded-full shadow-md hover:bg-[#cf152d] transition disabled:bg-gray-300 disabled:cursor-not-allowed disabled:shadow-none"
+          >
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              class="h-5 w-5"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+            >
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
             </svg>
             Anterior
@@ -49,73 +70,109 @@
             Página {{ currentPage }} de {{ totalPages }}
           </div>
 
-          <button @click="nextPage" :disabled="currentPage === totalPages"
-            class="flex items-center gap-2 px-6 py-2 bg-[#cf152d] text-white rounded-full shadow-md hover:bg-[#cf152d] transition disabled:bg-gray-300 disabled:cursor-not-allowed disabled:shadow-none">
+          <button
+            @click="nextPage"
+            :disabled="currentPage === totalPages"
+            class="flex items-center gap-2 px-6 py-2 bg-[#cf152d] text-white rounded-full shadow-md hover:bg-[#cf152d] transition disabled:bg-gray-300 disabled:cursor-not-allowed disabled:shadow-none"
+          >
             Siguiente
-            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24"
-              stroke="currentColor">
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              class="h-5 w-5"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+            >
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
             </svg>
           </button>
         </div>
-        <!--  -->
-      </div>
+        </div>
     </div>
   </div>
 </template>
 
-<script>
+<script setup>
 import HeroSection from "@/components/user/UI/HeroSection.vue";
-import useJobStore from "@/stores/jobsStore";
 import JobsCard from "@/components/user/UI/JobsCard.vue";
-export default {
-  name: "Internships",
-  components: {
-    HeroSection,
-    JobsCard
-  },
-  data() {
-    return {
-      allInterships: [],
-      itemsPerPage: 10, 
-      currentPage: 1,
-      categoria: '', 
-      empresa: ''
-    };
-  },
-  computed: {
-    totalPages() {
-      return Math.ceil(this.allInterships.length / this.itemsPerPage);
-    },
-    paginatedCompanies() {
-      const startIndex = (this.currentPage - 1) * this.itemsPerPage;
-      return this.allInterships.slice(startIndex, startIndex + this.itemsPerPage);
-    }
-  },
-  mounted() {
-    const jobStore = useJobStore();
-    jobStore.getPasantias().then(() => {
-      this.allInterships = jobStore.jobs;
-    });
-  },
-  methods: {
-    scrollToTop() {
-      window.scrollTo({ top: 0, behavior: "smooth" }); // Asegura que suba completamente
-    },
-    prevPage() {
-      if (this.currentPage > 1) {
-        this.currentPage--;
-        this.$nextTick(() => this.scrollToTop()); // Espera a que Vue actualice el DOM antes de hacer scroll
-      }
-    },
-    nextPage() {
-      if (this.currentPage < this.totalPages) {
-        this.currentPage++;
-        this.$nextTick(() => this.scrollToTop()); // Asegura que el scroll se haga después del cambio de página
-      }
-    }
+import useJobStore from "@/stores/jobsStore";
+import { ref, computed, onMounted, watch } from 'vue';
+import { useEmpresaStore } from '@/stores/companiesStore';
+import AutoComplete from 'primevue/autocomplete';
+
+const jobStore = useJobStore();
+const empresaStore = useEmpresaStore();
+const allInternships = ref([]);
+const filteredCompanies = ref([]);
+const selectedCompany = ref(null);
+const allSectors = ref([]);
+const selectedSector = ref('');
+const itemsPerPage = ref(10);
+const currentPage = ref(1);
+const categoria = ref(''); // Puedes agregar filtro por categoría si lo necesitas
+
+const filteredInternships = computed(() => {
+  return allInternships.value.filter((internship) => {
+    const categoryMatch = !categoria.value || internship.categoria === categoria.value;
+    const companyMatch = !selectedCompany.value || internship.empresa?.Nombre === selectedCompany.value?.Nombre;
+    const sectorMatch = !selectedSector.value || internship.sector === selectedSector.value;
+    return categoryMatch && companyMatch && sectorMatch;
+  });
+});
+
+const totalPages = computed(() => Math.ceil(filteredInternships.value.length / itemsPerPage.value));
+const paginatedInternships = computed(() => {
+  const startIndex = (currentPage.value - 1) * itemsPerPage.value;
+  return filteredInternships.value.slice(startIndex, startIndex + itemsPerPage.value);
+});
+
+onMounted(async () => {
+  await jobStore.getPasantias();
+  allInternships.value = jobStore.jobs;
+  await empresaStore.fetchEmpresas();
+  await empresaStore.fetchSector();
+  allSectors.value = empresaStore.sector;
+});
+
+const scrollToTop = () => {
+  window.scrollTo({ top: 0, behavior: "smooth" });
+};
+
+const prevPage = () => {
+  if (currentPage.value > 1) {
+    currentPage.value--;
+    scrollToTop();
   }
 };
+
+const nextPage = () => {
+  if (currentPage.value < totalPages.value) {
+    currentPage.value++;
+    scrollToTop();
+  }
+};
+
+const searchCompanies = (event) => {
+  filteredCompanies.value = empresaStore.empresas.filter((company) =>
+    company.Nombre.toLowerCase().includes(event.query.toLowerCase())
+  );
+};
+
+watch([categoria, selectedCompany, selectedSector], () => {
+  currentPage.value = 1;
+});
 </script>
 
-<style scoped></style>
+<style scoped>
+select.sector-filter {
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  appearance: none;
+  background-color: white;
+  background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
+  background-repeat: no-repeat;
+  background-position: right 0.75rem center;
+  background-size: 16px 12px;
+  padding-right: 2.5rem !important; /* Ajusta según sea necesario */
+}
+</style>

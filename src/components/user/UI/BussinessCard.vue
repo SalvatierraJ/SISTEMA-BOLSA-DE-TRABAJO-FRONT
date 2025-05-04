@@ -7,7 +7,7 @@
       <div class="flex flex-col items-center">
         <div class="w-full h-40">
           <img
-            :src="company.usuario.multimedia[0].Nombre || '/default-logo.jpg'"
+            :src="company.usuario?.multimedia?.length > 0 ? company.usuario.multimedia[0].Nombre : '/default-logo.jpg'"
             alt="Logo de la empresa"
             class="w-full h-full object-cover rounded-xl"
           />
