@@ -69,19 +69,6 @@ const setupVideoPoster = (videoElement, videoUrl) => {
   }
 };
 
-const selectedVideo = ref(null)
-const showModal = ref(false)
-
-const openVideoModal = (video) => {
-  selectedVideo.value = video
-  showModal.value = true
-}
-
-const closeModal = () => {
-  showModal.value = false
-  selectedVideo.value = null
-}
-
 const responsiveOptions = ref([
   {
     breakpoint: '1024px',

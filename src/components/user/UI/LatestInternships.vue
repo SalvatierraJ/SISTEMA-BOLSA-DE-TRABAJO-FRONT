@@ -16,7 +16,7 @@
           <div class="internship-card">
             <div class="card-image">
               <img 
-                :src="slotProps.data.Empresa.Logo || 'https://picsum.photos/800/400?random=' + slotProps.data.Id" 
+                :src="slotProps.data.multimedia[0].Nombre || 'https://picsum.photos/800/400?random=' + slotProps.data.Id" 
                 :alt="slotProps.data.Titulo"
                 class="image"
               />
@@ -28,7 +28,7 @@
               <h3>{{ slotProps.data.Titulo }}</h3>
               <p class="company">
                 <i class="pi pi-building"></i>
-                {{ slotProps.data.Empresa.Nombre }}
+                {{ slotProps.data.empresa.Nombre }}
               </p>
               <p class="description">{{ slotProps.data.Descripcion }}</p>
               <div class="card-footer">
@@ -94,15 +94,16 @@ const responsiveOptions = ref([
 
 const fetchInternships = async () => {
   try {
-    const response = await internshipStore.fetchInternships();
-    internships.value = response.slice(0, 5);
+    await internshipStore.fetchInternships();
+    internships.value = internshipStore.internships.slice(0, 5);
   } catch (error) {
     console.error("Error fetching internships:", error);
   }
 };
 
-const viewDetails = (internship) => {
-  router.push(`/internships/${internship.Id}`);
+
+const viewDetails = (job) => {
+  router.push(`/jobs/${job.Id_Trabajo}`);
 };
 
 onMounted(() => {

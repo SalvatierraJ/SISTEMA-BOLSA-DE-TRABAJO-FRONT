@@ -23,5 +23,8 @@ export default {
   },
   getById(id) {
     return api.get(`/job/${id}`);
+  },
+  getLastJobs(){
+    return api.get("/lastJobs");
   }
 };

@@ -1,5 +1,5 @@
 import { defineStore } from "pinia";
-import api from "@/services/api";
+import jobs from '@/services/jobs.js';
 
 const mockInternships = [
   {
@@ -92,8 +92,8 @@ export const useInternshipStore = defineStore("internship", {
       this.error = null;
       
       try {
-        const response = await api.get("/pasantias");
-        this.internships = response.data;
+        const response = await jobs.getLastJobs();
+        this.internships = response.data.jobs;
         return response.data;
       } catch (error) {
         console.warn("Usando datos de ejemplo debido a error en la API:", error);

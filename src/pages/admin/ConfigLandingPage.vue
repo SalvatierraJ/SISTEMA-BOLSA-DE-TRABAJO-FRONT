@@ -4,7 +4,6 @@ import { useToast } from 'primevue/usetoast';
 import { useMultimediaStore } from '@/stores/MultimediaStore';
 
 const toast = useToast();
-const ruta = 'http://sistema-bolsa-de-trabajo-backend.test/'; // Pruebas
 const loading = ref(false);
 const activeTab = ref(0);
 const multimedias = useMultimediaStore();
@@ -165,7 +164,7 @@ async function changeStatus(item) {
 function editMultimedia(item) {
     editingMultimedia.value = { ...item };
     if (item.Tipo === 'heroicon' && item.Nombre) {
-        editingMultimedia.value.NombrePreview = ruta + item.Nombre;
+        editingMultimedia.value.NombrePreview = item.Nombre;
     }
     editDialog.value = true;
 }
@@ -331,7 +330,7 @@ async function deleteMultimedia(item) {
                         <template #header>
                             <div class="relative w-full h-48 bg-gray-100 rounded-t-lg overflow-hidden">
                                 <video v-if="video.Nombre" 
-                                       :src="ruta + video.Nombre" 
+                                       :src="video.Nombre" 
                                        class="w-full h-full object-cover"
                                        preload="metadata">
                                 </video>
