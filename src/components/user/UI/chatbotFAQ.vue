@@ -75,7 +75,7 @@ const sendMessage = async () => {
   isThinking.value = true
 
   try {
-    const res = await fetch(apiUrl+'/chatbot', 
+    const res = await fetch(`${apiUrl}chatbot`, 
     {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
