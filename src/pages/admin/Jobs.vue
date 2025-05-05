@@ -94,7 +94,7 @@ function editProduct(job) {
         estado: job.Estado,
         trabajo: job.Id_Trabajo,
         image: job.Nombre_Imagen || job.Imagen || null,
-        imagenId: job.Id_Imagen || job.Id_Multimedia || null
+        imagenId: job.Id_Imagen || job.Id_Multimedia || null,
     };
     console.log('Datos del producto después de editar:', product.value); // Para debug
     submitted.value = false;
@@ -184,22 +184,21 @@ function saveProduct() {
         }
     } else {  // Si estamos editando un trabajo existente
         submitted.value = true;
-        const Trabajo = new FormData();
-        Trabajo.append('Titulo', product.value.titulo);
-        Trabajo.append('Descripcion', product.value.descripcion);
-        Trabajo.append('Requisitos', product.value.requisitos);
-        Trabajo.append('Competencia', product.value.competencia);
-        Trabajo.append('Ubicacion', product.value.ubicacion);
-        Trabajo.append('Modalidad', product.value.modalidad);
-        Trabajo.append('Salario', product.value.salario);
-        Trabajo.append('Fecha_Inicio', new Date(product.value.fecha_inicio).toISOString());
-        Trabajo.append('Fecha_Fin', product.value.fecha_fin ? new Date(product.value.fecha_fin).toISOString() : null);
-        Trabajo.append('Duracion', product.value.duracion);
-        Trabajo.append('Estado', product.value.estado);
-        Trabajo.append('Tipo_Trabajo', product.value.tipo);
-        Trabajo.append('Id_Empresa', product.value.empresa);
-        if (imageBack.value) {
-            Trabajo.append('imagenes[]', imageBack.value);
+        const Trabajo  = {
+            'Titulo': product.value.titulo,
+            'Descripcion': product.value.descripcion,
+            'Requisitos': product.value.requisitos,
+            'Competencia': product.value.competencia,
+            'Ubicacion': product.value.ubicacion,
+            'Modalidad': product.value.modalidad,
+            'Salario': product.value.salario,
+            'Fecha_Inicio': new Date(product.value.fecha_inicio).toISOString(),
+            'Fecha_Final': product.value.fecha_fin ? new Date(product.value.fecha_fin).toISOString() : null,
+            'Duracion': product.value.duracion,
+            'Estado': product.value.estado,
+            'Tipo': product.value.tipo.toString(),
+            'Id_Empresa': product.value.empresa,
+            'imagenes[]': imageBack.value ? imageBack.value : null,
         }
 
         try {
@@ -288,11 +287,11 @@ async function deleteImage() {
         trabajo: product.value.trabajo
     });
 
+    console.log ('Imagen eliminada del servidor:', product.value.imagenId);
+
     if (product.value.image && product.value.imagenId) {
         try {
-            // Primero eliminamos la imagen del servidor
             await multimediaStore.deleteMultimediaItem(product.value.imagenId);
-            
             // Luego actualizamos el trabajo para remover la referencia a la imagen
             const trabajoActualizado = {
                 ...product.value,
@@ -530,8 +529,7 @@ async function deleteImage() {
                                             <div class="flex flex-col items-center gap-2">
                                                 <span class="text-white text-sm">Click para ampliar</span>
                                                 <Button icon="pi pi-trash" severity="danger" rounded 
-                                                    @click.stop="deleteImage" 
-                                                    class="p-2 hover:bg-red-600 transition-colors duration-200" />
+                                                      @click="deleteImage" class="p-2 hover:bg-red-600 transition-colors duration-200" />                                                     
                                             </div>
                                         </div>
                                     </div>

@@ -15,13 +15,13 @@ export default {
   updatejob(id, data) {
     return api.put(`/job/${id}`, data, { method: "put" });
   },
-  jobInterships(){
+  jobInterships() {
     return api.get(`/jobs/${0}/type`);
   },
-  getJobs(){
+  getJobs() {
     return api.get(`/jobs/${1}/type`);
   },
   getById(id) {
     return api.get(`/job/${id}`);
-  }
+  },
 };
