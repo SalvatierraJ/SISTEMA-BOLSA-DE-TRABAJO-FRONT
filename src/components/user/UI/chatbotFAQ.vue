@@ -48,7 +48,7 @@
 
 <script setup>
 import { ref, nextTick } from 'vue'
-
+const apiUrl = import.meta.env.VITE_API_URL;
 const isOpen = ref(false)
 const input = ref('')
 const messages = ref([])
@@ -75,7 +75,8 @@ const sendMessage = async () => {
   isThinking.value = true
 
   try {
-    const res = await fetch('http://sistema-bolsa-de-trabajo-backend.test/api/chatbot', {
+    const res = await fetch(apiUrl+'/chatbot', 
+    {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({

@@ -1,7 +1,7 @@
 <script setup>
 import { useRoute } from 'vue-router';
 import { onMounted, watch } from 'vue';
-import ChatbotFAQ from '@/components/user/UI/ChatbotFAQ.vue';
+import ChatbotFAQ from '@/components/user/UI/chatbotFAQ.vue';
 const route = useRoute();
 
 watch(
