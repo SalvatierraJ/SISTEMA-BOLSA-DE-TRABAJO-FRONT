@@ -1,9 +1,13 @@
 <template>
   <div>
-    <HeroSection 
+    <HeroSection
       :title="company.Nombre"
       :subtitle="company.sector?.Nombre || 'Sin sector'"
-      :bannerImage="company.usuario?.multimedia?.length > 0 ? company.usuario.multimedia[0].Nombre : '/default-logo.jpg'"
+      :bannerImage="
+        company.usuario?.multimedia?.length > 0
+          ? company.usuario.multimedia[0].Nombre
+          : '/default-logo.jpg'
+      "
       class="mb-8"
     />
     <section class="container mx-auto px-6 py-8">
@@ -17,7 +21,11 @@
               <strong>📍 Dirección:</strong> {{ company.address }}
             </p>
             <p class="text-gray-700">
-              <strong>📞 Teléfono:</strong> {{ company.phone }}
+              <strong>📞 Teléfono:</strong>
+              <span v-if="company.telefonos && company.telefonos.length">
+                {{ company.telefonos.map(tel => tel.numero).join(', ') }}
+              </span>
+              <span v-else>No disponible</span>
             </p>
             <p class="text-gray-700">
               <strong>📧 Correo:</strong> {{ company.mail }}
@@ -98,7 +106,7 @@ export default {
     if (empresa) {
       this.company = {
         address: empresa.Direccion,
-        phone: empresa.Contacto || "No disponible",
+        telefonos: empresa.telefonos || [], // Modificado para manejar el array de teléfonos
         mail: empresa.Correo,
         website: empresa.Direccion_Web || "-",
         primaryIndustry: empresa.sector?.Nombre || "Sin sector",

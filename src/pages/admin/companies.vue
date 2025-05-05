@@ -552,6 +552,29 @@ function toggleCompanyStatus(emp) {
 
             <div>
               <label class="block text-sm font-medium text-gray-700 mb-1"
+                >Descripción</label
+              >
+              <Textarea
+                v-model="empresa.Descripcion"
+                rows="4"
+                class="w-full"
+                placeholder="Ingrese una descripción de la empresa"
+              />
+            </div>
+
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-1"
+                >Redes Sociales</label
+              >
+              <InputText
+                v-model="empresa.Redes_Sociales"
+                class="w-full"
+                placeholder="Enlaces a redes sociales (Facebook, Twitter, LinkedIn, etc.)"
+              />
+            </div>
+
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-1"
                 >Sector</label
               >
               <AutoComplete
