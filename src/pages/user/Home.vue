@@ -20,11 +20,12 @@ onMounted(async () => {
     await multimediaStore.fetchVideos();
     
     // Cargar hero icon
-    const activeHero = multimediaStore.multimediaItems.find(item => item.Tipo === 'heroicon' && item.Estado === 'Activo');
+    const activeHero = multimediaStore.multimediaItems.filter(item => item.Estado == "Activo" && item.Tipo === 'heroicon');
+    
     if (activeHero) {
-      activeHeroImage.value = activeHero.Url;
+      activeHeroImage.value = activeHero.map(item => item.Nombre);
     }
-
+    
     // Cargar videos
     const activeVideos = multimediaStore.multimediaItems.filter(item => item.Tipo === 'Video' && item.Estado === 'Activo');
     
@@ -109,6 +110,7 @@ const responsiveOptions = ref([
       buttonLink="/internships"
       buttonText="Ver Pasantías Disponibles" 
       variant="fullscreen" 
+      :bannerImage="activeHeroImage"
     />
 
 

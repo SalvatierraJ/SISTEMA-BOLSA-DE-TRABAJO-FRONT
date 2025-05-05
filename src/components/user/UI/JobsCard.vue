@@ -47,8 +47,7 @@ export default {
           : this.job.Requisitos || "Ninguno",
         empresa: this.job.empresa?.Nombre || "Empresa no especificada",
         image:
-          this.job.multimedia?.[0]?.Nombre ||
-          "/default-image.jpg"
+          this.job.multimedia?.[0]?.Nombre || "/default-image.jpg"
       };
     },
   },

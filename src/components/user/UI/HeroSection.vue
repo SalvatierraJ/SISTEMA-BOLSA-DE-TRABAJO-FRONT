@@ -43,23 +43,6 @@ const props = defineProps({
   }
 })
 
-const multimediaStore = useMultimediaStore()
-const activeHeroImage = ref('')
-
-onMounted(async () => {
-  try {
-    await multimediaStore.fetchHeroIcons()
-    const activeHero = multimediaStore.multimediaItems.find(item => item.Tipo === 'heroicon' && item.Estado === 'Activo')
-    if (activeHero) {
-      activeHeroImage.value = `http://sistema-bolsa-de-trabajo-backend.test/${activeHero.Nombre}`
-    } else {
-      activeHeroImage.value = props.bannerImage
-    }
-  } catch (error) {
-    console.error('Error al cargar la imagen del hero:', error)
-    activeHeroImage.value = props.bannerImage
-  }
-})
 </script>
 <template>
   <div :class="[
@@ -68,7 +51,7 @@ onMounted(async () => {
     customClass
   ]">
     <!-- Imagen de fondo -->
-    <img v-if="bannerType === 'custom'" :src="activeHeroImage" :alt="title" :class="[
+    <img v-if="bannerType === 'custom'" :src="bannerImage" :alt="title" :class="[
       'w-full h-full object-cover',
       variant === 'fullscreen' ? '' : 'brightness-75'
     ]" />

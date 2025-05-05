@@ -48,6 +48,25 @@ export const useMultimediaStore = defineStore('multimedia', {
             }
         },
 
+        async fetchMultimediaByType(tipo) {
+            this.loading = true;
+            this.error = null;
+            try {
+                const response = await multimediaService.getMultimediaByType(tipo);
+                if (response && response.data && response.data.multimedia) {
+                    this.multimediaItems = this.multimediaItems.concat(response.data.multimedia.filter(item => item.Tipo === tipo));
+                } else {
+                    console.warn('La respuesta de fetchMultimediaByType no tiene la estructura esperada:', response);
+                    this.error = 'Error al cargar multimedia por tipo: estructura de respuesta inesperada';
+                }
+            } catch (error) {
+                this.error = error;
+                console.error('Error al cargar multimedia por tipo:', error);
+            } finally {
+                this.loading = false;
+            }
+        },
+        
         async addMultimedia(data) {
             try {
                 const response = await multimediaService.createMultimedia(data);
