@@ -13,7 +13,10 @@ export default {
     return api.delete(`/job/${id}`);
   },
   updatejob(id, data) {
-    return api.put(`/job/${id}`, data, { method: "put" });
+    return api.put(`/job/${id}`, data, {
+      method: "put",
+      "Content-Type": "multipart/form-data",
+    });
   },
   jobInterships() {
     return api.get(`/jobs/${0}/type`);

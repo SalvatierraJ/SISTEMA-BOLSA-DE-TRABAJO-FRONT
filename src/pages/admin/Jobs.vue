@@ -19,14 +19,15 @@ import Select from 'primevue/select';
 import { useEmpresaStore } from "@/stores/companiesStore";
 import jobStore from "@/stores/jobsStore";
 import { useMultimediaStore } from '@/stores/MultimediaStore';
-
+import { useConfirm } from "primevue/useconfirm";
+        
 // API calls
 onBeforeMount(async () => {
     await companys.fetchEmpresas();
     await jobstate.fetchJobs();
     console.log(jobstate.jobs); 
 });
-
+const loading = ref(false);
 const toast = useToast();
 const dt = ref();
 const productDialog = ref(false);
@@ -54,14 +55,18 @@ const imageBack = ref({});
 const companys = useEmpresaStore();
 const jobstate = jobStore();
 const submitted = ref(false);
-const activeStep = ref('1');
+const activeStep = ref('1');    
 const editar = ref(true);
 const imagePreviewDialog = ref(false);
 const previewImageUrl = ref('');
 const multimediaStore = useMultimediaStore();
+const confirm = useConfirm();
 
 // Estado de tipo de trabajo (interno/externo)
-const Tipo = [{ id: 0, tipo: 'Pasantia' }, { id: 1, tipo: 'Trabajo' }];
+const Tipo = [
+  { id: 'pasantia', tipo: 'Pasantía' },
+  { id: 'trabajo', tipo: 'Trabajo' }
+];
  
 // Funciones de formato y lógica
 function formatCurrency(value) {
@@ -69,6 +74,7 @@ function formatCurrency(value) {
 }
 
 function openNew() {
+    editar.value = true;
     product.value = {};
     submitted.value = false;
     productDialog.value = true;
@@ -77,7 +83,9 @@ function openNew() {
 }
 function editProduct(job) {
     editar.value = false;
-    console.log('Datos del trabajo recibidos:', job); // Para debug
+const tipo = job.Tipo_Trabajo === 'trabajo' || job.Tipo_Trabajo === 'pasantia'
+    ? job.Tipo_Trabajo
+    : 'trabajo'; // valor por defecto
     product.value = {
         titulo: job.Titulo,
         descripcion: job.Descripcion,
@@ -89,17 +97,19 @@ function editProduct(job) {
         fecha_inicio: new Date(job.Fecha_Inicio),
         fecha_fin: job.Fecha_Fin ? new Date(job.Fecha_Fin) : null,
         duracion: job.Duracion,
-        tipo: job.Tipo_Trabajo,
-        empresa: job.Id_Empresa,
+        tipo: tipo,
+        empresa: job.Id_Empresa || null,
         estado: job.Estado,
         trabajo: job.Id_Trabajo,
         image: job.Nombre_Imagen || job.Imagen || null,
         imagenId: job.Id_Imagen || job.Id_Multimedia || null,
-    };
+        competencia: job.Competencia
+    };  
     console.log('Datos del producto después de editar:', product.value); // Para debug
     submitted.value = false;
     productDialog.value = true;
     activeStep.value = '1';
+    editar.value = false;
 }
 
 function hideDialog() {
@@ -129,7 +139,8 @@ function validarCampos() {
     if (!imageBack.value) errores.push("La imagen es requerida.");
     return errores;
 }
-function saveProduct() {    
+function saveProduct() {
+    loading.value = true;    
     if (editar.value) {  // Si estamos creando un nuevo trabajo
         submitted.value = true;
         if (product.value.titulo?.trim()) {
@@ -142,11 +153,13 @@ function saveProduct() {
             Trabajo.append('Modalidad', product.value.modalidad);
             Trabajo.append('Salario', product.value.salario);
             Trabajo.append('Fecha_Inicio', new Date(product.value.fecha_inicio).toISOString());
-            Trabajo.append('Fecha_Fin', product.value.fecha_fin ? new Date(product.value.fecha_fin).toISOString() : null);
+            Trabajo.append('Fecha_Final', product.value.fecha_fin ? new Date(product.value.fecha_fin).toISOString() : null);
             Trabajo.append('Duracion', product.value.duracion);
             Trabajo.append('Estado', product.value.estado);
-            Trabajo.append('Tipo_Trabajo', product.value.tipo);
+            Trabajo.append('Tipo', product.value.tipo);
             Trabajo.append('Id_Empresa', product.value.empresa);
+            Trabajo.append('Competencia', product.value.competencia);
+            console.log(product.value.empresa);
             if (imageBack.value) {
                 Trabajo.append('imagenes[]', imageBack.value);
             }
@@ -199,6 +212,7 @@ function saveProduct() {
             'Tipo': product.value.tipo.toString(),
             'Id_Empresa': product.value.empresa,
             'imagenes[]': imageBack.value ? imageBack.value : null,
+            'Competencia': product.value.competencia
         }
 
         try {
@@ -233,6 +247,7 @@ function saveProduct() {
             });
         }
     }
+    loading.value = false;
 }
 
 
@@ -258,22 +273,22 @@ function onImageSelect(event) {
 }
 //Funcionalidad de botones
 function confirmDeleteProduct(trabajo) {
-    if (confirm(`¿Estás seguro de eliminar el trabajo: ${trabajo.titulo}?`)) {
-        deleteProduct(trabajo.Id_Trabajo);
-    }
+    loading.value = true;
+  confirm.require({
+    header: 'Confirmar',
+    message: `¿Eliminar “${trabajo.Titulo}”?`,
+    icon: 'pi pi-exclamation-triangle',
+    acceptLabel: 'Sí, eliminar',
+    rejectLabel: 'Cancelar',
+    acceptClass: 'p-button-danger',
+    accept: () => { jobstate.deleteJob(trabajo.Id_Trabajo); 
+        jobstate.fetchJobs();
+    }    // ← aquí va la acción
+  });
+  loading.value = false;
 }
 
-async function deleteProduct(id) {
-    try {
-        await jobstate.deleteJob(id); // 👈 Llamar a tu método de eliminar
-        toast.add({ severity: 'success', summary: 'Eliminado', detail: 'Trabajo eliminado correctamente', life: 3000 });
-        await jobstate.fetchJobs(); // Refrescar la tabla
-        console.log('se elimino correctamente');
-    } catch (error) {
-        console.error(error);
-        toast.add({ severity: 'error', summary: 'Error', detail: 'No se pudo eliminar', life: 3000 });
-    }
-}
+
 
 function showImagePreview(imageUrl) {
     previewImageUrl.value = imageUrl;
@@ -281,6 +296,7 @@ function showImagePreview(imageUrl) {
 }
 
 async function deleteImage() {
+    loading.value = true;
     console.log('Intentando eliminar imagen. Datos actuales:', {
         imagenId: product.value.imagenId,
         image: product.value.image,
@@ -341,6 +357,7 @@ async function deleteImage() {
             life: 3000
         });
     }
+    loading.value = false;
 }
 
 </script>
@@ -389,7 +406,7 @@ async function deleteImage() {
                     <template #body="slotProps">
                         <span :class="slotProps.data.Tipo_Trabajo === '1' ? 'bg-blue-100 text-blue-800' : 'bg-green-100 text-green-800'"
                             class="px-2 py-1 rounded-full text-sm">
-                            {{ slotProps.data.Tipo_Trabajo === '1' ? 'Trabajo' : 'Pasantía' }}
+                            {{ slotProps.data.Tipo_Trabajo === 'trabajo' ? 'Trabajo' : 'Pasantía' }}
                         </span>
                     </template>
                 </Column>
@@ -404,7 +421,7 @@ async function deleteImage() {
                 <Column :exportable="false" style="min-width: 8rem">
                     <template #body="slotProps">
                         <Button icon="pi pi-pencil" outlined rounded class="mr-2" @click="editProduct(slotProps.data)" />
-                        <Button icon="pi pi-trash" outlined rounded severity="danger" @click="confirmDeleteProduct(slotProps.data)" />
+                        <Button icon="pi pi-trash" outlined rounded severity="danger" @click="confirmDeleteProduct(slotProps.data)" :loading="loading"/>
                     </template>
                 </Column>
             </DataTable>
@@ -529,7 +546,7 @@ async function deleteImage() {
                                             <div class="flex flex-col items-center gap-2">
                                                 <span class="text-white text-sm">Click para ampliar</span>
                                                 <Button icon="pi pi-trash" severity="danger" rounded 
-                                                      @click="deleteImage" class="p-2 hover:bg-red-600 transition-colors duration-200" />                                                     
+                                                      @click="deleteImage" class="p-2 hover:bg-red-600 transition-colors duration-200" :loading="loading" :disabled="loading"/>                                                     
                                             </div>
                                         </div>
                                     </div>
@@ -540,7 +557,7 @@ async function deleteImage() {
                             <Button label="Anterior" icon="pi pi-arrow-left" @click="activateCallback('2')" />
                             <div class="flex gap-2">
                                 <Button label="Cancelar" icon="pi pi-times" text @click="hideDialog" />
-                                <Button label="Guardar" icon="pi pi-check" @click="saveProduct" />
+                                <Button label="Guardar" icon="pi pi-check" @click="saveProduct" :loading="loading" :disabled="loading"/>
                             </div>
                         </div>
                     </StepPanel>
@@ -548,6 +565,7 @@ async function deleteImage() {
             </Stepper>
         </Dialog>
     </div>
+    
 </template>
 
 <style scoped>

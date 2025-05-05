@@ -20,6 +20,7 @@ router.afterEach((to) => {
 });
 const app = createApp(App);
 app.use(router);
+app.use(ConfirmationService);
 
 app.use(createPinia());
 app.use(PrimeVue, {
