@@ -16,7 +16,7 @@
           <div class="internship-card">
             <div class="card-image">
               <img 
-                :src="slotProps.data.multimedia[0].Nombre || 'https://picsum.photos/800/400?random=' + slotProps.data.Id" 
+                :src="slotProps.data.multimedia?.[0]?.Nombre || 'https://picsum.photos/800/400?random=' + slotProps.data.Id" 
                 :alt="slotProps.data.Titulo"
                 class="image"
               />

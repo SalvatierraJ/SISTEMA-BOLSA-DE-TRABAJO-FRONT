@@ -173,6 +173,16 @@ const routes = [
         },
       },
       {
+        path:"/carreras-Utepsa",
+        name:"Carreras Utepsa",
+        component: () => import("@/pages/admin/carrera.vue"),
+        meta:{
+          title:"Carreras Utepsa",
+          requiresAuth: true,
+          allowedRoles: ["Administrador"]
+        }
+      },
+      {
         path: "/empresas",
         name: "Empresas",
         component: CompaniesAdmin,

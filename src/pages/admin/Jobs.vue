@@ -19,15 +19,14 @@ import Select from 'primevue/select';
 import { useEmpresaStore } from "@/stores/companiesStore";
 import jobStore from "@/stores/jobsStore";
 import { useMultimediaStore } from '@/stores/MultimediaStore';
-import { useConfirm } from "primevue/useconfirm";
-        
+
 // API calls
 onBeforeMount(async () => {
     await companys.fetchEmpresas();
     await jobstate.fetchJobs();
-    console.log(jobstate.jobs); 
+    console.log(jobstate.jobs);
 });
-const loading = ref(false);
+
 const toast = useToast();
 const dt = ref();
 const productDialog = ref(false);
@@ -55,26 +54,21 @@ const imageBack = ref({});
 const companys = useEmpresaStore();
 const jobstate = jobStore();
 const submitted = ref(false);
-const activeStep = ref('1');    
+const activeStep = ref('1');
 const editar = ref(true);
 const imagePreviewDialog = ref(false);
 const previewImageUrl = ref('');
 const multimediaStore = useMultimediaStore();
-const confirm = useConfirm();
 
 // Estado de tipo de trabajo (interno/externo)
-const Tipo = [
-  { id: 'pasantia', tipo: 'Pasantía' },
-  { id: 'trabajo', tipo: 'Trabajo' }
-];
- 
+const Tipo = [{ id: 0, tipo: 'Pasantia' }, { id: 1, tipo: 'Trabajo' }];
+
 // Funciones de formato y lógica
 function formatCurrency(value) {
     return value ? value.toLocaleString('en-US', { style: 'currency', currency: 'USD' }) : '';
 }
 
 function openNew() {
-    editar.value = true;
     product.value = {};
     submitted.value = false;
     productDialog.value = true;
@@ -83,9 +77,7 @@ function openNew() {
 }
 function editProduct(job) {
     editar.value = false;
-const tipo = job.Tipo_Trabajo === 'trabajo' || job.Tipo_Trabajo === 'pasantia'
-    ? job.Tipo_Trabajo
-    : 'trabajo'; // valor por defecto
+    console.log('Datos del trabajo recibidos:', job); // Para debug
     product.value = {
         titulo: job.Titulo,
         descripcion: job.Descripcion,
@@ -97,19 +89,17 @@ const tipo = job.Tipo_Trabajo === 'trabajo' || job.Tipo_Trabajo === 'pasantia'
         fecha_inicio: new Date(job.Fecha_Inicio),
         fecha_fin: job.Fecha_Fin ? new Date(job.Fecha_Fin) : null,
         duracion: job.Duracion,
-        tipo: tipo,
-        empresa: job.Id_Empresa || null,
+        tipo: job.Tipo_Trabajo,
+        empresa: job.Id_Empresa,
         estado: job.Estado,
         trabajo: job.Id_Trabajo,
         image: job.Nombre_Imagen || job.Imagen || null,
-        imagenId: job.Id_Imagen || job.Id_Multimedia || null,
-        competencia: job.Competencia
-    };  
+        imagenId: job.Id_Imagen || job.Id_Multimedia || null
+    };
     console.log('Datos del producto después de editar:', product.value); // Para debug
     submitted.value = false;
     productDialog.value = true;
     activeStep.value = '1';
-    editar.value = false;
 }
 
 function hideDialog() {
@@ -117,20 +107,20 @@ function hideDialog() {
     submitted.value = false;
 }
 function validateForm() {
-  const errors = {}; 
-  if (!product.titulo) errors.titulo = "El título es requerido.";
-  if (!product.descripcion) errors.descripcion = "La descripción es requerida.";
-  if (!product.tipo) errors.tipo = "El tipo de trabajo es requerido.";
-  if (!product.empresa) errors.empresa = "La empresa es requerida.";
-  if (!product.fecha_inicio) errors.fecha_inicio = "La fecha de inicio es requerida.";
-  if (!product.fecha_fin) errors.fecha_fin = "La fecha de fin es requerida.";
+    const errors = {};
+    if (!product.titulo) errors.titulo = "El título es requerido.";
+    if (!product.descripcion) errors.descripcion = "La descripción es requerida.";
+    if (!product.tipo) errors.tipo = "El tipo de trabajo es requerido.";
+    if (!product.empresa) errors.empresa = "La empresa es requerida.";
+    if (!product.fecha_inicio) errors.fecha_inicio = "La fecha de inicio es requerida.";
+    if (!product.fecha_fin) errors.fecha_fin = "La fecha de fin es requerida.";
     if (!product.ubicacion) errors.ubicacion = "La ubicación es requerida.";
     if (!product.modalidad) errors.modalidad = "La modalidad es requerida.";
     if (!product.requisitos) errors.requisitos = "Los requisitos son requeridos.";
     if (!product.salario) errors.salario = "El salario es requerido.";
     if (!imageBack.value) errors.image = "La imagen es requerida.";
     if (!product.requisitos) errors.requisitos = "Los requisitos son requeridos.";
-  return errors; 
+    return errors;
 }
 
 
@@ -140,7 +130,6 @@ function validarCampos() {
     return errores;
 }
 function saveProduct() {
-    loading.value = true;    
     if (editar.value) {  // Si estamos creando un nuevo trabajo
         submitted.value = true;
         if (product.value.titulo?.trim()) {
@@ -153,24 +142,21 @@ function saveProduct() {
             Trabajo.append('Modalidad', product.value.modalidad);
             Trabajo.append('Salario', product.value.salario);
             Trabajo.append('Fecha_Inicio', new Date(product.value.fecha_inicio).toISOString());
-            Trabajo.append('Fecha_Final', product.value.fecha_fin ? new Date(product.value.fecha_fin).toISOString() : null);
+            Trabajo.append('Fecha_Fin', product.value.fecha_fin ? new Date(product.value.fecha_fin).toISOString() : null);
             Trabajo.append('Duracion', product.value.duracion);
             Trabajo.append('Estado', product.value.estado);
-            Trabajo.append('Tipo', product.value.tipo);
+            Trabajo.append('Tipo_Trabajo', product.value.tipo);
             Trabajo.append('Id_Empresa', product.value.empresa);
-            Trabajo.append('Competencia', product.value.competencia);
-            console.log(product.value.empresa);
-            if (imageBack.value) {
-                Trabajo.append('imagenes[]', imageBack.value);
-            }
+            Trabajo.append('imagenes', imageBack.value);
+            
 
             try {
                 jobstate.createJobs(Trabajo).then(() => {
-                    toast.add({ 
-                        severity: 'success', 
-                        summary: 'Éxito', 
-                        detail: 'Trabajo creado correctamente', 
-                        life: 3000 
+                    toast.add({
+                        severity: 'success',
+                        summary: 'Éxito',
+                        detail: 'Trabajo creado correctamente',
+                        life: 3000
                     });
                     jobstate.fetchJobs();
                     productDialog.value = false;
@@ -178,50 +164,49 @@ function saveProduct() {
                     imageBack.value = null;
                 }).catch(error => {
                     console.error('Error al crear el trabajo:', error);
-                    toast.add({ 
-                        severity: 'error', 
-                        summary: 'Error', 
-                        detail: 'No se pudo crear el trabajo. Por favor, intente nuevamente.', 
-                        life: 3000 
+                    toast.add({
+                        severity: 'error',
+                        summary: 'Error',
+                        detail: 'No se pudo crear el trabajo. Por favor, intente nuevamente.',
+                        life: 3000
                     });
                 });
             } catch (error) {
                 console.error('Error inesperado:', error);
-                toast.add({ 
-                    severity: 'error', 
-                    summary: 'Error', 
-                    detail: 'Ocurrió un error inesperado', 
-                    life: 3000 
+                toast.add({
+                    severity: 'error',
+                    summary: 'Error',
+                    detail: 'Ocurrió un error inesperado',
+                    life: 3000
                 });
             }
         }
     } else {  // Si estamos editando un trabajo existente
         submitted.value = true;
-        const Trabajo  = {
-            'Titulo': product.value.titulo,
-            'Descripcion': product.value.descripcion,
-            'Requisitos': product.value.requisitos,
-            'Competencia': product.value.competencia,
-            'Ubicacion': product.value.ubicacion,
-            'Modalidad': product.value.modalidad,
-            'Salario': product.value.salario,
-            'Fecha_Inicio': new Date(product.value.fecha_inicio).toISOString(),
-            'Fecha_Final': product.value.fecha_fin ? new Date(product.value.fecha_fin).toISOString() : null,
-            'Duracion': product.value.duracion,
-            'Estado': product.value.estado,
-            'Tipo': product.value.tipo.toString(),
-            'Id_Empresa': product.value.empresa,
-            'imagenes[]': imageBack.value ? imageBack.value : null,
-            'Competencia': product.value.competencia
-        }
+        const Trabajo = new FormData();
+        Trabajo.append("_method", "PUT");
+        Trabajo.append('Titulo', product.value.titulo);
+        Trabajo.append('Descripcion', product.value.descripcion);
+        Trabajo.append('Requisitos', product.value.requisitos);
+        Trabajo.append('Competencia', product.value.competencia);
+        Trabajo.append('Ubicacion', product.value.ubicacion);
+        Trabajo.append('Modalidad', product.value.modalidad);
+        Trabajo.append('Salario', product.value.salario);
+        Trabajo.append('Fecha_Inicio', new Date(product.value.fecha_inicio).toISOString());
+        Trabajo.append('Fecha_Fin', product.value.fecha_fin ? new Date(product.value.fecha_fin).toISOString() : null);
+        Trabajo.append('Duracion', product.value.duracion);
+        Trabajo.append('Estado', product.value.estado);
+        Trabajo.append('Tipo_Trabajo', product.value.tipo);
+        Trabajo.append('Id_Empresa', product.value.empresa);
+        Trabajo.append('imagenes', imageBack.value)
 
         try {
             jobstate.updateJob(product.value.trabajo, Trabajo).then(() => {
-                toast.add({ 
-                    severity: 'success', 
-                    summary: 'Éxito', 
-                    detail: 'Trabajo actualizado correctamente', 
-                    life: 3000 
+                toast.add({
+                    severity: 'success',
+                    summary: 'Éxito',
+                    detail: 'Trabajo actualizado correctamente',
+                    life: 3000
                 });
                 jobstate.fetchJobs();
                 productDialog.value = false;
@@ -230,24 +215,23 @@ function saveProduct() {
                 editar.value = true;
             }).catch(error => {
                 console.error('Error al actualizar el trabajo:', error);
-                toast.add({ 
-                    severity: 'error', 
-                    summary: 'Error', 
-                    detail: 'No se pudo actualizar el trabajo. Por favor, intente nuevamente.', 
-                    life: 3000 
+                toast.add({
+                    severity: 'error',
+                    summary: 'Error',
+                    detail: 'No se pudo actualizar el trabajo. Por favor, intente nuevamente.',
+                    life: 3000
                 });
             });
         } catch (error) {
             console.error('Error inesperado:', error);
-            toast.add({ 
-                severity: 'error', 
-                summary: 'Error', 
-                detail: 'Ocurrió un error inesperado', 
-                life: 3000 
+            toast.add({
+                severity: 'error',
+                summary: 'Error',
+                detail: 'Ocurrió un error inesperado',
+                life: 3000
             });
         }
     }
-    loading.value = false;
 }
 
 
@@ -265,30 +249,30 @@ function createId() {
 }
 
 function onImageSelect(event) {
-    const file = event.files[0]; 
-    imageBack.value = file; 
+    const file = event.files[0];
+    imageBack.value = file;
     const reader = new FileReader();
     reader.onload = () => { product.value.image = reader.result; };
-    reader.readAsDataURL(file); 
+    reader.readAsDataURL(file);
 }
 //Funcionalidad de botones
 function confirmDeleteProduct(trabajo) {
-    loading.value = true;
-  confirm.require({
-    header: 'Confirmar',
-    message: `¿Eliminar “${trabajo.Titulo}”?`,
-    icon: 'pi pi-exclamation-triangle',
-    acceptLabel: 'Sí, eliminar',
-    rejectLabel: 'Cancelar',
-    acceptClass: 'p-button-danger',
-    accept: () => { jobstate.deleteJob(trabajo.Id_Trabajo); 
-        jobstate.fetchJobs();
-    }    // ← aquí va la acción
-  });
-  loading.value = false;
+    product.value = trabajo;
+    deleteProductDialog.value = true;
+
 }
 
-
+async function deleteProduct(id) {
+    try {
+        await jobstate.deleteJob(id); // 👈 Llamar a tu método de eliminar
+        toast.add({ severity: 'success', summary: 'Eliminado', detail: 'Trabajo eliminado correctamente', life: 3000 });
+        await jobstate.fetchJobs(); // Refrescar la tabla
+        console.log('se elimino correctamente');
+    } catch (error) {
+        console.error(error);
+        toast.add({ severity: 'error', summary: 'Error', detail: 'No se pudo eliminar', life: 3000 });
+    }
+}
 
 function showImagePreview(imageUrl) {
     previewImageUrl.value = imageUrl;
@@ -296,68 +280,51 @@ function showImagePreview(imageUrl) {
 }
 
 async function deleteImage() {
-    loading.value = true;
-    console.log('Intentando eliminar imagen. Datos actuales:', {
-        imagenId: product.value.imagenId,
-        image: product.value.image,
-        trabajo: product.value.trabajo
-    });
+    if (!editar.value) {
+        if (product.value.image && product.value.imagenId) {
+            try {
+                // Primero eliminamos la imagen del servidor
+                await multimediaStore.deleteMultimediaItem(product.value.imagenId);
 
-    console.log ('Imagen eliminada del servidor:', product.value.imagenId);
+                // Luego actualizamos el trabajo para remover la referencia a la imagen
+                const trabajoActualizado = {
+                    ...product.value,
+                    Nombre_Imagen: null,
+                    Imagen: null,
+                    Id_Imagen: null,
+                    Id_Multimedia: null
+                };
 
-    if (product.value.image && product.value.imagenId) {
-        try {
-            await multimediaStore.deleteMultimediaItem(product.value.imagenId);
-            // Luego actualizamos el trabajo para remover la referencia a la imagen
-            const trabajoActualizado = {
-                ...product.value,
-                Nombre_Imagen: null,
-                Imagen: null,
-                Id_Imagen: null,
-                Id_Multimedia: null
-            };
-            
-            // Actualizamos el trabajo en el backend
-            await jobstate.updateJob(product.value.trabajo, trabajoActualizado);
-            
-            // Actualizamos el estado local
-            product.value.image = null;
-            product.value.imagenId = null;
-            imageBack.value = null;
-            
-            // Actualizamos la lista de trabajos
-            await jobstate.fetchJobs();
-            
-            toast.add({
-                severity: 'success',
-                summary: 'Éxito',
-                detail: 'Imagen eliminada correctamente',
-                life: 3000
-            });
-        } catch (error) {
-            console.error('Error al eliminar la imagen:', error);
-            toast.add({
-                severity: 'error',
-                summary: 'Error',
-                detail: 'No se pudo eliminar la imagen. Por favor, intente nuevamente.',
-                life: 3000
-            });
+                // Actualizamos el trabajo en el backend
+                await jobstate.updateJob(product.value.trabajo, trabajoActualizado);
+
+                // Actualizamos el estado local
+                product.value.image = null;
+                product.value.imagenId = null;
+                imageBack.value = null;
+
+                // Actualizamos la lista de trabajos
+                await jobstate.fetchJobs();
+
+                toast.add({
+                    severity: 'success',
+                    summary: 'Éxito',
+                    detail: 'Imagen eliminada correctamente',
+                    life: 3000
+                });
+            } catch (error) {
+                console.error('Error al eliminar la imagen:', error);
+                toast.add({
+                    severity: 'error',
+                    summary: 'Error',
+                    detail: 'No se pudo eliminar la imagen. Por favor, intente nuevamente.',
+                    life: 3000
+                });
+            }
         }
-    } else {
-        console.log('No se puede eliminar la imagen. Estado actual:', {
-            tieneImagen: !!product.value.image,
-            tieneImagenId: !!product.value.imagenId,
-            imagenActual: product.value.image,
-            imagenIdActual: product.value.imagenId
-        });
-        toast.add({
-            severity: 'warn',
-            summary: 'Advertencia',
-            detail: 'No se encontró la información necesaria para eliminar la imagen',
-            life: 3000
-        });
     }
-    loading.value = false;
+    product.value.image = null;
+    imageBack.value = null;
 }
 
 </script>
@@ -367,13 +334,16 @@ async function deleteImage() {
         <div class="card">
             <Toolbar class="mb-6">
                 <template #start>
-                    <Button label="Nuevo Trabajo" icon="pi pi-plus" severity="secondary" class="mr-2" @click="openNew" />
+                    <Button label="Nuevo Trabajo" icon="pi pi-plus" severity="secondary" class="mr-2"
+                        @click="openNew" />
                 </template>
             </Toolbar>
 
-            <DataTable v-model:selection="selectedProducts" :value="jobstate.jobs" dataKey="Id_Trabajo" :paginator="true"
-                :rows="10" :filters="filters" paginatorTemplate="FirstPageLink PrevPageLink PageLinks NextPageLink LastPageLink CurrentPageReport RowsPerPageDropdown"
-                :rowsPerPageOptions="[5, 10, 25]" currentPageReportTemplate="Mostrando {first} a {last} de {totalRecords} trabajos">
+            <DataTable v-model:selection="selectedProducts" :value="jobstate.jobs" dataKey="Id_Trabajo"
+                :paginator="true" :rows="10" :filters="filters"
+                paginatorTemplate="FirstPageLink PrevPageLink PageLinks NextPageLink LastPageLink CurrentPageReport RowsPerPageDropdown"
+                :rowsPerPageOptions="[5, 10, 25]"
+                currentPageReportTemplate="Mostrando {first} a {last} de {totalRecords} trabajos">
                 <template #header>
                     <div class="flex flex-wrap gap-2 items-center justify-between">
                         <h4 class="m-0">Gestión de Trabajos y Pasantías</h4>
@@ -386,9 +356,8 @@ async function deleteImage() {
                 <Column header="Imagen" style="min-width: 100px">
                     <template #body="slotProps">
                         <div class="flex justify-center">
-                            <img v-if="slotProps.data.Nombre_Imagen" 
-                                :src="slotProps.data.Nombre_Imagen" 
-                                alt="Imagen del trabajo" 
+                            <img v-if="slotProps.data.Nombre_Imagen" :src="slotProps.data.Nombre_Imagen"
+                                alt="Imagen del trabajo"
                                 class="w-16 h-16 object-cover rounded-md cursor-pointer hover:scale-110 transition-transform duration-200"
                                 @click="showImagePreview(slotProps.data.Nombre_Imagen)" />
                             <span v-else class="text-gray-400">Sin imagen</span>
@@ -404,15 +373,17 @@ async function deleteImage() {
                 <Column field="Modalidad" header="Modalidad" sortable style="min-width: 10rem"></Column>
                 <Column field="Tipo_Trabajo" header="Tipo" sortable style="min-width: 8rem">
                     <template #body="slotProps">
-                        <span :class="slotProps.data.Tipo_Trabajo === '1' ? 'bg-blue-100 text-blue-800' : 'bg-green-100 text-green-800'"
+                        <span
+                            :class="slotProps.data.Tipo_Trabajo === '1' ? 'bg-blue-100 text-blue-800' : 'bg-green-100 text-green-800'"
                             class="px-2 py-1 rounded-full text-sm">
-                            {{ slotProps.data.Tipo_Trabajo === 'trabajo' ? 'Trabajo' : 'Pasantía' }}
+                            {{ slotProps.data.Tipo_Trabajo === '1' ? 'Trabajo' : 'Pasantía' }}
                         </span>
                     </template>
                 </Column>
                 <Column field="Estado" header="Estado" sortable style="min-width: 8rem">
                     <template #body="slotProps">
-                        <span :class="slotProps.data.Estado === 'Activo' ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'"
+                        <span
+                            :class="slotProps.data.Estado === 'Activo' ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'"
                             class="px-2 py-1 rounded-full text-sm">
                             {{ slotProps.data.Estado }}
                         </span>
@@ -420,21 +391,44 @@ async function deleteImage() {
                 </Column>
                 <Column :exportable="false" style="min-width: 8rem">
                     <template #body="slotProps">
-                        <Button icon="pi pi-pencil" outlined rounded class="mr-2" @click="editProduct(slotProps.data)" />
-                        <Button icon="pi pi-trash" outlined rounded severity="danger" @click="confirmDeleteProduct(slotProps.data)" :loading="loading"/>
+                        <Button icon="pi pi-pencil" outlined rounded class="mr-2"
+                            @click="editProduct(slotProps.data)" />
+                        <Button icon="pi pi-trash" outlined rounded severity="danger"
+                            @click="confirmDeleteProduct(slotProps.data)" />
                     </template>
                 </Column>
             </DataTable>
         </div>
+        <Dialog v-model:visible="deleteProductDialog" :style="{ width: '450px' }" header="Confirmar Eliminación"
+            :modal="true">
+            <div class="flex flex-col items-center gap-4">
+                <i class="pi pi-exclamation-triangle text-4xl text-red-500" />
+                <span class="text-center">
+                    ¿Estás seguro de eliminar el trabajo <b class="text-red-500">{{ product.titulo }}</b>?
+                    <br>
+                    <small class="text-gray-500">Esta acción no se puede deshacer.</small>
+                </span>
+            </div>
+            <template #footer>
+                <div class="flex justify-end gap-2">
+                    <Button label="Cancelar" icon="pi pi-times" text @click="deleteProductDialog = false"
+                        :disabled="loading" />
+                    <Button label="Sí, eliminar" icon="pi pi-trash" class="p-button-danger"
+                        @click="deleteProduct(product.Id_Trabajo); deleteProductDialog = false" :loading="loading" />
+                </div>
+            </template>
+        </Dialog>
 
         <!-- Dialog para previsualizar imagen -->
-        <Dialog v-model:visible="imagePreviewDialog" :style="{ width: '500px' }" header="Previsualización de Imagen" :modal="true">
+        <Dialog v-model:visible="imagePreviewDialog" :style="{ width: '500px' }" header="Previsualización de Imagen"
+            :modal="true">
             <div class="flex justify-center">
                 <img :src="previewImageUrl" alt="Previsualización" class="max-w-full max-h-96 object-contain" />
             </div>
         </Dialog>
 
-        <Dialog v-model:visible="productDialog" :style="{ width: '700px' }" header="Detalles del Trabajo" :modal="true" class="p-fluid">
+        <Dialog v-model:visible="productDialog" :style="{ width: '700px' }" header="Detalles del Trabajo" :modal="true"
+            class="p-fluid">
             <Stepper v-model="activeStep">
                 <StepList>
                     <Step value="1">Información Básica</Step>
@@ -448,66 +442,78 @@ async function deleteImage() {
                             <div>
                                 <label for="titulo" class="block font-bold mb-2">Título*</label>
                                 <InputText id="titulo" v-model.trim="product.titulo" required class="w-full" />
-                                <small v-if="submitted && !product.titulo" class="text-red-500">El título es requerido.</small>
+                                <small v-if="submitted && !product.titulo" class="text-red-500">El título es
+                                    requerido.</small>
                             </div>
                             <div>
                                 <label for="tipo" class="block font-bold mb-2">Tipo de oferta*</label>
-                                <Select v-model="product.tipo" :options="Tipo" option-label="tipo" option-value="id" 
+                                <Select v-model="product.tipo" :options="Tipo" option-label="tipo" option-value="id"
                                     class="w-full" placeholder="Selecciona el tipo de trabajo" />
-                                <small v-if="submitted && !product.tipo" class="text-red-500">El tipo de oferta es requerido.</small>
+                                <small v-if="submitted && !product.tipo" class="text-red-500">El tipo de oferta es
+                                    requerido.</small>
                             </div>
                             <div>
                                 <label class="block font-bold mb-2">Empresa*</label>
-                                <Select v-model="product.empresa" :options="companys.empresas" option-label="Nombre" 
-                                    option-value="Id_Empresa" class="w-full" placeholder="Selecciona la empresa"/>
-                                <small v-if="submitted && !product.empresa" class="text-red-500">La empresa es requerida.</small>
+                                <Select v-model="product.empresa" :options="companys.empresas" option-label="Nombre"
+                                    option-value="Id_Empresa" class="w-full" placeholder="Selecciona la empresa" />
+                                <small v-if="submitted && !product.empresa" class="text-red-500">La empresa es
+                                    requerida.</small>
                             </div>
                         </div>
                         <div class="flex pt-6 justify-end">
-                            <Button label="Siguiente" icon="pi pi-arrow-right" iconPos="right" @click="activateCallback('2')" />
+                            <Button label="Siguiente" icon="pi pi-arrow-right" iconPos="right"
+                                @click="activateCallback('2')" />
                         </div>
                     </StepPanel>
-                    
+
                     <StepPanel v-slot="{ activateCallback }" value="2">
                         <div class="flex flex-col gap-4">
                             <div>
                                 <label for="descripcion" class="block font-bold mb-2">Descripción*</label>
                                 <Textarea id="descripcion" v-model="product.descripcion" rows="3" class="w-full" />
-                                <small v-if="submitted && !product.descripcion" class="text-red-500">La descripción es requerida.</small>
+                                <small v-if="submitted && !product.descripcion" class="text-red-500">La descripción es
+                                    requerida.</small>
                             </div>
                             <div>
                                 <label for="requisitos" class="block font-bold mb-2">Requisitos*</label>
-                                <Textarea id="requisitos" v-model="product.requisitos" class="w-full" 
+                                <Textarea id="requisitos" v-model="product.requisitos" class="w-full"
                                     placeholder="Ingrese los requisitos separados por comas" />
-                                <small v-if="submitted && !product.requisitos" class="text-red-500">Los requisitos son requeridos.</small>
+                                <small v-if="submitted && !product.requisitos" class="text-red-500">Los requisitos son
+                                    requeridos.</small>
                             </div>
                             <div>
                                 <label for="competencia" class="block font-bold mb-2">Competencias*</label>
-                                <Textarea id="competencia" v-model="product.competencia" class="w-full" 
+                                <Textarea id="competencia" v-model="product.competencia" class="w-full"
                                     placeholder="Ingrese las competencias separadas por comas" />
-                                <small v-if="submitted && !product.competencia" class="text-red-500">Las competencias son requeridas.</small>
+                                <small v-if="submitted && !product.competencia" class="text-red-500">Las competencias
+                                    son
+                                    requeridas.</small>
                             </div>
                             <div>
                                 <label for="ubicacion" class="block font-bold mb-2">Ubicación*</label>
                                 <InputText id="ubicacion" v-model="product.ubicacion" class="w-full" />
-                                <small v-if="submitted && !product.ubicacion" class="text-red-500">La ubicación es requerida.</small>
+                                <small v-if="submitted && !product.ubicacion" class="text-red-500">La ubicación es
+                                    requerida.</small>
                             </div>
                             <div>
                                 <label for="modalidad" class="block font-bold mb-2">Modalidad*</label>
-                                <Select v-model="product.modalidad" :options="modalidad" class="w-full" 
+                                <Select v-model="product.modalidad" :options="modalidad" class="w-full"
                                     placeholder="Selecciona la modalidad" />
-                                <small v-if="submitted && !product.modalidad" class="text-red-500">La modalidad es requerida.</small>
+                                <small v-if="submitted && !product.modalidad" class="text-red-500">La modalidad es
+                                    requerida.</small>
                             </div>
                             <div>
                                 <label for="salario" class="block font-bold mb-2">Salario*</label>
-                                <InputNumber id="salario" v-model="product.salario" mode="decimal" :min="0" 
+                                <InputNumber id="salario" v-model="product.salario" mode="decimal" :min="0"
                                     :maxFractionDigits="2" class="w-full" />
-                                <small v-if="submitted && !product.salario" class="text-red-500">El salario es requerido.</small>
+                                <small v-if="submitted && !product.salario" class="text-red-500">El salario es
+                                    requerido.</small>
                             </div>
                         </div>
                         <div class="flex pt-6 justify-between">
                             <Button label="Anterior" icon="pi pi-arrow-left" @click="activateCallback('1')" />
-                            <Button label="Siguiente" icon="pi pi-arrow-right" iconPos="right" @click="activateCallback('3')" />
+                            <Button label="Siguiente" icon="pi pi-arrow-right" iconPos="right"
+                                @click="activateCallback('3')" />
                         </div>
                     </StepPanel>
 
@@ -516,7 +522,9 @@ async function deleteImage() {
                             <div>
                                 <label for="fecha_inicio" class="block font-bold mb-2">Fecha de Inicio*</label>
                                 <DatePicker id="fecha_inicio" v-model="product.fecha_inicio" class="w-full" />
-                                <small v-if="submitted && !product.fecha_inicio" class="text-red-500">La fecha de inicio es requerida.</small>
+                                <small v-if="submitted && !product.fecha_inicio" class="text-red-500">La fecha de inicio
+                                    es
+                                    requerida.</small>
                             </div>
                             <div>
                                 <label for="fecha_fin" class="block font-bold mb-2">Fecha de fin</label>
@@ -524,29 +532,33 @@ async function deleteImage() {
                             </div>
                             <div>
                                 <label for="duracion" class="block font-bold mb-2">Duración*</label>
-                                <InputText id="duracion" v-model="product.duracion" class="w-full" 
+                                <InputText id="duracion" v-model="product.duracion" class="w-full"
                                     placeholder="Ej: 3 meses, Indefinido" />
-                                <small v-if="submitted && !product.duracion" class="text-red-500">La duración es requerida.</small>
+                                <small v-if="submitted && !product.duracion" class="text-red-500">La duración es
+                                    requerida.</small>
                             </div>
                             <div>
                                 <label for="estado" class="block font-bold mb-2">Estado*</label>
                                 <Select v-model="product.estado" :options="['Activo', 'Inactivo']" class="w-full" />
-                                <small v-if="submitted && !product.estado" class="text-red-500">El estado es requerido.</small>
+                                <small v-if="submitted && !product.estado" class="text-red-500">El estado es
+                                    requerido.</small>
                             </div>
                             <div class="flex flex-col items-center gap-4">
                                 <label class="block font-bold mb-2">Imagen del trabajo</label>
                                 <div class="flex flex-col items-center gap-4">
-                                    <FileUpload mode="basic" name="demo[]" accept="image/*" 
+                                    <FileUpload mode="basic" name="demo[]" accept="image/*"
                                         chooseLabel="Seleccionar Imagen" @select="onImageSelect" auto />
                                     <div v-if="product.image" class="mt-2 relative group">
-                                        <img :src="product.image" alt="Vista previa" 
+                                        <img :src="product.image" alt="Vista previa"
                                             class="w-32 h-32 object-cover border rounded-md cursor-pointer hover:scale-110 transition-transform duration-200"
                                             @click="showImagePreview(product.image)" />
-                                        <div class="absolute inset-0 bg-black bg-opacity-50 opacity-0 group-hover:opacity-100 transition-opacity duration-200 rounded-md flex items-center justify-center">
+                                        <div
+                                            class="absolute inset-0 bg-black bg-opacity-50 opacity-0 group-hover:opacity-100 transition-opacity duration-200 rounded-md flex items-center justify-center">
                                             <div class="flex flex-col items-center gap-2">
                                                 <span class="text-white text-sm">Click para ampliar</span>
-                                                <Button icon="pi pi-trash" severity="danger" rounded 
-                                                      @click="deleteImage" class="p-2 hover:bg-red-600 transition-colors duration-200" :loading="loading" :disabled="loading"/>                                                     
+                                                <Button icon="pi pi-trash" severity="danger" rounded
+                                                    @click.stop="deleteImage"
+                                                    class="p-2 hover:bg-red-600 transition-colors duration-200" />
                                             </div>
                                         </div>
                                     </div>
@@ -557,7 +569,7 @@ async function deleteImage() {
                             <Button label="Anterior" icon="pi pi-arrow-left" @click="activateCallback('2')" />
                             <div class="flex gap-2">
                                 <Button label="Cancelar" icon="pi pi-times" text @click="hideDialog" />
-                                <Button label="Guardar" icon="pi pi-check" @click="saveProduct" :loading="loading" :disabled="loading"/>
+                                <Button label="Guardar" icon="pi pi-check" @click="saveProduct" />
                             </div>
                         </div>
                     </StepPanel>
@@ -565,7 +577,6 @@ async function deleteImage() {
             </Stepper>
         </Dialog>
     </div>
-    
 </template>
 
 <style scoped>
