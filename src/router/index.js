@@ -183,6 +183,16 @@ const routes = [
         }
       },
       {
+        path:"/Cuentas-Administrativas",
+        name:"Control de Cuentas Administrativas",
+        component: () => import("@/pages/admin/roles.vue"),
+        meta:{
+          title:"Control de Cuentas Administrativas",
+          requiresAuth:true,
+          allowedRoles:["Administrador"]
+        }
+      },
+      {
         path: "/empresas",
         name: "Empresas",
         component: CompaniesAdmin,

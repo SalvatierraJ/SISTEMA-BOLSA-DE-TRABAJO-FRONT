@@ -138,7 +138,7 @@ const paginatedCompanies = computed(() => {
 
 onMounted(async () => {
   isLoading.value = true;
-  await jobStore.getPasantias();
+  await jobStore.getTrabajos();
   allJobs.value = jobStore.jobs;
   isLoading.value = false;
   await empresaStore.fetchEmpresas();

@@ -18,17 +18,17 @@ onMounted(async () => {
   try {
     await multimediaStore.fetchHeroIcons();
     await multimediaStore.fetchVideos();
-    
+
     // Cargar hero icon
     const activeHero = multimediaStore.multimediaItems.filter(item => item.Estado == "Activo" && item.Tipo === 'heroicon');
-    
+
     if (activeHero) {
       activeHeroImage.value = activeHero.map(item => item.Nombre);
     }
-    
+
     // Cargar videos
     const activeVideos = multimediaStore.multimediaItems.filter(item => item.Tipo === 'Video' && item.Estado === 'Activo');
-    
+
     // Seleccionar video principal aleatorio
     if (activeVideos.length > 0) {
       const randomIndex = Math.floor(Math.random() * activeVideos.length);
@@ -89,23 +89,17 @@ const responsiveOptions = ref([
 </script>
 <template>
   <div>
-    <HeroSection 
-      title="¡Consigue una pasantía con empresas líderes!"
-      description="Desarrolla tus habilidades con el respaldo de grandes empresas aliadas a UTEPSA."
-      bannerType="custom"
-      :showButton="true" 
-      buttonLink="/internships"
-      buttonText="Ver Pasantías Disponibles" 
-      variant="fullscreen" 
-      :bannerImage="activeHeroImage"
-    />
+    <HeroSection title="¡Consigue una pasantía con empresas líderes!"
+      description="Desarrolla tus habilidades con el respaldo de grandes empresas aliadas a UTEPSA." bannerType="custom"
+      :showButton="true" buttonLink="/internships" buttonText="Ver Pasantías Disponibles" variant="fullscreen"
+      :bannerImage="activeHeroImage" />
 
 
 
     <section class="max-w-7xl mx-auto px-4 py-16 flex flex-col items-center">
       <!-- Texto explicativo -->
       <div class="flex flex-col md:flex-row items-center text-center md:text-left mb-12 md:max-w-5xl">
-        <h2 class="text-4xl font-extrabold text-gray-900 leading-tight w-full md:w-[177%] md:pr-8">
+        <h2 class="text-4xl font-extrabold text-red-600 leading-tight w-full md:w-[177%] md:pr-8">
           ¿Cómo funciona nuestra bolsa de trabajo?
         </h2>
         <p class="mt-4 text-gray-600 md:mt-0">
@@ -122,7 +116,8 @@ const responsiveOptions = ref([
       </div>
 
       <!-- Video principal -->
-      <div v-if="mainVideo" class="max-w-4xl mx-auto aspect-video rounded-xl overflow-hidden shadow-2xl mb-12 w-full main-video">
+      <div v-if="mainVideo"
+        class="max-w-4xl mx-auto aspect-video rounded-xl overflow-hidden shadow-2xl mb-12 w-full main-video">
         <video controls class="w-full h-full object-cover">
           <source :src="mainVideo.Nombre" type="video/mp4" />
           Tu navegador no soporta el elemento de video.
@@ -131,26 +126,14 @@ const responsiveOptions = ref([
 
       <!-- Carrusel de videos con PrimeVue -->
       <div v-if="carouselVideos.length > 0" class="w-full px-6">
-        <Carousel 
-          :value="carouselVideos" 
-          :numVisible="3" 
-          :numScroll="1" 
-          :responsiveOptions="responsiveOptions"
-          :circular="true" 
-          :autoplayInterval="30000" 
-          :showIndicators="true"
-          :showNavigators="true"
-          class="custom-carousel"
-        >
+        <Carousel :value="carouselVideos" :numVisible="3" :numScroll="1" :responsiveOptions="responsiveOptions"
+          :circular="true" :autoplayInterval="30000" :showIndicators="true" :showNavigators="true"
+          class="custom-carousel">
           <template #item="slotProps">
             <div class="flex flex-col items-center px-4">
               <div class="relative w-full aspect-video rounded-lg overflow-hidden shadow-lg carousel-video">
-                <video 
-                  class="w-full h-full object-cover" 
-                  controls
-                  :poster="videoPosters[slotProps.data.videoUrl]"
-                  @loadeddata="setupVideoPoster($event.target, slotProps.data.videoUrl)"
-                >
+                <video class="w-full h-full object-cover" controls :poster="videoPosters[slotProps.data.videoUrl]"
+                  @loadeddata="setupVideoPoster($event.target, slotProps.data.videoUrl)">
                   <source :src="slotProps.data.videoUrl" type="video/mp4">
                   Tu navegador no soporta el elemento de video.
                 </video>
@@ -163,27 +146,33 @@ const responsiveOptions = ref([
       </div>
     </section>
 
-    <section class="bg-white py-16">
-    <div class="max-w-6xl mx-auto px-4 grid gap-10 md:grid-cols-3 text-center">
-      <div class="bg-gray-100 rounded-lg shadow-md p-8 hover:shadow-xl transition">
-        <i class="pi pi-briefcase text-4xl text-red-600 mb-4"></i>
-        <h3 class="text-xl font-bold text-gray-800 mb-2">Oportunidades Diversas</h3>
-        <p class="text-gray-600">Encuentra pasantías y trabajos en diferentes sectores y modalidades</p>
-      </div>
+    <section class="bg-white py-20">
+      <div class="max-w-6xl mx-auto px-4 grid gap-10 md:grid-cols-3 text-center">
 
-      <div class="bg-gray-100 rounded-lg shadow-md p-8 hover:shadow-xl transition">
-        <i class="pi pi-users text-4xl text-red-600 mb-4"></i>
-        <h3 class="text-xl font-bold text-gray-800 mb-2">Empresas Líderes</h3>
-        <p class="text-gray-600">Conecta con las mejores empresas del mercado laboral</p>
-      </div>
+        <div
+          class="bg-black rounded-2xl shadow-lg p-10 hover:shadow-2xl transition duration-300 transform hover:-translate-y-1">
+          <i class="pi pi-briefcase text-5xl text-red-600 mb-6"></i>
+          <h3 class="text-2xl font-bold text-white mb-3">Oportunidades Diversas</h3>
+          <p class="text-gray-300">Encuentra pasantías y trabajos en diferentes sectores y modalidades.</p>
+        </div>
 
-      <div class="bg-gray-100 rounded-lg shadow-md p-8 hover:shadow-xl transition">
-        <i class="pi pi-chart-line text-4xl text-red-600 mb-4"></i>
-        <h3 class="text-xl font-bold text-gray-800 mb-2">Desarrollo Profesional</h3>
-        <p class="text-gray-600">Impulsa tu carrera con experiencias prácticas y valiosas</p>
+        <div
+          class="bg-black rounded-2xl shadow-lg p-10 hover:shadow-2xl transition duration-300 transform hover:-translate-y-1">
+          <i class="pi pi-users text-5xl text-red-600 mb-6"></i>
+          <h3 class="text-2xl font-bold text-white mb-3">Empresas Líderes</h3>
+          <p class="text-gray-300">Conecta con las mejores empresas del mercado laboral.</p>
+        </div>
+
+        <div
+          class="bg-black rounded-2xl shadow-lg p-10 hover:shadow-2xl transition duration-300 transform hover:-translate-y-1">
+          <i class="pi pi-chart-line text-5xl text-red-600 mb-6"></i>
+          <h3 class="text-2xl font-bold text-white mb-3">Desarrollo Profesional</h3>
+          <p class="text-gray-300">Impulsa tu carrera con experiencias prácticas y valiosas.</p>
+        </div>
+
       </div>
-    </div>
-  </section>
+    </section>
+
 
     <section class="container mx-auto px-6 py-16 overflow-x-hidden">
       <LatestInternships />
@@ -191,9 +180,9 @@ const responsiveOptions = ref([
     <section class="h-1/2">
       <TestimonialsPage />
     </section>
-    <div class="content-container">
+    <section class="container mx-auto px-6 py-16 overflow-x-hidden">
       <FAQ />
-    </div>
+    </section>
   </div>
 </template>
 <style scoped>
@@ -313,6 +302,4 @@ video:hover {
 video:not([poster]) {
   background: linear-gradient(45deg, #1a1a1a, #2a2a2a);
 }
-
-
 </style>

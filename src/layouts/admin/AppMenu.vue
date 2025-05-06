@@ -45,6 +45,11 @@ const model = ref([
         icon: "pi pi-fw pi-cog",
         to: "/carreras-Utepsa"
       },
+      {
+        label: "Control de Cuentas Administrativas",
+        icon: "pi pi-fw pi-cog",
+        to: "/Cuentas-Administrativas"
+      },
     ],
   },
   {

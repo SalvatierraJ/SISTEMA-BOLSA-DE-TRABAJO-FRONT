@@ -1,6 +1,6 @@
 <template>
   <div class="latest-internships">
-    <h2 class="section-title">{{ title }}</h2>
+    <h2 class="section-title text-red-600">{{ title }}</h2>
     <div class="carousel-container">
       <Carousel
         :value="internships"
@@ -67,6 +67,7 @@ const props = defineProps({
   title: {
     type: String,
     default: "Últimas Propuestas Laborales",
+    
   },
 });
 
@@ -120,7 +121,6 @@ onMounted(() => {
 .section-title {
   text-align: center;
   margin-bottom: 2rem;
-  color: var(--text-color);
   font-size: 2rem;
   font-weight: 600;
 }

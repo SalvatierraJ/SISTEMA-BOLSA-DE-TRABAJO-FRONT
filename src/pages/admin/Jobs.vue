@@ -1,5 +1,4 @@
 <script setup>
-import { ProductService } from '@/services/ProductService';
 import { FilterMatchMode } from '@primevue/core/api';
 import { useToast } from 'primevue/usetoast';
 import { onMounted, ref, nextTick, onBeforeMount, reactive, computed } from 'vue';
@@ -106,22 +105,7 @@ function hideDialog() {
     productDialog.value = false;
     submitted.value = false;
 }
-function validateForm() {
-    const errors = {};
-    if (!product.titulo) errors.titulo = "El título es requerido.";
-    if (!product.descripcion) errors.descripcion = "La descripción es requerida.";
-    if (!product.tipo) errors.tipo = "El tipo de trabajo es requerido.";
-    if (!product.empresa) errors.empresa = "La empresa es requerida.";
-    if (!product.fecha_inicio) errors.fecha_inicio = "La fecha de inicio es requerida.";
-    if (!product.fecha_fin) errors.fecha_fin = "La fecha de fin es requerida.";
-    if (!product.ubicacion) errors.ubicacion = "La ubicación es requerida.";
-    if (!product.modalidad) errors.modalidad = "La modalidad es requerida.";
-    if (!product.requisitos) errors.requisitos = "Los requisitos son requeridos.";
-    if (!product.salario) errors.salario = "El salario es requerido.";
-    if (!imageBack.value) errors.image = "La imagen es requerida.";
-    if (!product.requisitos) errors.requisitos = "Los requisitos son requeridos.";
-    return errors;
-}
+
 
 
 function validarCampos() {
