@@ -7,13 +7,13 @@
             <div class="pb-5 grid grid-cols-1 md:grid-cols-2 gap-4 ">
                 <div class="mb-3 p-1">
                     <label for="usuario" class="label-estilo">Usuario</label>
-                    <input type="text" name="usuario" id="usuario" placeholder="123121"
+                    <input type="text" name="usuario" id="usuario" v-model="usuario" placeholder="Usuario"
                         class="input-estilo" />
                 </div>
             <!-- Contraseña -->
                 <div class="mb-3 p-1">
                     <label for="codigo" class="label-estilo">Contraseña</label>
-                    <input type="password" name="codigo" id="codigo" placeholder="2131254"
+                    <input type="password" name="codigo" id="codigo" v-model="contrasena" placeholder="Contraseña"
                         class="input-estilo" />
                 </div>
             </div>
@@ -27,6 +27,38 @@
         </div>
     </form>
 </template>
+
+<script setup>
+import { ref, onMounted } from 'vue'
+import axios from 'axios'
+
+const usuario = ref('') // Variable para el usuario
+const contrasena = ref('') // Variable para la contraseña (puedes dejarla vacía por seguridad)
+
+onMounted(async () => {
+  try {
+    const token = localStorage.getItem('token')
+    if (!token) throw new Error('No se ha encontrado el token')
+
+    const response = await axios.get('http://127.0.0.1:8000/api/user', {
+      headers: {
+        Authorization: `Bearer ${token}`
+      }
+    })
+
+    const user = response.data.user
+    console.log('Datos del usuario:', user)
+
+    // Asignar valores al formulario
+    usuario.value = user.Usuario || ''
+    contrasena.value = '' // Por seguridad, no se debe mostrar la contraseña real
+  } catch (error) {
+    console.error('Error al cargar los datos del usuario:', error.response?.data || error.message)
+    alert('No se pudieron cargar los datos del usuario')
+  }
+})
+</script>
+
 <style scoped>
 .input-estilo {
   width: 100%;

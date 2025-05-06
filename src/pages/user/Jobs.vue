@@ -34,19 +34,33 @@
             </AutoComplete>
           </div>
         </div>
-        <div>
+        <div class="relative">
+          <div
+            v-if="isLoading"
+            class="absolute top-0 left-0 w-full h-full bg-gray-100 bg-opacity-50 flex justify-center items-center z-10"
+          >
+            <div class="animate-spin rounded-full h-16 w-16 border-t-4 border-b-4 border-[#cf152d] shadow-md"></div>
+          </div>
           <p class="text-left mb-4 mt-4 px-4 text-lg font-normal">
             Existen {{ filteredJobs.length }} Trabajos disponibles:
           </p>
           <div class="grid md:grid-cols-3 gap-8 p-4 overflow-hidden">
-            <JobsCard v-for="job in paginatedCompanies" :key="job.Id_Trabajo" :job="job" class="animate-fadeIn" />
+            <JobsCard
+              v-for="job in paginatedCompanies"
+              :key="job.Id_Trabajo"
+              :job="job"
+              class="animate-fadeIn"
+            />
+            <div v-if="!isLoading && paginatedCompanies.length === 0" class="col-span-full text-center py-6 text-gray-600">
+              No se encontraron trabajos con los filtros aplicados.
+            </div>
           </div>
         </div>
 
         <div class="flex justify-center items-center mt-10 gap-6">
           <button
             @click="prevPage"
-            :disabled="currentPage === 1"
+            :disabled="currentPage === 1 || isLoading"
             class="flex items-center gap-2 px-6 py-2 bg-[#cf152d] text-white rounded-full shadow-md hover:bg-[#cf152d] transition disabled:bg-gray-300 disabled:cursor-not-allowed disabled:shadow-none"
           >
             <svg
@@ -67,7 +81,7 @@
 
           <button
             @click="nextPage"
-            :disabled="currentPage === totalPages"
+            :disabled="currentPage === totalPages || isLoading"
             class="flex items-center gap-2 px-6 py-2 bg-[#cf152d] text-white rounded-full shadow-md hover:bg-[#cf152d] transition disabled:bg-gray-300 disabled:cursor-not-allowed disabled:shadow-none"
           >
             Siguiente
@@ -82,7 +96,7 @@
             </svg>
           </button>
         </div>
-        </div>
+      </div>
     </div>
   </div>
 </template>
@@ -91,7 +105,7 @@
 import JobsCard from "@/components/user/UI/JobsCard.vue";
 import useJobStore from '@/stores/jobsStore';
 import HeroSection from "@/components/user/UI/HeroSection.vue";
-import { ref, computed, onMounted, watch } from 'vue';
+import { ref, computed, onMounted, watch  } from 'vue';
 import { useEmpresaStore } from '@/stores/companiesStore';
 import AutoComplete from 'primevue/autocomplete';
 
@@ -101,10 +115,11 @@ const allJobs = ref([]);
 const filteredCompanies = ref([]);
 const selectedCompany = ref(null);
 const allSectors = ref([]);
-const selectedSector = ref(''); 
+const selectedSector = ref('');
 const itemsPerPage = ref(10);
 const currentPage = ref(1);
 const categoria = ref('');
+const isLoading = ref(false); 
 
 const filteredJobs = computed(() => {
   return allJobs.value.filter((job) => {
@@ -122,8 +137,10 @@ const paginatedCompanies = computed(() => {
 });
 
 onMounted(async () => {
-  await jobStore.getTrabajos();
+  isLoading.value = true;
+  await jobStore.getPasantias();
   allJobs.value = jobStore.jobs;
+  isLoading.value = false;
   await empresaStore.fetchEmpresas();
   await empresaStore.fetchSector();
   allSectors.value = empresaStore.sector;
@@ -134,14 +151,14 @@ const scrollToTop = () => {
 };
 
 const prevPage = () => {
-  if (currentPage.value > 1) {
+  if (currentPage.value > 1 && !isLoading.value) {
     currentPage.value--;
     scrollToTop();
   }
 };
 
 const nextPage = () => {
-  if (currentPage.value < totalPages.value) {
+  if (currentPage.value < totalPages.value && !isLoading.value) {
     currentPage.value++;
     scrollToTop();
   }
@@ -168,6 +185,14 @@ select.sector-filter {
   background-repeat: no-repeat;
   background-position: right 0.75rem center;
   background-size: 16px 12px;
-  padding-right: 2.5rem !important; /* Ajusta según sea necesario */
+  padding-right: 2.5rem !important; 
+}
+.animate-fadeIn {
+  animation: fadeIn 0.5s ease-in-out;
+}
+
+@keyframes fadeIn {
+  0% { opacity: 0; transform: translateY(10px); }
+  100% { opacity: 1; transform: translateY(0); }
 }
 </style>
