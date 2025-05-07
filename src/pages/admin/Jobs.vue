@@ -59,13 +59,10 @@ const imagePreviewDialog = ref(false);
 const previewImageUrl = ref('');
 const multimediaStore = useMultimediaStore();
 
-// Estado de tipo de trabajo (interno/externo)
-const Tipo = [{ id: 0, tipo: 'Pasantia' }, { id: 1, tipo: 'Trabajo' }];
-
-// Funciones de formato y lógica
-function formatCurrency(value) {
-    return value ? value.toLocaleString('en-US', { style: 'currency', currency: 'USD' }) : '';
-}
+const Tipo = ref([
+    { id: 0, tipo: 'Pasantia' },
+    { id: 1, tipo: 'Trabajo' }
+]);
 
 function openNew() {
     product.value = {};
@@ -77,6 +74,7 @@ function openNew() {
 function editProduct(job) {
     editar.value = false;
     console.log('Datos del trabajo recibidos:', job); // Para debug
+    const foundTipo = Tipo.value.find(tipo => tipo.id == job.Tipo_Trabajo)
     product.value = {
         titulo: job.Titulo,
         descripcion: job.Descripcion,
@@ -88,7 +86,7 @@ function editProduct(job) {
         fecha_inicio: new Date(job.Fecha_Inicio),
         fecha_fin: job.Fecha_Fin ? new Date(job.Fecha_Fin) : null,
         duracion: job.Duracion,
-        tipo: job.Tipo_Trabajo,
+        tipo:  foundTipo ? foundTipo.id : null,
         empresa: job.Id_Empresa,
         estado: job.Estado,
         trabajo: job.Id_Trabajo,
@@ -132,7 +130,7 @@ function saveProduct() {
             Trabajo.append('Tipo_Trabajo', product.value.tipo);
             Trabajo.append('Id_Empresa', product.value.empresa);
             Trabajo.append('imagenes', imageBack.value);
-            
+
 
             try {
                 jobstate.createJobs(Trabajo).then(() => {

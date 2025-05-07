@@ -254,7 +254,7 @@ const editStudent = (student) => {
     Telefonos: student.persona?.telefonos || [{ numero: null }],
     Correo: student.persona?.Correo || "",
     carrera: student.carreras?.[0]?.Id_Carrera,
-    Genero: student.Genero,
+    Genero: student.persona.Genero,
     Id_Rol: "Estudiante"
   };
   userDialog.value = true;
