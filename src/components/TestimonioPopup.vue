@@ -71,14 +71,14 @@ async function enviarTestimonio() {
   } catch (error) {
     let mensaje = 'No se pudo enviar el testimonio.';
 
-    if (error?.response?.data?.error) {
+    if (error?.response?.data?.error ) {
+     
       mensaje = error.response.data.error;
     } else if (typeof error === 'string') {
       mensaje = error;
     } else if (error?.message) {
       mensaje = error.message;
     }
-
     toast.add({
       severity: 'error',
       summary: 'Comentario rechazado',
@@ -125,6 +125,8 @@ async function enviarTestimonio() {
       </div>
     </template>
   </Dialog>
+  <Toast />
+
 </template>
 
 <style scoped>

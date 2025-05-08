@@ -86,6 +86,7 @@ export const useUserStore = defineStore('user', {
             this.loading = true;
             try {
                 const response = await UserService.allStudents();
+                this.users = response.data.students;
                 return response.data.students;
             } catch (error) {
                 this.error = error.response?.data || 'Error al obtener estudiantes';

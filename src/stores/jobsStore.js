@@ -3,6 +3,7 @@ import jobs from "@/services/jobs";
 const JobStore = defineStore("job", {
   state: () => ({
     jobs: [],
+    pasantias:[],
     error: null,
     loading: false,
   }),
@@ -55,7 +56,7 @@ const JobStore = defineStore("job", {
     async getPasantias() {
       try {
         const response = await jobs.jobInterships();
-        this.jobs = response.data.job; 
+        this.pasantias = response.data.job; 
       } catch (error) {
         console.error("Error al obtener pasantías:", error);
       }
