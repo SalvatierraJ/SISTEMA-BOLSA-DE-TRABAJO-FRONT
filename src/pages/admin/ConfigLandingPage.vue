@@ -1,5 +1,5 @@
 <script setup>
-import { onMounted, ref } from 'vue';
+import { onMounted, onUnmounted, ref } from 'vue';
 import { useToast } from 'primevue/usetoast';
 import { useMultimediaStore } from '@/stores/MultimediaStore';
 
@@ -11,8 +11,8 @@ const videoPreviewDialog = ref(false);
 const selectedVideo = ref(null);
 const heroIconDialog = ref(false);
 const videoDialog = ref(false);
-const editDialog = ref(false); 
-const editingMultimedia = ref({ 
+const editDialog = ref(false);
+const editingMultimedia = ref({
     Id_Multimedia: null,
     Titulo: '',
     Descripcion: '',
@@ -39,8 +39,14 @@ const newVideo = ref({
 });
 
 onMounted(() => {
-   multimedias.fetchHeroIcons();
-   multimedias.fetchVideos();
+    if (multimedias.multimediaItems.length === 0) {
+        multimedias.fetchHeroIcons();
+        multimedias.fetchVideos();
+    }
+});
+
+onUnmounted(() => {
+    multimedias.multimediaItems = [];
 });
 
 function openVideoPreview(video) {
@@ -95,69 +101,6 @@ function handleVideoFile(event) {
         newVideo.value.NombrePreview = URL.createObjectURL(file);
     } else {
         toast.add({ severity: 'warn', summary: 'Archivo inválido', detail: 'Solo se permiten videos en formato MP4, WebM u OGG', life: 3000 });
-    }
-}
-
-async function saveHeroIcon() {
-    if (!newHeroIcon.value.Titulo || !newHeroIcon.value.Descripcion || !newHeroIcon.value.Nombre) {
-        toast.add({ severity: 'warn', summary: 'Campos incompletos', detail: 'Por favor, completa todos los campos y selecciona una imagen.', life: 3000 });
-        return;
-    }
-
-    loading.value = true;
-    try {
-        const formData = new FormData();
-        formData.append('Titulo', newHeroIcon.value.Titulo);
-        formData.append('Descripcion', newHeroIcon.value.Descripcion);
-        formData.append('Nombre', newHeroIcon.value.Nombre);
-        formData.append('Tipo', newHeroIcon.value.Tipo);
-        formData.append('Estado', newHeroIcon.value.Estado);
-        await multimedias.addMultimedia(formData);
-        toast.add({ severity: 'success', summary: 'Hero Icon creado', detail: 'El hero icon se ha guardado correctamente.', life: 3000 });
-        heroIconDialog.value = false;
-    } catch (error) {
-        console.error('Error al guardar Hero Icon:', error);
-        toast.add({ severity: 'error', summary: 'Error al guardar', detail: 'Hubo un problema al guardar el hero icon.', life: 3000 });
-    } finally {
-        loading.value = false;
-    }
-}
-
-async function saveVideo() {
-    if (!newVideo.value.Titulo || !newVideo.value.Descripcion || !newVideo.value.Nombre) {
-        toast.add({ severity: 'warn', summary: 'Campos incompletos', detail: 'Por favor, completa todos los campos y selecciona un video.', life: 3000 });
-        return;
-    }
-
-    loading.value = true;
-    try {
-        const formData = new FormData();
-        formData.append('Titulo', newVideo.value.Titulo);
-        formData.append('Descripcion', newVideo.value.Descripcion);
-        formData.append('Nombre', newVideo.value.Nombre);
-        formData.append('Tipo', newVideo.value.Tipo);
-        formData.append('Estado', newVideo.value.Estado);
-        await multimedias.addMultimedia(formData);
-        toast.add({ severity: 'success', summary: 'Video creado', detail: 'El video se ha guardado correctamente.', life: 3000 });
-        videoDialog.value = false;
-    } catch (error) {
-        console.error('Error al guardar video:', error);
-        toast.add({ severity: 'error', summary: 'Error al guardar', detail: 'Hubo un problema al guardar el video.', life: 3000 });
-    } finally {
-        loading.value = false;
-    }
-}
-
-async function changeStatus(item) {
-    loading.value = true;
-    try {
-        const response = await multimedias.updateMultimediaState(item.Id_Multimedia);
-        item.Estado = response.nuevo_estado;
-        toast.add({ severity: 'success', summary: 'Estado actualizado', detail: `El estado del multimedia se ha cambiado a ${item.Estado}.`, life: 3000 });
-    } catch (error) {
-        toast.add({ severity: 'error', summary: 'Error al actualizar el estado', detail: 'Hubo un problema al actualizar el estado.', life: 3000 });
-    } finally {
-        loading.value = false;
     }
 }
 
@@ -235,6 +178,69 @@ async function deleteMultimedia(item) {
     } catch (error) {
         console.error('Error al eliminar el archivo:', error);
         toast.add({ severity: 'error', summary: 'Error al eliminar', detail: 'Hubo un problema al eliminar el multimedia.', life: 3000 });
+    } finally {
+        loading.value = false;
+    }
+}
+
+async function saveHeroIcon() {
+    if (!newHeroIcon.value.Titulo || !newHeroIcon.value.Descripcion || !newHeroIcon.value.Nombre) {
+        toast.add({ severity: 'warn', summary: 'Campos incompletos', detail: 'Por favor, completa todos los campos y selecciona una imagen.', life: 3000 });
+        return;
+    }
+
+    loading.value = true;
+    try {
+        const formData = new FormData();
+        formData.append('Titulo', newHeroIcon.value.Titulo);
+        formData.append('Descripcion', newHeroIcon.value.Descripcion);
+        formData.append('Nombre', newHeroIcon.value.Nombre);
+        formData.append('Tipo', newHeroIcon.value.Tipo);
+        formData.append('Estado', newHeroIcon.value.Estado);
+        await multimedias.addMultimedia(formData);
+        toast.add({ severity: 'success', summary: 'Hero Icon creado', detail: 'El hero icon se ha guardado correctamente.', life: 3000 });
+        heroIconDialog.value = false;
+    } catch (error) {
+        console.error('Error al guardar Hero Icon:', error);
+        toast.add({ severity: 'error', summary: 'Error al guardar', detail: 'Hubo un problema al guardar el hero icon.', life: 3000 });
+    } finally {
+        loading.value = false;
+    }
+}
+
+async function saveVideo() {
+    if (!newVideo.value.Titulo || !newVideo.value.Descripcion || !newVideo.value.Nombre) {
+        toast.add({ severity: 'warn', summary: 'Campos incompletos', detail: 'Por favor, completa todos los campos y selecciona un video.', life: 3000 });
+        return;
+    }
+
+    loading.value = true;
+    try {
+        const formData = new FormData();
+        formData.append('Titulo', newVideo.value.Titulo);
+        formData.append('Descripcion', newVideo.value.Descripcion);
+        formData.append('Nombre', newVideo.value.Nombre);
+        formData.append('Tipo', newVideo.value.Tipo);
+        formData.append('Estado', newVideo.value.Estado);
+        await multimedias.addMultimedia(formData);
+        toast.add({ severity: 'success', summary: 'Video creado', detail: 'El video se ha guardado correctamente.', life: 3000 });
+        videoDialog.value = false;
+    } catch (error) {
+        console.error('Error al guardar video:', error);
+        toast.add({ severity: 'error', summary: 'Error al guardar', detail: 'Hubo un problema al guardar el video.', life: 3000 });
+    } finally {
+        loading.value = false;
+    }
+}
+
+async function changeStatus(item) {
+    loading.value = true;
+    try {
+        const response = await multimedias.updateMultimediaState(item.Id_Multimedia);
+        item.Estado = response.nuevo_estado;
+        toast.add({ severity: 'success', summary: 'Estado actualizado', detail: `El estado del multimedia se ha cambiado a ${item.Estado}.`, life: 3000 });
+    } catch (error) {
+        toast.add({ severity: 'error', summary: 'Error al actualizar el estado', detail: 'Hubo un problema al actualizar el estado.', life: 3000 });
     } finally {
         loading.value = false;
     }

@@ -19,13 +19,6 @@ import { useEmpresaStore } from "@/stores/companiesStore";
 import jobStore from "@/stores/jobsStore";
 import { useMultimediaStore } from '@/stores/MultimediaStore';
 
-// API calls
-onBeforeMount(async () => {
-    await companys.fetchEmpresas();
-    await jobstate.fetchJobs();
-    console.log(jobstate.jobs);
-});
-
 const toast = useToast();
 const dt = ref();
 const productDialog = ref(false);
@@ -59,13 +52,16 @@ const imagePreviewDialog = ref(false);
 const previewImageUrl = ref('');
 const multimediaStore = useMultimediaStore();
 
-// Estado de tipo de trabajo (interno/externo)
-const Tipo = [{ id: 0, tipo: 'Pasantia' }, { id: 1, tipo: 'Trabajo' }];
+const Tipo = ref([
+    { id: 0, tipo: 'Pasantia' },
+    { id: 1, tipo: 'Trabajo' }
+]);
 
-// Funciones de formato y lógica
-function formatCurrency(value) {
-    return value ? value.toLocaleString('en-US', { style: 'currency', currency: 'USD' }) : '';
-}
+onMounted(async () => {
+    await companys.fetchEmpresas();
+    await jobstate.fetchJobs();
+    console.log(jobstate.jobs);
+});
 
 function openNew() {
     product.value = {};
@@ -76,7 +72,7 @@ function openNew() {
 }
 function editProduct(job) {
     editar.value = false;
-    console.log('Datos del trabajo recibidos:', job); // Para debug
+    const foundTipo = Tipo.value.find(tipo => tipo.id == job.Tipo_Trabajo)
     product.value = {
         titulo: job.Titulo,
         descripcion: job.Descripcion,
@@ -88,14 +84,13 @@ function editProduct(job) {
         fecha_inicio: new Date(job.Fecha_Inicio),
         fecha_fin: job.Fecha_Fin ? new Date(job.Fecha_Fin) : null,
         duracion: job.Duracion,
-        tipo: job.Tipo_Trabajo,
+        tipo:  foundTipo ? foundTipo.id : null,
         empresa: job.Id_Empresa,
         estado: job.Estado,
         trabajo: job.Id_Trabajo,
         image: job.Nombre_Imagen || job.Imagen || null,
         imagenId: job.Id_Imagen || job.Id_Multimedia || null
     };
-    console.log('Datos del producto después de editar:', product.value); // Para debug
     submitted.value = false;
     productDialog.value = true;
     activeStep.value = '1';
@@ -106,15 +101,8 @@ function hideDialog() {
     submitted.value = false;
 }
 
-
-
-function validarCampos() {
-    const errores = [];
-    if (!imageBack.value) errores.push("La imagen es requerida.");
-    return errores;
-}
 function saveProduct() {
-    if (editar.value) {  // Si estamos creando un nuevo trabajo
+    if (editar.value) {  
         submitted.value = true;
         if (product.value.titulo?.trim()) {
             const Trabajo = new FormData();
@@ -131,9 +119,8 @@ function saveProduct() {
             Trabajo.append('Estado', product.value.estado);
             Trabajo.append('Tipo_Trabajo', product.value.tipo);
             Trabajo.append('Id_Empresa', product.value.empresa);
-            Trabajo.append('imagenes', imageBack.value);
+            Trabajo.append('imagen', imageBack.value); // obtiene el archivo de la imagen
             
-
             try {
                 jobstate.createJobs(Trabajo).then(() => {
                     toast.add({
@@ -155,17 +142,16 @@ function saveProduct() {
                         life: 3000
                     });
                 });
-            } catch (error) {
-                console.error('Error inesperado:', error);
+            } 
+            catch (error) {
                 toast.add({
                     severity: 'error',
                     summary: 'Error',
                     detail: 'Ocurrió un error inesperado',
                     life: 3000
                 });
-            }
-        }
-    } else {  // Si estamos editando un trabajo existente
+    }}} 
+    else {  //editar
         submitted.value = true;
         const Trabajo = new FormData();
         Trabajo.append("_method", "PUT");
@@ -182,8 +168,7 @@ function saveProduct() {
         Trabajo.append('Estado', product.value.estado);
         Trabajo.append('Tipo_Trabajo', product.value.tipo);
         Trabajo.append('Id_Empresa', product.value.empresa);
-        Trabajo.append('imagenes', imageBack.value)
-
+        Trabajo.append('imagen', imageBack.value);
         try {
             jobstate.updateJob(product.value.trabajo, Trabajo).then(() => {
                 toast.add({
@@ -218,20 +203,6 @@ function saveProduct() {
     }
 }
 
-
-function findIndexById(id) {
-    return products.value.findIndex((product) => product.id === id);
-}
-
-function createId() {
-    let id = '';
-    const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
-    for (let i = 0; i < 5; i++) {
-        id += chars.charAt(Math.floor(Math.random() * chars.length));
-    }
-    return id;
-}
-
 function onImageSelect(event) {
     const file = event.files[0];
     imageBack.value = file;
@@ -239,7 +210,7 @@ function onImageSelect(event) {
     reader.onload = () => { product.value.image = reader.result; };
     reader.readAsDataURL(file);
 }
-//Funcionalidad de botones
+
 function confirmDeleteProduct(trabajo) {
     product.value = trabajo;
     deleteProductDialog.value = true;
@@ -248,9 +219,9 @@ function confirmDeleteProduct(trabajo) {
 
 async function deleteProduct(id) {
     try {
-        await jobstate.deleteJob(id); // 👈 Llamar a tu método de eliminar
+        await jobstate.deleteJob(id); 
         toast.add({ severity: 'success', summary: 'Eliminado', detail: 'Trabajo eliminado correctamente', life: 3000 });
-        await jobstate.fetchJobs(); // Refrescar la tabla
+        await jobstate.fetchJobs(); 
         console.log('se elimino correctamente');
     } catch (error) {
         console.error(error);
@@ -267,10 +238,8 @@ async function deleteImage() {
     if (!editar.value) {
         if (product.value.image && product.value.imagenId) {
             try {
-                // Primero eliminamos la imagen del servidor
+                
                 await multimediaStore.deleteMultimediaItem(product.value.imagenId);
-
-                // Luego actualizamos el trabajo para remover la referencia a la imagen
                 const trabajoActualizado = {
                     ...product.value,
                     Nombre_Imagen: null,
@@ -278,16 +247,12 @@ async function deleteImage() {
                     Id_Imagen: null,
                     Id_Multimedia: null
                 };
-
-                // Actualizamos el trabajo en el backend
                 await jobstate.updateJob(product.value.trabajo, trabajoActualizado);
 
-                // Actualizamos el estado local
                 product.value.image = null;
                 product.value.imagenId = null;
                 imageBack.value = null;
 
-                // Actualizamos la lista de trabajos
                 await jobstate.fetchJobs();
 
                 toast.add({
@@ -407,7 +372,7 @@ async function deleteImage() {
         <Dialog v-model:visible="imagePreviewDialog" :style="{ width: '500px' }" header="Previsualización de Imagen"
             :modal="true">
             <div class="flex justify-center">
-                <img :src="previewImageUrl" alt="Previsualización" class="max-w-full max-h-96 object-contain" />
+                <img :src="previewImageUrl" alt="Previsualización" class="max-w-full max-h-96 object-contain rounded-sm" />
             </div>
         </Dialog>
 
