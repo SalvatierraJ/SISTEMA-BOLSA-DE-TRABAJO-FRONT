@@ -90,7 +90,6 @@ export const useAuthStore = defineStore("auth", {
 
         async fetchUser() {
             if (!this.token) {
-                console.log("No hay token, no se puede obtener información del usuario");
                 return null;
             }
             

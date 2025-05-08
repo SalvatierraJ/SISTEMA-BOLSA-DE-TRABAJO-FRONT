@@ -20,6 +20,7 @@ watch(
     <ConfirmDialog  appendTo="body"/> 
     <router-view />
     <ChatbotFAQ />
+    <TestimonioPopup />
   </div>
 </template>
 <style>

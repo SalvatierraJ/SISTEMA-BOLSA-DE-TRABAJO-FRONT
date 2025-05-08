@@ -183,6 +183,16 @@ const routes = [
         }
       },
       {
+        path:"/Testimonios-Utepsa",
+        name:"Testimonios Utepsa",
+        component: () => import("@/pages/admin/testimonios.vue"),
+        meta:{
+          title:"Testimonios Utepsa",
+          requiresAuth: true,
+          allowedRoles: ["Administrador"]
+        }
+      },
+      {
         path:"/Cuentas-Administrativas",
         name:"Control de Cuentas Administrativas",
         component: () => import("@/pages/admin/roles.vue"),

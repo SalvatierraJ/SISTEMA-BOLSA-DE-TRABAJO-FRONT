@@ -1,21 +1,13 @@
 <template>
   <section class="w-full min-h-screen bg-white flex flex-col items-center justify-center px-4 py-10">
-    <h2 class="text-2xl sm:text-3xl md:text-4xl font-bold text-red-600 mb-8 text-center">Testimonios de nuestros estudiantes</h2>
+    <h2 class="text-2xl sm:text-3xl md:text-4xl font-bold text-red-600 mb-8 text-center">Testimonios de nuestros
+      estudiantes</h2>
 
     <div class="grid gap-6 grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 max-w-screen-xl w-full">
-      <TestimonialCard
-        v-for="(testimonio, index) in testimonios"
-        :key="testimonio.Id"
-        :name="testimonio.nombre"
-        :title="testimonio.carrera"
-        :image="testimonio.imagen"
-        :headline="testimonio.Titulo"
-        :review="testimonio.Comentario"
-        :bg="getBgColor(index)"
-        :textColor="getTextColor(index)"
-        :class="getGridClass(index)"
-        :quote="index === 0"
-      />
+      <TestimonialCard v-for="(testimonio, index) in testimonios" :key="testimonio.Id" :name="testimonio.nombre"
+        :title="testimonio.carrera" :image="testimonio.imagen" :headline="testimonio.Titulo"
+        :review="testimonio.Comentario" :bg="getBgColor(index)" :textColor="getTextColor(index)"
+        :class="getGridClass(index)" :quote="index === 0" />
     </div>
   </section>
 </template>
@@ -31,7 +23,9 @@ const testimonios = ref([]);
 const fetchTestimonios = async () => {
   try {
     await testimoniosStore.fetchTestimonios();
-    testimonios.value = testimoniosStore.testimonio?.slice(0, 5) || [];
+    testimonios.value = testimoniosStore.testimonio
+      ?.filter(t => t.Estado === 'Activo')
+      .slice(0, 5) || [];
   } catch (error) {
     console.error("Error al traer testimonios:", error);
     testimonios.value = [];
@@ -67,5 +61,4 @@ const getTextColor = (index) => {
 
 
 
-<style scoped>
-</style>
+<style scoped></style>

@@ -50,6 +50,11 @@ const model = ref([
         icon: "pi pi-fw pi-cog",
         to: "/Cuentas-Administrativas"
       },
+      {
+        label: "Testimonios",
+        icon : "pi pi-fw pi-cog",
+        to:"/Testimonios-Utepsa"
+      }
     ],
   },
   {
