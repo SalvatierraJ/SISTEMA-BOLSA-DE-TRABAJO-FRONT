@@ -20,11 +20,17 @@ onMounted(async () => {
     await multimediaStore.fetchVideos();
 
     // Cargar hero icon
-    const activeHero = multimediaStore.multimediaItems.filter(item => item.Estado == "Activo" && item.Tipo === 'heroicon');
+    const activeHero = multimediaStore.heroIcons.filter(
+      item => item.Estado === "Activo" && item.Tipo === "heroicon"
+    );
 
-    if (activeHero) {
-      activeHeroImage.value = activeHero.map(item => item.Nombre);
+    if (activeHero.length > 0) {
+      const randomIndex = Math.floor(Math.random() * activeHero.length);
+      activeHeroImage.value = activeHero[randomIndex].Nombre;
+    } else {
+      activeHeroImage.value = null; // o alguna imagen por defecto
     }
+
 
     // Cargar videos
     const activeVideos = multimediaStore.multimediaItems.filter(item => item.Tipo === 'Video' && item.Estado === 'Activo');
