@@ -140,7 +140,7 @@ onMounted(async () => {
   
   isLoading.value = true; 
   await jobStore.getPasantias();
-  allInternships.value = jobStore.jobs;
+  allInternships.value = jobStore.pasantias;
   isLoading.value = false;
   await empresaStore.fetchEmpresas();
   await empresaStore.fetchSector();
