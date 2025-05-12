@@ -28,21 +28,21 @@
           <router-link to="/internships" class="text-gray-700 hover:text-[#cf152d]" :class="{ 'text-[#cf152d] font-semibold': $route.path === '/internships' }">
             Pasantías
           </router-link>
-          <span v-if="$route.path === '/internships'" class="absolute top-7 left-3 right-3 h-[3px] bg-[#cf152d] rounded-full"></span>
+          <span v-if="$route.path.startsWith('/internships')" class="absolute top-7 left-3 right-3 h-[3px] bg-[#cf152d] rounded-full"></span>
         </div>
 
         <div class="relative px-4" v-if="isLog">
           <router-link to="/jobs" class="text-gray-700 hover:text-[#cf152d]" :class="{ 'text-[#cf152d] font-semibold': $route.path === '/jobs' }">
             Trabajos
           </router-link>
-          <span v-if="$route.path === '/jobs'" class="absolute top-7 left-3 right-3 h-[3px] bg-[#cf152d] rounded-full"></span>
+          <span v-if="$route.path.startsWith('/jobs')" class="absolute top-7 left-3 right-3 h-[3px] bg-[#cf152d] rounded-full"></span>
         </div>
 
         <div class="relative px-4" v-if="isLog">
           <router-link to="/companies" class="text-gray-700 hover:text-[#cf152d]" :class="{ 'text-[#cf152d] font-semibold': $route.path === '/companies' }">
             Empresas
           </router-link>
-          <span v-if="$route.path === '/companies'" class="absolute top-7 left-3 right-3 h-[3px] bg-[#cf152d] rounded-full"></span>
+          <span v-if="$route.path.startsWith('/companies')" class="absolute top-7 left-3 right-3 h-[3px] bg-[#cf152d] rounded-full"></span>
         </div>
 
         <div class="relative px-4" v-if="isLog">

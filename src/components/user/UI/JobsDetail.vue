@@ -17,11 +17,11 @@
         <!-- Contenido Principal -->
         <div class="md:col-span-2 bg-white p-6 rounded-lg shadow-lg">
           <h3 class="text-2xl font-bold text-gray-800">
-            🎯 Objetivo del Cargo
+            <i class="pi pi-briefcase" style="font-size: 1.5rem; color: #cf152d;"></i> Objetivo del Cargo
           </h3>
           <p class="text-gray-600 mt-2">{{ job.Description }}</p>
 
-          <h3 class="text-2xl font-bold text-gray-800 mt-6">🔹 Requisitos</h3>
+          <h3 class="text-2xl font-bold text-gray-800 mt-6"><i class="pi pi-bullseye" style="font-size: 1.5rem; color: #cf152d;"></i>  Requisitos</h3>
           <ul class="list-disc pl-6 text-gray-600">
             <li v-for="(item, index) in job.requisitos" :key="index">
               {{ item }}
@@ -29,11 +29,11 @@
           </ul>
 
           <h3 class="text-2xl font-bold text-gray-800 mt-6">
-            🔹 Competencias Clave
+            <i class="pi pi-bullseye" style="font-size: 1.5rem; color: #cf152d;"></i> Competencias Clave
           </h3>
           <ul class="list-disc pl-6 text-gray-600">
             <li v-for="(item, index) in job.competencias" :key="index">
-              📌 {{ item }}
+               {{ item }}
             </li>
           </ul>
         </div>
@@ -41,21 +41,21 @@
         <!-- Sidebar -->
         <aside class="bg-white p-6 rounded-lg shadow-lg">
           <h3 class="text-xl font-bold text-gray-800">
-            📌 Detalles del Trabajo
+            Detalles del Trabajo
           </h3>
           <ul class="mt-4 space-y-2 text-gray-600">
-            <li><strong>📅 Fecha de publicación:</strong> {{ job.Date }}</li>
-            <li><strong>📅 Fecha de caducidad:</strong> {{ job.EndDate }}</li>
-            <li><strong>📍 Ubicación:</strong> {{ job.Location }}</li>
-            <li><strong>💼 Tipo:</strong> {{ job.Tipo }}</li>
-            <li><strong>👥 Empresa:</strong> {{ job.Company }}</li>
+            <li><strong><i class="pi pi-calendar-minus" style="font-size: 1rem; color: #cf152d;"></i> Fecha de publicación:</strong> {{ job.Date }}</li>
+            <li><strong><i class="pi pi-calendar-minus" style="font-size: 1rem; color: #cf152d;"></i> Fecha de caducidad:</strong> {{ job.EndDate }}</li>
+            <li><strong><i class="pi pi-map-marker" style="font-size: 1rem; color: #cf152d;"></i> Ubicación:</strong> {{ job.Location }}</li>
+            <li><strong><i class="pi pi-briefcase" style="font-size: 1rem; color: #cf152d;"></i> Tipo:</strong> {{ job.Tipo }}</li>
+            <li><strong><i class="pi pi-building" style="font-size: 1rem; color: #cf152d;"></i> Empresa:</strong> {{ job.Company }}</li>
           </ul>
 
-          <h3 class="text-xl font-bold text-gray-800 mt-6">📞 Contacto</h3>
+          <h3 class="text-xl font-bold text-gray-800 mt-6">Contacto</h3>
           <ul class="mt-4 space-y-2 text-gray-600">
-            <li>📱 <strong>Teléfono:</strong> {{ job.Telefono }}</li>
+            <li><i class="pi pi-phone" style="font-size: 1rem; color: #cf152d;"></i> <strong>Teléfono:</strong> {{ job.Telefono }}</li>
             <li>
-              📧 <strong>Correo:</strong>
+              <i class="pi pi-envelope" style="font-size: 1rem; color: #cf152d;"></i> <strong>Correo:</strong>
               <a
                 :href="'mailto:' + job.Correo"
                 class="text-blue-500 underline"
@@ -65,7 +65,7 @@
           </ul>
 
           <h3 class="text-xl font-bold text-gray-800 mt-6">
-            🌍 Redes Sociales
+            <i class="pi pi-globe" style="font-size: 1rem; color: #cf152d;"></i> Redes Sociales
           </h3>
           <a
             :href="job.RedSocial"

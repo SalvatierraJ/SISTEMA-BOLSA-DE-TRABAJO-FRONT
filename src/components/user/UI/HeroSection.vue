@@ -7,6 +7,12 @@ const props = defineProps({
     type: String,
     required: true
   },
+  objectFit: {
+    type: String,
+    default: 'cover',
+    validator: value => ['cover', 'contain', 'fill', 'none', 'scale-down'].includes(value)
+  }
+  ,
   description: {
     type: String,
     required: true
@@ -52,12 +58,13 @@ const props = defineProps({
   ]">
     <!-- Imagen de fondo -->
     <img v-if="bannerType === 'custom'" :src="bannerImage" :alt="title" :class="[
-      'w-full h-full object-cover',
+      `w-full h-full object-${objectFit}`,
       variant === 'fullscreen' ? '' : 'brightness-75'
     ]" />
 
     <!-- Contenido encima -->
-    <div class="text-red-600 absolute inset-0 flex flex-col justify-center items-center overflow-hidden text-center px-4">
+    <div
+      class="text-red-600 absolute inset-0 flex flex-col justify-center items-center overflow-hidden text-center px-4">
       <h1
         :class="variant === 'fullscreen' ? 'text-3xl md:text-4xl font-extrabold mb-4 overflow-hidden' : 'text-2xl md:text-3xl font-bold overflow-hidden text-red-600'">
         {{ title }}

@@ -4,8 +4,8 @@
       estudiantes</h2>
 
     <div class="grid gap-6 grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 max-w-screen-xl w-full">
-      <TestimonialCard v-for="(testimonio, index) in testimonios" :key="testimonio.Id" :name="testimonio.nombre"
-        :title="testimonio.carrera" :image="testimonio.imagen" :headline="testimonio.Titulo"
+      <TestimonialCard v-for="(testimonio, index) in testimonios" :key="testimonio.Id_Testimonio" :name="testimonio.usuario.personas[0].Nombre + ' ' + testimonio.usuario.personas[0].Apellido1 + ' ' + testimonio.usuario.personas[0].Apellido2"
+        :title="testimonio.usuario.personas[0].estudiantes[0].carreras[0].Nombre " :image="testimonio.usuario.multimedia[0]?.Nombre || 'recurso no disponible'  " :headline="testimonio.Titulo"
         :review="testimonio.Comentario" :bg="getBgColor(index)" :textColor="getTextColor(index)"
         :class="getGridClass(index)" :quote="index === 0" />
     </div>

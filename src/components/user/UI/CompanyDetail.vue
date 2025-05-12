@@ -1,85 +1,3 @@
-<template>
-  <div>
-    <HeroSection
-      :title="company.Nombre"
-      :subtitle="company.sector?.Nombre || 'Sin sector'"
-      :bannerImage="
-        company.usuario?.multimedia?.length > 0
-          ? company.usuario.multimedia[0].Nombre
-          : '/default-logo.jpg'
-      "
-      class="mb-8"
-    />
-    <section class="container mx-auto px-6 py-8">
-      <div class="bg-white p-6 rounded-lg shadow-lg">
-        <h3 class="text-2xl font-bold text-gray-800 mb-4">
-          📌 Información General
-        </h3>
-        <div class="grid md:grid-cols-2 gap-6">
-          <div>
-            <p class="text-gray-700">
-              <strong>📍 Dirección:</strong> {{ company.address }}
-            </p>
-            <p class="text-gray-700">
-              <strong>📞 Teléfono:</strong>
-              <span v-if="company.telefonos && company.telefonos.length">
-                {{ company.telefonos.map(tel => tel.numero).join(', ') }}
-              </span>
-              <span v-else>No disponible</span>
-            </p>
-            <p class="text-gray-700">
-              <strong>📧 Correo:</strong> {{ company.mail }}
-            </p>
-            <p class="text-gray-700">
-              <strong>🌍 Sitio Web:</strong> {{ company.website }}
-            </p>
-          </div>
-          <div>
-            <p class="text-gray-700">
-              <strong>🏭 Industria Primaria:</strong>
-              {{ company.primaryIndustry }}
-            </p>
-            <p class="text-gray-700">
-              <strong>📢 Empleos Abiertos:</strong> {{ company.openJobs }}
-            </p>
-            <p class="text-gray-700">
-              <strong>🔗 Redes Sociales:</strong> {{ company.socialNetworks }}
-            </p>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section class="container mx-auto px-6 py-8">
-      <div class="bg-white p-6 rounded-lg shadow-lg">
-        <h3 class="text-2xl font-bold text-gray-800 mb-4">
-          📝 Acerca de la Empresa
-        </h3>
-        <p class="text-gray-600 leading-relaxed">{{ company.description_1 }}</p>
-        <p class="text-gray-600 leading-relaxed mt-4">
-          {{ company.description_2 }}
-        </p>
-        <p class="text-gray-600 leading-relaxed mt-4">
-          {{ company.description_3 }}
-        </p>
-      </div>
-    </section>
-
-    <section class="container mx-auto px-6 py-8">
-      <h3 class="text-2xl font-bold text-red-600 text-center mb-6">
-        Trabajos/Pasantias Disponibles
-      </h3>
-      <div class="grid md:grid-cols-3 gap-8">
-        <JobsCard
-          v-for="job in paginatedCompanies"
-          :key="job.Id_Trabajo"
-          :job="job"
-          class="animate-fadeIn"
-        />
-      </div>
-    </section>
-  </div>
-</template>
 
 <script>
 import HeroSection from "../UI/HeroSection.vue";
@@ -105,6 +23,7 @@ export default {
 
     if (empresa) {
       this.company = {
+        name: empresa.Nombre,
         address: empresa.Direccion,
         telefonos: empresa.telefonos || [], // Modificado para manejar el array de teléfonos
         mail: empresa.Correo,
@@ -115,6 +34,10 @@ export default {
         description_1: empresa.Descripcion || "No hay descripción disponible",
         description_2: empresa.Mision || "",
         description_3: empresa.Vision || "",
+        logo: empresa.usuario?.multimedia?.length > 0
+          ? empresa.usuario.multimedia[0].Nombre
+          : "/default-logo.jpg",
+          
       };
 
       this.paginatedCompanies = (empresa.trabajos || [])
@@ -143,6 +66,85 @@ export default {
   },
 };
 </script>
+<template>
+  <div>
+    <HeroSection
+      :title="company.name"
+      :subtitle="company.primaryIndustry || 'Sin sector'"
+      :bannerImage="company.logo"
+      class="mb-8"
+    />
+    <section class="container mx-auto px-6 py-8">
+      <div class="bg-white p-6 rounded-lg shadow-lg">
+        <h3 class="text-2xl font-bold text-gray-800 mb-4">
+          Información General
+        </h3>
+        <div class="grid md:grid-cols-2 gap-6">
+          <div>
+            <p class="text-gray-700">
+              <strong><i class="pi pi-map-marker" style="font-size: 1rem; color: #cf152d;"></i> Dirección:</strong> {{ company.address }}
+            </p>
+            <p class="text-gray-700">
+              <strong><i class="pi pi-phone" style="font-size: 1rem; color: #cf152d;"></i> Teléfono:</strong>
+              <span v-if="company.telefonos && company.telefonos.length">
+                {{ company.telefonos.map(tel => tel.numero).join(', ') }}
+              </span>
+              <span v-else>No disponible</span>
+            </p>
+            <p class="text-gray-700">
+              <strong><i class="pi pi-envelope" style="font-size: 1rem; color: #cf152d;"></i> Correo:</strong> {{ company.mail }}
+            </p>
+            <p class="text-gray-700">
+              <strong><i class="pi pi-globe" style="font-size: 1rem; color: #cf152d;"></i> Sitio Web:</strong> {{ company.website }}
+            </p>
+          </div>
+          <div>
+            <p class="text-gray-700">
+              <strong> <i class="pi pi-building" style="font-size: 1rem; color: #cf152d;" ></i> Industria Primaria:</strong>
+              {{ company.primaryIndustry }}
+            </p>
+            <p class="text-gray-700">
+              <strong><i class="pi pi-briefcase" style="font-size: 1rem; color: #cf152d;"></i> Empleos Abiertos:</strong> {{ company.openJobs }}
+            </p>
+            <p class="text-gray-700">
+              <strong><i class="pi pi-globe" style="font-size: 1rem; color: #cf152d;"></i> Redes Sociales:</strong> {{ company.socialNetworks }}
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="container mx-auto px-6 py-8">
+      <div class="bg-white p-6 rounded-lg shadow-lg">
+        <h3 class="text-2xl font-bold text-gray-800 mb-4">
+          Acerca de la Empresa
+        </h3>
+        <p class="text-gray-600 leading-relaxed">{{ company.description_1 }}</p>
+        <p class="text-gray-600 leading-relaxed mt-4">
+          {{ company.description_2 }}
+        </p>
+        <p class="text-gray-600 leading-relaxed mt-4">
+          {{ company.description_3 }}
+        </p>
+      </div>
+    </section>
+
+    <section class="container mx-auto px-6 py-8">
+      <h3 class="text-2xl font-bold text-red-600 text-center mb-6">
+        Trabajos/Pasantias Disponibles
+      </h3>
+      <div class="grid md:grid-cols-3 gap-8">
+        <JobsCard
+          v-for="job in paginatedCompanies"
+          :key="job.Id_Trabajo"
+          :job="job"
+          class="animate-fadeIn"
+        />
+      </div>
+    </section>
+  </div>
+</template>
+
 
 <style scoped>
 .content-container {

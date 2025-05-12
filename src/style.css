@@ -1,4 +1,6 @@
 @import 'tailwindcss';
+
+@import 'primeicons/primeicons.css';
 html, body {
     margin: 0;
     padding: 0;

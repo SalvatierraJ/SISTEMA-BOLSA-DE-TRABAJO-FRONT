@@ -1,10 +1,6 @@
 <template>
   <div class="bg-white rounded-lg shadow-md overflow-hidden transform transition hover:scale-105">
-    <img
-      :src="safeJob.image"
-      alt="Imagen Trabajo"
-      class="w-full h-36 object-cover"
-    />
+    <img :src="safeJob.image" alt="Imagen Trabajo" class="w-full h-36 object-cover" />
 
     <!-- Contenido -->
     <div class="flex flex-col flex-1 p-4">
@@ -16,11 +12,9 @@
 
       <div class="flex items-center justify-between">
         <span class="text-gray-500 text-sm">{{ safeJob.empresa }}</span>
-        <router-link
-          :to="`/jobs/${safeJob.id}`"
-          class="bg-[#cf152d] text-white px-4 py-2 rounded-lg text-sm hover:bg-[#cf152d] transition"
-        >
-          Ver más
+        <router-link :to="safeJob.tipo === 'Pasantia' ? `/internships/${safeJob.id}` : `/jobs/${safeJob.id}`"
+          class="bg-[#cf152d] text-white px-4 py-2 rounded-lg text-sm hover:bg-[#b01325] transition">
+          {{ safeJob.tipo === 'Pasantia' ? 'Ver Pasantía' : 'Ver Trabajo' }}
         </router-link>
       </div>
     </div>
@@ -47,7 +41,8 @@ export default {
           : this.job.Requisitos || "Ninguno",
         empresa: this.job.empresa?.Nombre || "Empresa no especificada",
         image:
-          this.job.multimedia?.[0]?.Nombre || "/default-image.jpg"
+          this.job.multimedia?.[0]?.Nombre || "/default-image.jpg",
+        tipo: this.job.Tipo_Trabajo === "0" ? "Pasantia" : "Trabajo",
       };
     },
   },

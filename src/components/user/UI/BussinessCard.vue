@@ -17,7 +17,7 @@
         <h3 class="text-xl font-bold text-gray-800 mt-3">{{ company.Nombre }}</h3>
       </div>
       <div class="flex flex-col items-center mt-2">
-        <p class="text-gray-600">📌 Sector: {{ company.sector.Nombre }}</p>
+        <p class="text-gray-600"><i class="pi pi-building" style="font-size: 1rem; color: #cf152d;"></i> Sector: {{ company.sector.Nombre }}</p>
       </div>
     </div>
     <div class="flex justify-center mt-auto">
