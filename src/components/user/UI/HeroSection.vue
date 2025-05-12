@@ -1,7 +1,4 @@
 <script setup>
-import { ref, onMounted } from 'vue'
-import { useMultimediaStore } from '@/stores/MultimediaStore'
-
 const props = defineProps({
   title: {
     type: String,
@@ -9,7 +6,7 @@ const props = defineProps({
   },
   description: {
     type: String,
-    required: true
+    required: false
   },
   bannerType: {
     type: String,

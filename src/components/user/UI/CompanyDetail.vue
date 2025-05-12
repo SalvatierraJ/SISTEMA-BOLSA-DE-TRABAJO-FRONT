@@ -1,15 +1,10 @@
 <template>
   <div>
-    <HeroSection
-      :title="company.Nombre"
-      :subtitle="company.sector?.Nombre || 'Sin sector'"
-      :bannerImage="
-        company.usuario?.multimedia?.length > 0
-          ? company.usuario.multimedia[0].Nombre
-          : '/default-logo.jpg'
-      "
-      class="mb-8"
-    />
+    <HeroSection 
+    :title="company.Nombre" 
+    :description="company.sector?.Nombre || 'Sin sector'" 
+    :bannerImage="company.Image"
+    class="mb-8" />
     <section class="container mx-auto px-6 py-8">
       <div class="bg-white p-6 rounded-lg shadow-lg">
         <h3 class="text-2xl font-bold text-gray-800 mb-4">
@@ -23,7 +18,7 @@
             <p class="text-gray-700">
               <strong>📞 Teléfono:</strong>
               <span v-if="company.telefonos && company.telefonos.length">
-                {{ company.telefonos.map(tel => tel.numero).join(', ') }}
+                {{company.telefonos.map(tel => tel.numero).join(', ')}}
               </span>
               <span v-else>No disponible</span>
             </p>
@@ -43,7 +38,14 @@
               <strong>📢 Empleos Abiertos:</strong> {{ company.openJobs }}
             </p>
             <p class="text-gray-700">
-              <strong>🔗 Redes Sociales:</strong> {{ company.socialNetworks }}
+              <strong class="mr-2">🔗 Redes Sociales:</strong>
+              <span v-if="company.socialNetworks && company.socialNetworks.length">
+                <a v-for="(redSocial, index) in company.socialNetworks" :key="index" :href="redSocial.enlace"
+                  target="_blank" class="text-blue-500 hover:underline mr-2">
+                  <i :class="'pi pi-' + redSocial.red.toLowerCase()"></i> {{ redSocial.red }}
+                </a>
+              </span>
+              <span v-else>No disponible</span>
             </p>
           </div>
         </div>
@@ -56,12 +58,6 @@
           📝 Acerca de la Empresa
         </h3>
         <p class="text-gray-600 leading-relaxed">{{ company.description_1 }}</p>
-        <p class="text-gray-600 leading-relaxed mt-4">
-          {{ company.description_2 }}
-        </p>
-        <p class="text-gray-600 leading-relaxed mt-4">
-          {{ company.description_3 }}
-        </p>
       </div>
     </section>
 
@@ -70,22 +66,16 @@
         Trabajos/Pasantias Disponibles
       </h3>
       <div class="grid md:grid-cols-3 gap-8">
-        <JobsCard
-          v-for="job in paginatedCompanies"
-          :key="job.Id_Trabajo"
-          :job="job"
-          class="animate-fadeIn"
-        />
+        <JobsCard v-for="job in paginatedCompanies" :key="job.Id_Trabajo" :job="job" class="animate-fadeIn" />
       </div>
     </section>
   </div>
 </template>
-
 <script>
 import HeroSection from "../UI/HeroSection.vue";
 import JobsCard from "@/components/user/UI/JobsCard.vue";
 import { useEmpresaStore } from "@/stores/companiesStore";
-
+import 'primeicons/primeicons.css'
 export default {
   name: "CompaniesDetail",
   components: {
@@ -102,19 +92,21 @@ export default {
     const id = this.$route.params.id;
     const empresaStore = useEmpresaStore();
     const empresa = await empresaStore.getCompanyById(id);
+    console.log("Empresa data:", empresa); 
 
     if (empresa) {
       this.company = {
+        Nombre: empresa.Nombre,
+        Sector: empresa.sector?.Nombre || "Sin sector",
         address: empresa.Direccion,
-        telefonos: empresa.telefonos || [], // Modificado para manejar el array de teléfonos
+        telefonos: empresa.telefonos || [],
         mail: empresa.Correo,
         website: empresa.Direccion_Web || "-",
         primaryIndustry: empresa.sector?.Nombre || "Sin sector",
         openJobs: empresa.trabajos?.length || 0,
-        socialNetworks: empresa.Redes_Sociales || "No disponible",
+        socialNetworks: empresa.Redes_Sociales || "No disponible", // Manteniendo esta línea
         description_1: empresa.Descripcion || "No hay descripción disponible",
-        description_2: empresa.Mision || "",
-        description_3: empresa.Vision || "",
+        Image: empresa.usuario.multimedia?.[0]?.Nombre || "/default.jpg",
       };
 
       this.paginatedCompanies = (empresa.trabajos || [])
@@ -133,6 +125,7 @@ export default {
           return [json];
         }
       }
+
       function getLogo(empresa) {
         if (empresa?.usuario?.multimedia?.length) {
           return empresa.usuario.multimedia[0].Nombre;
