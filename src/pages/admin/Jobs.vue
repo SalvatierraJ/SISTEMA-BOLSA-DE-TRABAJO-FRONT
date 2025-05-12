@@ -518,7 +518,7 @@ async function deleteImage() {
                             <Button label="Anterior" icon="pi pi-arrow-left" @click="activateCallback('2')" />
                             <div class="flex gap-2">
                                 <Button label="Cancelar" icon="pi pi-times" text @click="hideDialog" />
-                                <Button label="Guardar" icon="pi pi-check" @click="saveProduct" />
+                                <Button label="Guardar" icon="pi pi-check" @click="saveProduct" :loading="loading" class="p-button-success" />
                             </div>
                         </div>
                     </StepPanel>
