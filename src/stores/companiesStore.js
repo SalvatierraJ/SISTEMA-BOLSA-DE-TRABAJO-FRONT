@@ -13,16 +13,18 @@ export const useEmpresaStore = defineStore("empresa", {
         async fetchEmpresas() {
             this.loading = true;
             try {
-                const response = await companieService.getAll();
-                this.empresas = response.data.companys;
+              const response = await companieService.getAll();
+              this.empresas = response.data.companys.map(empresa => {
+                return empresa;
+              });
             } catch (error) {
-                this.error = error;
-                console.error("Error al cargar empresas:", error);
+              this.error = error;
+              console.error("Error al cargar empresas:", error);
             } finally {
-                this.loading = false;
+              this.loading = false;
             }
-        },
-
+          },
+      
         async addEmpresa(data) {
             try {
                 const response = await companieService.create(data);
@@ -94,14 +96,19 @@ export const useEmpresaStore = defineStore("empresa", {
                 throw error;
             }
         },
-        async getCompanyById(id){
-            try{
-                const response = await companieService.getById(id);
-                return response.data.company;
-            }catch(error){
-                throw error;
+        async getCompanyById(id) {
+            try {
+              const response = await companieService.getById(id);
+              const company = response.data.company;
+              if (typeof company.Redes_Sociales === 'string') {
+                company.Redes_Sociales = JSON.parse(company.Redes_Sociales);
+              } else if (!company.Redes_Sociales) {
+                company.Redes_Sociales = [];
+              }
+              return company;
+            } catch (error) {
+              throw error;
             }
-        }
+          }
     }
 });
-

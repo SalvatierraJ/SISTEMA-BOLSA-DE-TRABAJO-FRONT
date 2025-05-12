@@ -15,7 +15,11 @@
               class="sector-filter w-64 p-2 border border-gray-300 rounded-lg :hover:bg-gray-200 :hover:border-gray-400 in-focus:border-gray-400"
             >
               <option value="">Todos los Sectores</option>
-              <option v-for="sector in allSectors" :key="sector.Id_Sector" :value="sector.Nombre">
+              <option
+                v-for="sector in allSectors"
+                :key="sector.Id_Sector"
+                :value="sector.Nombre"
+              >
                 {{ sector.Nombre }}
               </option>
             </select>
@@ -39,7 +43,9 @@
             v-if="isLoading"
             class="absolute top-0 left-0 w-full h-full bg-gray-100 bg-opacity-50 flex justify-center items-center z-10"
           >
-            <div class="animate-spin rounded-full h-16 w-16 border-t-4 border-b-4 border-[#cf152d] shadow-md"></div>
+            <div
+              class="animate-spin rounded-full h-16 w-16 border-t-4 border-b-4 border-[#cf152d] shadow-md"
+            ></div>
           </div>
           <p class="text-left mb-4 mt-4 px-4 text-lg font-normal">
             Existen {{ filteredInternships.length }} pasantías disponibles:
@@ -51,7 +57,10 @@
               :job="internship"
               class="animate-fadeIn"
             />
-            <div v-if="!isLoading && paginatedInternships.length === 0" class="col-span-full text-center py-6 text-gray-600">
+            <div
+              v-if="!isLoading && paginatedInternships.length === 0"
+              class="col-span-full text-center py-6 text-gray-600"
+            >
               No se encontraron pasantías con los filtros aplicados.
             </div>
           </div>
@@ -70,12 +79,19 @@
               viewBox="0 0 24 24"
               stroke="currentColor"
             >
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M15 19l-7-7 7-7"
+              />
             </svg>
             Anterior
           </button>
 
-          <div class="bg-white px-6 py-2 rounded-full shadow-inner text-gray-700 font-semibold text-base">
+          <div
+            class="bg-white px-6 py-2 rounded-full shadow-inner text-gray-700 font-semibold text-base"
+          >
             Página {{ currentPage }} de {{ totalPages }}
           </div>
 
@@ -92,7 +108,12 @@
               viewBox="0 0 24 24"
               stroke="currentColor"
             >
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M9 5l7 7-7 7"
+              />
             </svg>
           </button>
         </div>
@@ -105,9 +126,9 @@
 import HeroSection from "@/components/user/UI/HeroSection.vue";
 import JobsCard from "@/components/user/UI/JobsCard.vue";
 import useJobStore from "@/stores/jobsStore";
-import { ref, computed, onMounted, watch } from 'vue';
-import { useEmpresaStore } from '@/stores/companiesStore';
-import AutoComplete from 'primevue/autocomplete';
+import { ref, computed, onMounted, watch } from "vue";
+import { useEmpresaStore } from "@/stores/companiesStore";
+import AutoComplete from "primevue/autocomplete";
 
 const jobStore = useJobStore();
 const empresaStore = useEmpresaStore();
@@ -115,37 +136,46 @@ const allInternships = ref([]);
 const filteredCompanies = ref([]);
 const selectedCompany = ref(null);
 const allSectors = ref([]);
-const selectedSector = ref('');
+const selectedSector = ref("");
 const itemsPerPage = ref(10);
 const currentPage = ref(1);
-const categoria = ref('');
-const isLoading = ref(false); 
+const categoria = ref("");
+const isLoading = ref(false);
 
 const filteredInternships = computed(() => {
   return allInternships.value.filter((internship) => {
-    const categoryMatch = !categoria.value || internship.categoria === categoria.value;
-    const companyMatch = !selectedCompany.value || internship.empresa?.Nombre === selectedCompany.value?.Nombre;
-    const sectorMatch = !selectedSector.value || internship.sector === selectedSector.value;
-    return categoryMatch && companyMatch && sectorMatch;
+    const companyMatch =
+      !selectedCompany.value ||
+      internship.empresa?.Nombre.toLowerCase().includes(
+        selectedCompany.value.Nombre.toLowerCase()
+      );
+    const sectorMatch =
+      !selectedSector.value ||
+      internship.sector?.Nombre === selectedSector.value;
+    return companyMatch && sectorMatch;
   });
 });
 
-const totalPages = computed(() => Math.ceil(filteredInternships.value.length / itemsPerPage.value));
+const totalPages = computed(() =>
+  Math.ceil(filteredInternships.value.length / itemsPerPage.value)
+);
 const paginatedInternships = computed(() => {
   const startIndex = (currentPage.value - 1) * itemsPerPage.value;
-  return filteredInternships.value.slice(startIndex, startIndex + itemsPerPage.value);
+  return filteredInternships.value.slice(
+    startIndex,
+    startIndex + itemsPerPage.value
+  );
 });
 
 onMounted(async () => {
-  
-  isLoading.value = true; 
+  isLoading.value = true;
   await jobStore.getPasantias();
   allInternships.value = jobStore.pasantias;
   isLoading.value = false;
   await empresaStore.fetchEmpresas();
   await empresaStore.fetchSector();
   allSectors.value = empresaStore.sector;
-  isLoading.value = false; 
+  isLoading.value = false;
 });
 
 const scrollToTop = () => {
@@ -170,6 +200,7 @@ const searchCompanies = (event) => {
   filteredCompanies.value = empresaStore.empresas.filter((company) =>
     company.Nombre.toLowerCase().includes(event.query.toLowerCase())
   );
+  selectedCompany.value = event.query ? { Nombre: event.query } : null;
 };
 
 watch([categoria, selectedCompany, selectedSector], () => {
@@ -194,7 +225,13 @@ select.sector-filter {
 }
 
 @keyframes fadeIn {
-  0% { opacity: 0; transform: translateY(10px); }
-  100% { opacity: 1; transform: translateY(0); }
+  0% {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 </style>

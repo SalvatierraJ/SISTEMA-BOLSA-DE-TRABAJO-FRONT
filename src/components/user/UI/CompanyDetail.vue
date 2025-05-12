@@ -1,9 +1,8 @@
-
 <script>
 import HeroSection from "../UI/HeroSection.vue";
 import JobsCard from "@/components/user/UI/JobsCard.vue";
 import { useEmpresaStore } from "@/stores/companiesStore";
-
+import 'primeicons/primeicons.css'
 export default {
   name: "CompaniesDetail",
   components: {
@@ -20,17 +19,18 @@ export default {
     const id = this.$route.params.id;
     const empresaStore = useEmpresaStore();
     const empresa = await empresaStore.getCompanyById(id);
+    console.log("Empresa data:", empresa); 
 
     if (empresa) {
       this.company = {
-        name: empresa.Nombre,
-        address: empresa.Direccion,
-        telefonos: empresa.telefonos || [], // Modificado para manejar el array de teléfonos
-        mail: empresa.Correo,
+        name: empresa.Nombre || "Sin nombre",
+        address: empresa.Direccion || "Sin dirección",
+        telefonos: empresa.telefonos || [],
+        mail: empresa.Correo || "Sin correo",
         website: empresa.Direccion_Web || "-",
         primaryIndustry: empresa.sector?.Nombre || "Sin sector",
         openJobs: empresa.trabajos?.length || 0,
-        socialNetworks: empresa.Redes_Sociales || "No disponible",
+        socialNetworks: empresa.Redes_Sociales || "No disponible", // Manteniendo esta línea
         description_1: empresa.Descripcion || "No hay descripción disponible",
         description_2: empresa.Mision || "",
         description_3: empresa.Vision || "",
@@ -56,6 +56,7 @@ export default {
           return [json];
         }
       }
+
       function getLogo(empresa) {
         if (empresa?.usuario?.multimedia?.length) {
           return empresa.usuario.multimedia[0].Nombre;
@@ -107,7 +108,14 @@ export default {
               <strong><i class="pi pi-briefcase" style="font-size: 1rem; color: #cf152d;"></i> Empleos Abiertos:</strong> {{ company.openJobs }}
             </p>
             <p class="text-gray-700">
-              <strong><i class="pi pi-globe" style="font-size: 1rem; color: #cf152d;"></i> Redes Sociales:</strong> {{ company.socialNetworks }}
+              <strong><i class="pi pi-globe" style="font-size: 1rem; color: #cf152d;"></i> Redes Sociales:</strong> 
+              <span v-if="company.socialNetworks && company.socialNetworks.length">
+                <a v-for="(redSocial, index) in company.socialNetworks" :key="index" :href="redSocial.enlace"
+                  target="_blank" class="text-blue-500 hover:underline mr-2">
+                  <i :class="'pi pi-' + redSocial.red.toLowerCase()"></i> {{ redSocial.red }}
+                </a>
+              </span>
+              <span v-else>No disponible</span>
             </p>
           </div>
         </div>
