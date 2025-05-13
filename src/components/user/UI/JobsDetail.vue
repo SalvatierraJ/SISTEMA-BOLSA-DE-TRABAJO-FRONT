@@ -85,8 +85,10 @@
       <!-- SUBIR PDF -->
       <div>
         <label class="block mb-2 font-semibold text-gray-700">Subir nuevo CV (PDF)</label>
-        <input type="file" accept="application/pdf" @change="handleFileUpload"
-          class="w-full p-2 border rounded shadow-sm file:bg-red-600 file:text-white file:border-none file:px-4 file:py-2" />
+        <div v-if="cvsGuardados && cvsGuardados.length != 3">
+          <input type="file" accept="application/pdf" @change="handleFileUpload"
+            class="w-full p-2 border rounded shadow-sm file:bg-red-600 file:text-white file:border-none file:px-4 file:py-2" />
+        </div>
 
         <!-- PREVISUALIZACIÓN PDF -->
         <div v-if="cvSeleccionado && cvSeleccionado.type === 'application/pdf'" class="mt-4">

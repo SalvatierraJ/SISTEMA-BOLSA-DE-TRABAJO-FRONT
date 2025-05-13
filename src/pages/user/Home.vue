@@ -95,7 +95,7 @@ const responsiveOptions = ref([
 </script>
 <template>
   <div>
-    <HeroSection title="¡Consigue una pasantía con empresas líderes!"
+    <HeroSection title="¡Consigue un Trabajo con empresas líderes!"
       description="Desarrolla tus habilidades con el respaldo de grandes empresas aliadas a UTEPSA." bannerType="custom"
       :showButton="true" buttonLink="/internships" buttonText="Ver Pasantías Disponibles" variant="fullscreen"
       :bannerImage="activeHeroImage" />
