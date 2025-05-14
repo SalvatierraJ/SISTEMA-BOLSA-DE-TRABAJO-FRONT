@@ -150,9 +150,10 @@ const filteredJobs = computed(() => {
       job.empresa?.Nombre.toLowerCase().includes(
         selectedCompany.value.Nombre.toLowerCase()
       );
-    const sectorMatch =
-      !selectedSector.value || job.sector === selectedSector.value;
-    return categoryMatch && companyMatch && sectorMatch;
+      const sectorMatch =
+      !selectedSector.value ||
+      allSectors.value.find(s => s.Id_Sector === job.empresa?.Id_Sector)?.Nombre === selectedSector.value;
+    return companyMatch && sectorMatch;
   });
 });
 
@@ -168,6 +169,7 @@ onMounted(async () => {
   isLoading.value = true;
   await jobStore.getTrabajos();
   allJobs.value = jobStore.jobs;
+  console.log('Datos de trabajos:', allJobs.value); // <-- Agregar esto
   isLoading.value = false;
   await empresaStore.fetchEmpresas();
   await empresaStore.fetchSector();

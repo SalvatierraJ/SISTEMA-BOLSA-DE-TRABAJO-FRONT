@@ -69,11 +69,22 @@ const searchFilters = ref({
 const isLoading = ref(false); // Nuevo estado para controlar la carga
 
 const filteredCompanies = computed(() => {
-  return allCompanies.value.filter((company) => {
-    const nameMatch = !searchFilters.value.name || company.Nombre.toLowerCase().includes(searchFilters.value.name.toLowerCase());
-    const sectorMatch = !searchFilters.value.sector || company.Sector === searchFilters.value.sector;
+  const filtered = allCompanies.value.filter((company) => {
+    const nameMatch = !searchFilters.value.name || 
+                     company.Nombre.toLowerCase().includes(searchFilters.value.name.toLowerCase());
+    
+    // Nueva lógica mejorada para el filtrado por sector
+    const sectorMatch = !searchFilters.value.sector || 
+                      (searchFilters.value.sector === 'Todos los sectores') ||
+                      empresaStore.sector.some(s => 
+                        s.Nombre === searchFilters.value.sector && 
+                        s.Id_Sector === company.Id_Sector
+                      );
+    
     return nameMatch && sectorMatch;
   });
+
+  return filtered;
 });
 
 const totalPages = computed(() => {

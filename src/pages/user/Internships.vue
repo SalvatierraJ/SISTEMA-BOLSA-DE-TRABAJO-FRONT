@@ -149,9 +149,9 @@ const filteredInternships = computed(() => {
       internship.empresa?.Nombre.toLowerCase().includes(
         selectedCompany.value.Nombre.toLowerCase()
       );
-    const sectorMatch =
+      const sectorMatch =
       !selectedSector.value ||
-      internship.sector?.Nombre === selectedSector.value;
+      allSectors.value.find(s => s.Id_Sector === internship.empresa?.Id_Sector)?.Nombre === selectedSector.value;
     return companyMatch && sectorMatch;
   });
 });
@@ -171,6 +171,7 @@ onMounted(async () => {
   isLoading.value = true;
   await jobStore.getPasantias();
   allInternships.value = jobStore.pasantias;
+  console.log('Datos de pasantías:', allInternships.value); // <-- Agregar esto
   isLoading.value = false;
   await empresaStore.fetchEmpresas();
   await empresaStore.fetchSector();
