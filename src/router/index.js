@@ -7,7 +7,6 @@ import AppLayout from "@/layouts/admin/AppLayout.vue";
 //User Pages
 import Home from "@/pages/user/Home.vue";
 import Internships from "@/pages/user/Internships.vue";
-import InternshipDetail from "@/pages/user/InternshipDetail.vue";
 import JobsDetail from "../components/user/UI/JobsDetail.vue";
 import Companies from "@/pages/user/Companies.vue";
 import CompanyDetail from "@/components/user/UI/CompanyDetail.vue";
@@ -53,7 +52,7 @@ const routes = [
       },
       {
         path: "internships/:id",
-        component: InternshipDetail,
+        component: JobsDetail,
         meta: { 
           title: "Detalle de Pasantía",
           requiresAuth: true,
@@ -172,6 +171,36 @@ const routes = [
           requiresAuth: true,
           allowedRoles: ["Administrador"]
         },
+      },
+      {
+        path:"/carreras-Utepsa",
+        name:"Carreras Utepsa",
+        component: () => import("@/pages/admin/carrera.vue"),
+        meta:{
+          title:"Carreras Utepsa",
+          requiresAuth: true,
+          allowedRoles: ["Administrador"]
+        }
+      },
+      {
+        path:"/Testimonios-Utepsa",
+        name:"Testimonios Utepsa",
+        component: () => import("@/pages/admin/testimonios.vue"),
+        meta:{
+          title:"Testimonios Utepsa",
+          requiresAuth: true,
+          allowedRoles: ["Administrador"]
+        }
+      },
+      {
+        path:"/Cuentas-Administrativas",
+        name:"Control de Cuentas Administrativas",
+        component: () => import("@/pages/admin/roles.vue"),
+        meta:{
+          title:"Control de Cuentas Administrativas",
+          requiresAuth:true,
+          allowedRoles:["Administrador"]
+        }
       },
       {
         path: "/empresas",

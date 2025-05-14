@@ -14,7 +14,7 @@ export const useUserStore = defineStore('user', {
             this.loading = true;
             try {
                 const response = await UserService.getUsers();
-                this.users = response.data;
+                this.users = response.data.users;
                 this.error = null;
             } catch (error) {
                 this.error = error.response?.data || 'Error fetching users';
@@ -81,6 +81,128 @@ export const useUserStore = defineStore('user', {
             } finally {
                 this.loading = false;
             }
-        }
+        },
+        async fetchAllStudents() {
+            this.loading = true;
+            try {
+                const response = await UserService.allStudents();
+                this.users = response.data.students;
+                return response.data.students;
+            } catch (error) {
+                this.error = error.response?.data || 'Error al obtener estudiantes';
+                throw error;
+            } finally {
+                this.loading = false;
+            }
+        },
+
+        async updateStudent(id, data) {
+            this.loading = true;
+            try {
+                const response = await UserService.updateStudent(id, data);
+                return response.data;
+            } catch (error) {
+                this.error = error.response?.data || 'Error al actualizar estudiante';
+                throw error;
+            } finally {
+                this.loading = false;
+            }
+        },
+
+        async deleteStudent(id) {
+            this.loading = true;
+            try {
+                await UserService.deleteStudent(id);
+                this.error = null;
+            } catch (error) {
+                this.error = error.response?.data || 'Error al eliminar estudiante';
+                throw error;
+            } finally {
+                this.loading = false;
+            }
+        },
+
+        async updateStudentCredentials(id, credentials) {
+            this.loading = true;
+            try {
+                const response = await UserService.updateStudentCredentials(id, credentials);
+                return response.data;
+            } catch (error) {
+                this.error = error.response?.data || 'Error al actualizar credenciales';
+                throw error;
+            } finally {
+                this.loading = false;
+            }
+        },
+
+        async fetchTelefonos() {
+            try {
+                const response = await UserService.getTelefonos();
+                return response.data.telefonos;
+            } catch (error) {
+                this.error = error.response?.data || 'Error al obtener teléfonos';
+                throw error;
+            }
+        },
+
+        async fetchCarreras() {
+            try {
+                const response = await UserService.getCarreras();
+                return response.data.carreras;
+            } catch (error) {
+                this.error = error.response?.data || 'Error al obtener carreras';
+                throw error;
+            }
+        },
+
+        async toggleAdministratorStatus(id) {
+            try {
+                const response = await UserService.toggleAdministratorStatus(id);
+                return response.data;
+            } catch (error) {
+                this.error = error.response?.data || 'Error al cambiar estado de administrador';
+                throw error;
+            }
+        },
+
+        async updateUserAdministrator(id, data) {
+            try {
+                const response = await UserService.updateUserAdministrator(id, data);
+                return response.data;
+            } catch (error) {
+                this.error = error.response?.data || 'Error al actualizar administrador';
+                throw error;
+            }
+        },
+
+        async createUserAdministrator(data) {
+            try {
+                const response = await UserService.createUserAdministrator(data);
+                return response.data;
+            } catch (error) {
+                this.error = error.response?.data || 'Error al crear administrador';
+                throw error;
+            }
+        },
+
+        async updateAdministratorCredentials(id, data) {
+            try {
+                const response = await UserService.updateAdministratorCredentials(id, data);
+                return response.data;
+            } catch (error) {
+                this.error = error.response?.data || 'Error al actualizar credenciales de administrador';
+                throw error;
+            }
+        },
+        async updateImageStudent(data) {
+            try {
+                const response = await UserService.updateImageStudent(data);
+                return response.data;
+            } catch (error) {
+                this.error = error.response?.data || 'Error al actualizar imagen de estudiante';
+                throw error;
+            }
+        },
+
     }
 });

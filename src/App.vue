@@ -2,6 +2,7 @@
 import { useRoute } from 'vue-router';
 import { onMounted, watch } from 'vue';
 import ChatbotFAQ from '@/components/user/UI/ChatbotFAQ.vue';
+import ConfirmDialog from 'primevue/confirmdialog';
 const route = useRoute();
 
 watch(
@@ -16,8 +17,10 @@ watch(
 </script>
 <template>
   <div class="app-background flex flex-col min-h-screen">
+    <ConfirmDialog  appendTo="body"/> 
     <router-view />
     <ChatbotFAQ />
+    <TestimonioPopup />
   </div>
 </template>
 <style>

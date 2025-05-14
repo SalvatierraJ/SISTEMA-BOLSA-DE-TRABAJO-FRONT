@@ -17,6 +17,9 @@ export const UserService = {
   getUsers() {
     return api.get("/users");
   },
+  updateUser(id,data){
+    return api.post(`/user/${id}`,data)
+  },
 
   registerUser(userData) {
     return api.post("/register", userData);
@@ -56,8 +59,8 @@ export const UserService = {
     return api.delete(`/student/${studentId}`);
   },
 
-  updateUserCredentials(userId, credentialsData) {
-    return api.put(`/user/${userId}`, credentialsData);
+  updateStudentCredentials(studentId, credentialsData) {
+    return api.put(`/student/${studentId}/user`, credentialsData);
   },
 
   getTelefonos() {
@@ -66,5 +69,20 @@ export const UserService = {
 
   getCarreras() {
     return api.get("/carreras");
+  },
+  toggleAdministratorStatus(id){
+    return api.post(`/userAdmin/${id}/status`);
+  },
+  updateUserAdministrator(id,data){
+    return api.post(`/userAdmin/${id}/update`,data);
+  },
+  createUserAdministrator(data){
+    return api.post(`/userAdmin`,data);
+  },
+  updateAdministratorCredentials(id,data){
+    return api.post(`/user-credential-admin/${id}`,data);
+  },
+  updateImageStudent(data){
+    return api.post(`/userImageUpdate`,data);
   },
 };

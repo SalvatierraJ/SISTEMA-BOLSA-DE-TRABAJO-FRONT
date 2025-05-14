@@ -93,7 +93,20 @@ export const useEmpresaStore = defineStore("empresa", {
             } catch (error) {
                 throw error;
             }
-        }
+        },
+        async getCompanyById(id) {
+            try {
+              const response = await companieService.getById(id);
+              const company = response.data.company;
+              if (typeof company.Redes_Sociales === 'string') {
+                company.Redes_Sociales = JSON.parse(company.Redes_Sociales);
+              } else if (!company.Redes_Sociales) {
+                company.Redes_Sociales = [];
+              }
+              return company;
+            } catch (error) {
+              throw error;
+            }
+          }
     }
 });
-

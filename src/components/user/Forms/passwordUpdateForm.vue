@@ -7,13 +7,13 @@
             <div class="pb-5 grid grid-cols-1 md:grid-cols-2 gap-4 ">
                 <div class="mb-3 p-1">
                     <label for="usuario" class="label-estilo">Usuario</label>
-                    <input type="text" name="usuario" id="usuario" placeholder="123121"
+                    <input type="text" name="usuario" id="usuario" v-model="usuario" placeholder="Usuario"
                         class="input-estilo" />
                 </div>
             <!-- Contraseña -->
                 <div class="mb-3 p-1">
                     <label for="codigo" class="label-estilo">Contraseña</label>
-                    <input type="password" name="codigo" id="codigo" placeholder="2131254"
+                    <input type="password" name="codigo" id="codigo" v-model="contrasena" placeholder="Contraseña"
                         class="input-estilo" />
                 </div>
             </div>
@@ -27,6 +27,25 @@
         </div>
     </form>
 </template>
+
+<script setup>
+import { ref, onMounted } from 'vue'
+
+import { useAuthStore } from '@/stores/auth';
+
+const authUser = useAuthStore()
+const usuario = ref('') 
+const contrasena = ref('') 
+
+onMounted(async () => {
+    const response = await authUser.fetchUser();
+    const user = response
+    console.log('Datos del usuario:', user)
+    usuario.value = user.Usuario || '';
+  
+})
+</script>
+
 <style scoped>
 .input-estilo {
   width: 100%;

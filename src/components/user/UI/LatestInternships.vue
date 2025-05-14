@@ -1,154 +1,291 @@
 <template>
-  <h2 class="text-4xl font-bold text-gray-800 text-center mb-12">
-    Pasantías Disponibles
-  </h2>
-  <div class=" py-10">
-    <!-- Contenedor del Carrusel -->
-    <div
-      class="relative w-full max-w-screen-lg lg:max-w-screen-xl mx-auto overflow-hidden h-3/4 flex items-center px-4 sm:px-6 lg:px-8"
-    >
-      <!-- Flechas de navegación -->
-      <button
-        class="absolute left-2 sm:left-4 top-1/2 transform -translate-y-1/2 bg-gray-300 p-2 sm:p-3 rounded-full shadow hover:bg-gray-400 border-none"
-        @click="prevSlide"
+  <div class="latest-internships">
+    <h2 class="section-title text-red-600">{{ title }}</h2>
+    <div class="carousel-container">
+      <Carousel
+        :value="internships"
+        :numVisible="3"
+        :numScroll="1"
+        :responsiveOptions="responsiveOptions"
+        :circular="true"
+        :autoplayInterval="30000"
+        :showIndicators="true"
+        :showNavigators="true"
       >
-        ❮
-      </button>
-      <button
-        class="absolute right-2 sm:right-4 top-1/2 transform -translate-y-1/2 bg-gray-300 p-2 sm:p-3 rounded-full shadow hover:bg-gray-400 border-none"
-        @click="nextSlide"
-      >
-        ❯
-      </button>
-
-      <!-- Carrusel de Pasantías -->
-      <transition-group
-        tag="div"
-        class="flex justify-center items-center gap-4 sm:gap-6 md:gap-8 w-full transition-transform duration-500 ease-in-out pt-10"
-        :name="animationType"
-      >
-        <div
-          v-for="(internship, index) in visibleInternships"
-          :key="`internship-${internship.id || index}`"
-          class="bg-white rounded-xl shadow-lg overflow-hidden transition transform hover:scale-105 flex-shrink-0"
-          :class="isMobile ? 'w-full' : 'w-1/4'"
-        >
-          <img
-            :src="
-              internship.image ||
-              'https://source.unsplash.com/500x300/?technology,office'
-            "
-            alt="Imagen Pasantía"
-            class="w-full h-48 object-cover"
-          />
-          <div class="p-5">
-            <h6 class="text-blue-500 font-semibold uppercase text-sm mb-2">
-              Oportunidad de Pasantía
-            </h6>
-            <h4 class="text-xl font-bold text-gray-900 mb-4">
-              {{ internship.Category }}
-            </h4>
-            <p class="text-gray-600 text-base leading-relaxed mb-2">
-              Aplica tus conocimientos en {{ internship.Title }}.
-              {{ internship.Location }}.
-            </p>
-            <a
-              href="#"
-              class="block w-full text-center bg-[#cf152d] text-white px-4 py-2 rounded-lg font-semibold text-sm hover:bg-[#cf152d] transition"
-            >
-              Más Información
-            </a>
+        <template #item="slotProps">
+          <div class="internship-card">
+            <div class="card-image">
+              <img 
+                :src="slotProps.data.multimedia?.[0]?.Nombre || 'https://picsum.photos/800/400?random=' + slotProps.data.Id" 
+                :alt="slotProps.data.Titulo"
+                class="image"
+              />
+              <div class="image-overlay">
+                <span class="modalidad">{{ slotProps.data.Modalidad }}</span>
+              </div>
+            </div>
+            <div class="card-content">
+              <h3>{{ slotProps.data.Titulo }}</h3>
+              <p class="company">
+                <i class="pi pi-building"></i>
+                {{ slotProps.data.empresa.Nombre }}
+              </p>
+              <p class="description">{{ slotProps.data.Descripcion }}</p>
+              <div class="card-footer">
+                <div class="info-row">
+                  <span class="info-item">
+                    <i class="pi pi-calendar"></i>
+                    {{ slotProps.data.Duracion }}
+                  </span>
+                  <span class="info-item">
+                    <i class="pi pi-money-bill"></i>
+                    {{ slotProps.data.Salario }}
+                  </span>
+                </div>
+                <Button 
+                  label="Ver más" 
+                  class="p-button-text view-more-button" 
+                  @click="viewDetails(slotProps.data)"
+                />
+              </div>
+            </div>
           </div>
-        </div>
-      </transition-group>
+        </template>
+      </Carousel>
     </div>
   </div>
 </template>
 
-<script>
-export default {
-  name: "LatestInternships",
-  data() {
-    return {
-      internships: [],
-      currentIndex: 0,
-      animationType: "slide",
-      isMobile: window.innerWidth < 768,
-    };
-  },
-  computed: {
-    visibleInternships() {
-      return [...this.internships, ...this.internships.slice(0, 3)].slice(
-        this.currentIndex,
-        this.currentIndex + 3
-      );
-    },
-  },
-  mounted() {
-    fetch("/data.json")
-      .then((response) => response.json())
-      .then((data) => {
-        this.internships = data.Internship;
-      })
-      .catch((error) => console.error("Error al cargar las pasantías:", error));
+<script setup>
+import { ref, onMounted } from "vue";
+import { useRouter } from "vue-router";
+import Carousel from "primevue/carousel";
+import Button from "primevue/button";
+import { useInternshipStore } from "@/stores/InternshipStore";
 
-    window.addEventListener("resize", this.checkScreenSize);
+const props = defineProps({
+  title: {
+    type: String,
+    default: "Últimas Propuestas Laborales",
+    
   },
-  beforeUnmount() {
-    window.removeEventListener("resize", this.checkScreenSize);
+});
+
+const router = useRouter();
+const internshipStore = useInternshipStore();
+const internships = ref([]);
+
+const responsiveOptions = ref([
+  {
+    breakpoint: "1024px",
+    numVisible: 3,
+    numScroll: 1,
   },
-  methods: {
-    nextSlide() {
-      this.currentIndex = (this.currentIndex + 1) % this.internships.length;
-    },
-    prevSlide() {
-      this.currentIndex =
-        (this.currentIndex - 1 + this.internships.length) %
-        this.internships.length;
-    },
-    checkScreenSize() {
-      this.isMobile = window.innerWidth < 768;
-    },
+  {
+    breakpoint: "768px",
+    numVisible: 2,
+    numScroll: 1,
   },
+  {
+    breakpoint: "560px",
+    numVisible: 1,
+    numScroll: 1,
+  },
+]);
+
+const fetchInternships = async () => {
+  try {
+    await internshipStore.fetchInternships();
+    internships.value = internshipStore.internships.slice(0, 5);
+  } catch (error) {
+    console.error("Error fetching internships:", error);
+  }
 };
+
+
+const viewDetails = (job) => {
+  router.push(`/jobs/${job.Id_Trabajo}`);
+};
+
+onMounted(() => {
+  fetchInternships();
+});
 </script>
 
 <style scoped>
-/* Animaciones de Transición */
-.slide-enter-active,
-.slide-leave-active {
-  transition: transform 0.5s ease-in-out, opacity 0.5s ease-in-out;
+.latest-internships {
+  padding: 2rem 0;
+  background-color: var(--surface-card);
 }
 
-.slide-enter-from {
-  transform: translateX(100%);
-  opacity: 0;
+.section-title {
+  text-align: center;
+  margin-bottom: 2rem;
+  font-size: 2rem;
+  font-weight: 600;
 }
 
-.slide-leave-to {
-  transform: translateX(-100%);
-  opacity: 0;
+.carousel-container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 1rem;
+}
+
+.internship-card {
+  margin: 0.5rem;
+  background: var(--surface-card);
+  border-radius: 12px;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+  transition: transform 0.3s ease;
+  overflow: hidden;
+}
+
+.internship-card:hover {
+  transform: translateY(-5px);
+}
+
+.card-image {
+  position: relative;
+  height: 200px;
+  overflow: hidden;
+}
+
+.image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.3s ease;
+}
+
+.internship-card:hover .image {
+  transform: scale(1.05);
+}
+
+.image-overlay {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  background: rgba(0, 0, 0, 0.7);
+  padding: 0.5rem 1rem;
+  border-radius: 20px;
+}
+
+.modalidad {
+  color: white;
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.card-content {
+  padding: 1.5rem;
+}
+
+.card-content h3 {
+  margin: 0 0 0.5rem 0;
+  color: var(--text-color);
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+
+.company {
+  color: var(--primary-color);
+  font-weight: 500;
+  margin-bottom: 0.5rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.description {
+  color: var(--text-color-secondary);
+  margin-bottom: 1rem;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  line-height: 1.5;
+}
+
+.card-footer {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  margin-top: 1rem;
+}
+
+.info-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.info-item {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--text-color-secondary);
+  font-size: 0.875rem;
+}
+
+:deep(.p-carousel .p-carousel-indicators .p-carousel-indicator.p-highlight button) {
+  background: #f31414;
+}
+
+:deep(.p-carousel .p-carousel-indicators .p-carousel-indicator button) {
+  background-color: #d1d5db;
+}
+
+:deep(.p-carousel .p-carousel-prev),
+:deep(.p-carousel .p-carousel-next) {
+  background: var(--surface-card);
+  color: var(--primary-color);
+  border-radius: 50%;
+  width: 2.5rem;
+  height: 2.5rem;
+  transition: background-color 0.3s ease;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+:deep(.p-carousel .p-carousel-prev:hover),
+:deep(.p-carousel .p-carousel-next:hover) {
+  background: var(--surface-hover);
+}
+
+.view-more-button {
+  color: #cf152d !important;
+  font-weight: 600;
+  transition: all 0.3s ease;
+}
+
+.view-more-button:hover {
+  color: #a01024 !important;
+  background-color: rgba(207, 21, 45, 0.1) !important;
+}
+
+:deep(.p-button-text.view-more-button) {
+  color: #cf152d !important;
+}
+
+:deep(.p-button-text.view-more-button:hover) {
+  color: #a01024 !important;
+  background-color: rgba(207, 21, 45, 0.1) !important;
 }
 
 @media (max-width: 768px) {
-  /* En móviles, pasantías en columna */
-  .slide-enter-from {
-    transform: translateY(100%);
+  .carousel-container {
+    padding: 0 0.5rem;
   }
-  .slide-leave-to {
-    transform: translateY(-100%);
+  
+  .internship-card {
+    margin: 0.25rem;
   }
-}
+  
+  .card-content {
+    padding: 1rem;
+  }
 
-/* Estilos de las Flechas */
-button {
-  font-size: 24px;
-  cursor: pointer;
-  background-color: rgba(128, 128, 128, 0.8);
-  transition: background-color 0.3s ease;
-}
-
-button:hover {
-  background-color: rgba(128, 128, 128, 1);
+  .card-image {
+    height: 160px;
+  }
 }
 </style>

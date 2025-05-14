@@ -40,6 +40,21 @@ const model = ref([
         icon: "pi pi-fw pi-cog",
         to: "/configuracion-landing",
       },
+      {
+        label: "carreras",
+        icon: "pi pi-fw pi-cog",
+        to: "/carreras-Utepsa"
+      },
+      {
+        label: "Control de Cuentas Administrativas",
+        icon: "pi pi-fw pi-cog",
+        to: "/Cuentas-Administrativas"
+      },
+      {
+        label: "Testimonios",
+        icon : "pi pi-fw pi-cog",
+        to:"/Testimonios-Utepsa"
+      }
     ],
   },
   {
@@ -62,7 +77,7 @@ const model = ref([
     label: "Usuario",
     icon: "pi pi-fw pi-user",
     items: [
-      { label: "Lista General", icon: "pi pi-fw pi-list", to: "/Usuarios" },
+      { label: "Estudiantes", icon: "pi pi-fw pi-list", to: "/Usuarios" },
       {
         label: "LogOut",
         icon: "pi pi-fw pi-sign-out",

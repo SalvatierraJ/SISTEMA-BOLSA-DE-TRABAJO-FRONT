@@ -1,10 +1,9 @@
 <script setup>
-import { onMounted, ref } from 'vue';
+import { onMounted, onUnmounted, ref } from 'vue';
 import { useToast } from 'primevue/usetoast';
 import { useMultimediaStore } from '@/stores/MultimediaStore';
 
 const toast = useToast();
-const ruta = 'http://127.0.0.1:8000/'; // Pruebas
 const loading = ref(false);
 const activeTab = ref(0);
 const multimedias = useMultimediaStore();
@@ -12,8 +11,8 @@ const videoPreviewDialog = ref(false);
 const selectedVideo = ref(null);
 const heroIconDialog = ref(false);
 const videoDialog = ref(false);
-const editDialog = ref(false); 
-const editingMultimedia = ref({ 
+const editDialog = ref(false);
+const editingMultimedia = ref({
     Id_Multimedia: null,
     Titulo: '',
     Descripcion: '',
@@ -33,14 +32,21 @@ const newHeroIcon = ref({
 const newVideo = ref({
     Titulo: '',
     Descripcion: '',
-    Nombre: '',
+    Nombre: null,
+    NombrePreview: null,
     Tipo: 'Video',
     Estado: 'Activo',
 });
 
 onMounted(() => {
-    multimedias.fetchHeroIcons();
-    multimedias.fetchVideos();
+    if (multimedias.multimediaItems.length === 0) {
+        multimedias.fetchHeroIcons();
+        multimedias.fetchVideos();
+    }
+});
+
+onUnmounted(() => {
+    multimedias.multimediaItems = [];
 });
 
 function openVideoPreview(video) {
@@ -70,7 +76,8 @@ function openNewVideo() {
     newVideo.value = {
         Titulo: '',
         Descripcion: '',
-        Nombre: '',
+        Nombre: null,
+        NombrePreview: null,
         Tipo: 'Video',
         Estado: 'Activo',
     };
@@ -87,73 +94,20 @@ function handleHeroIconImage(event) {
     }
 }
 
-async function saveHeroIcon() {
-    if (!newHeroIcon.value.Titulo || !newHeroIcon.value.Descripcion || !newHeroIcon.value.Nombre) {
-        toast.add({ severity: 'warn', summary: 'Campos incompletos', detail: 'Por favor, completa todos los campos y selecciona una imagen.', life: 3000 });
-        return;
-    }
-
-    loading.value = true;
-    try {
-        const formData = new FormData();
-        formData.append('Titulo', newHeroIcon.value.Titulo);
-        formData.append('Descripcion', newHeroIcon.value.Descripcion);
-        formData.append('Nombre', newHeroIcon.value.Nombre);
-        formData.append('Tipo', newHeroIcon.value.Tipo);
-        formData.append('Estado', newHeroIcon.value.Estado);
-        await multimedias.addMultimedia(formData);
-        toast.add({ severity: 'success', summary: 'Hero Icon creado', detail: 'El hero icon se ha guardado correctamente.', life: 3000 });
-        heroIconDialog.value = false;
-    } catch (error) {
-        console.error('Error al guardar Hero Icon:', error);
-        toast.add({ severity: 'error', summary: 'Error al guardar', detail: 'Hubo un problema al guardar el hero icon.', life: 3000 });
-    } finally {
-        loading.value = false;
-    }
-}
-
-async function saveVideo() {
-    if (!newVideo.value.Titulo || !newVideo.value.Descripcion || !newVideo.value.Nombre) {
-        toast.add({ severity: 'warn', summary: 'Campos incompletos', detail: 'Por favor, completa todos los campos y la URL del video.', life: 3000 });
-        return;
-    }
-
-    loading.value = true;
-    try {
-        const formData = new FormData();
-        formData.append('Titulo', newVideo.value.Titulo);
-        formData.append('Descripcion', newVideo.value.Descripcion);
-        formData.append('Nombre', newVideo.value.Nombre);
-        formData.append('Tipo', newVideo.value.Tipo);
-        formData.append('Estado', newVideo.value.Estado);
-        await multimedias.addMultimedia(formData);
-        toast.add({ severity: 'success', summary: 'Video creado', detail: 'El video se ha guardado correctamente.', life: 3000 });
-        videoDialog.value = false;
-    } catch (error) {
-        console.error('Error al guardar video:', error);
-        toast.add({ severity: 'error', summary: 'Error al guardar', detail: 'Hubo un problema al guardar el video.', life: 3000 });
-    } finally {
-        loading.value = false;
-    }
-}
-
-async function changeStatus(item) {
-    loading.value = true;
-    try {
-        const response = await multimedias.updateMultimediaState(item.Id_Multimedia);
-        item.Estado = response.nuevo_estado;
-        toast.add({ severity: 'success', summary: 'Estado actualizado', detail: `El estado del multimedia se ha cambiado a ${item.Estado}.`, life: 3000 });
-    } catch (error) {
-        toast.add({ severity: 'error', summary: 'Error al actualizar el estado', detail: 'Hubo un problema al actualizar el estado.', life: 3000 });
-    } finally {
-        loading.value = false;
+function handleVideoFile(event) {
+    const file = event.target.files[0];
+    if (file && (file.type === 'video/mp4' || file.type === 'video/webm' || file.type === 'video/ogg')) {
+        newVideo.value.Nombre = file;
+        newVideo.value.NombrePreview = URL.createObjectURL(file);
+    } else {
+        toast.add({ severity: 'warn', summary: 'Archivo inválido', detail: 'Solo se permiten videos en formato MP4, WebM u OGG', life: 3000 });
     }
 }
 
 function editMultimedia(item) {
     editingMultimedia.value = { ...item };
     if (item.Tipo === 'heroicon' && item.Nombre) {
-        editingMultimedia.value.NombrePreview = ruta + item.Nombre;
+        editingMultimedia.value.NombrePreview = item.Nombre;
     }
     editDialog.value = true;
 }
@@ -168,13 +122,23 @@ function handleEditHeroIconImage(event) {
     }
 }
 
+function handleEditVideoFile(event) {
+    const file = event.target.files[0];
+    if (file && (file.type === 'video/mp4' || file.type === 'video/webm' || file.type === 'video/ogg')) {
+        editingMultimedia.value.Nombre = file;
+        editingMultimedia.value.NombrePreview = URL.createObjectURL(file);
+    } else {
+        toast.add({ severity: 'warn', summary: 'Archivo inválido', detail: 'Solo se permiten videos en formato MP4, WebM u OGG', life: 3000 });
+    }
+}
+
 async function saveEditedMultimedia() {
     if (!editingMultimedia.value.Titulo || !editingMultimedia.value.Descripcion || (!editingMultimedia.value.Nombre && editingMultimedia.value.Tipo === 'heroicon')) {
         toast.add({ severity: 'warn', summary: 'Campos incompletos', detail: 'Por favor, completa todos los campos y selecciona una imagen para Hero Icon.', life: 3000 });
         return;
     }
     if (!editingMultimedia.value.Titulo || !editingMultimedia.value.Descripcion || (!editingMultimedia.value.Nombre && editingMultimedia.value.Tipo === 'Video')) {
-        toast.add({ severity: 'warn', summary: 'Campos incompletos', detail: 'Por favor, completa todos los campos y la URL para el Video.', life: 3000 });
+        toast.add({ severity: 'warn', summary: 'Campos incompletos', detail: 'Por favor, completa todos los campos y selecciona un video.', life: 3000 });
         return;
     }
 
@@ -218,6 +182,69 @@ async function deleteMultimedia(item) {
         loading.value = false;
     }
 }
+
+async function saveHeroIcon() {
+    if (!newHeroIcon.value.Titulo || !newHeroIcon.value.Descripcion || !newHeroIcon.value.Nombre) {
+        toast.add({ severity: 'warn', summary: 'Campos incompletos', detail: 'Por favor, completa todos los campos y selecciona una imagen.', life: 3000 });
+        return;
+    }
+
+    loading.value = true;
+    try {
+        const formData = new FormData();
+        formData.append('Titulo', newHeroIcon.value.Titulo);
+        formData.append('Descripcion', newHeroIcon.value.Descripcion);
+        formData.append('Nombre', newHeroIcon.value.Nombre);
+        formData.append('Tipo', newHeroIcon.value.Tipo);
+        formData.append('Estado', newHeroIcon.value.Estado);
+        await multimedias.addMultimedia(formData);
+        toast.add({ severity: 'success', summary: 'Hero Icon creado', detail: 'El hero icon se ha guardado correctamente.', life: 3000 });
+        heroIconDialog.value = false;
+    } catch (error) {
+        console.error('Error al guardar Hero Icon:', error);
+        toast.add({ severity: 'error', summary: 'Error al guardar', detail: 'Hubo un problema al guardar el hero icon.', life: 3000 });
+    } finally {
+        loading.value = false;
+    }
+}
+
+async function saveVideo() {
+    if (!newVideo.value.Titulo || !newVideo.value.Descripcion || !newVideo.value.Nombre) {
+        toast.add({ severity: 'warn', summary: 'Campos incompletos', detail: 'Por favor, completa todos los campos y selecciona un video.', life: 3000 });
+        return;
+    }
+
+    loading.value = true;
+    try {
+        const formData = new FormData();
+        formData.append('Titulo', newVideo.value.Titulo);
+        formData.append('Descripcion', newVideo.value.Descripcion);
+        formData.append('Nombre', newVideo.value.Nombre);
+        formData.append('Tipo', newVideo.value.Tipo);
+        formData.append('Estado', newVideo.value.Estado);
+        await multimedias.addMultimedia(formData);
+        toast.add({ severity: 'success', summary: 'Video creado', detail: 'El video se ha guardado correctamente.', life: 3000 });
+        videoDialog.value = false;
+    } catch (error) {
+        console.error('Error al guardar video:', error);
+        toast.add({ severity: 'error', summary: 'Error al guardar', detail: 'Hubo un problema al guardar el video.', life: 3000 });
+    } finally {
+        loading.value = false;
+    }
+}
+
+async function changeStatus(item) {
+    loading.value = true;
+    try {
+        const response = await multimedias.updateMultimediaState(item.Id_Multimedia);
+        item.Estado = response.nuevo_estado;
+        toast.add({ severity: 'success', summary: 'Estado actualizado', detail: `El estado del multimedia se ha cambiado a ${item.Estado}.`, life: 3000 });
+    } catch (error) {
+        toast.add({ severity: 'error', summary: 'Error al actualizar el estado', detail: 'Hubo un problema al actualizar el estado.', life: 3000 });
+    } finally {
+        loading.value = false;
+    }
+}
 </script>
 
 <template>
@@ -230,7 +257,7 @@ async function deleteMultimedia(item) {
                 <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                     <Card v-for="icon in multimedias.multimediaItems.filter(item => item && item.Tipo === 'heroicon')" :key="icon?.Id_Multimedia" class="hover:shadow-lg transition-shadow">
                         <template #header>
-                            <img :src="ruta + icon.Nombre"
+                            <img :src="icon.Nombre"
                                  :alt="'Hero Icon'"
                                  class="w-full h-48 object-cover"
                                  v-if="icon.Nombre" />
@@ -308,7 +335,12 @@ async function deleteMultimedia(item) {
                     <Card v-for="video in multimedias.multimediaItems.filter(item => item && item.Tipo === 'Video')" :key="video?.Id_Multimedia" class="hover:shadow-lg transition-shadow">
                         <template #header>
                             <div class="relative w-full h-48 bg-gray-100 rounded-t-lg overflow-hidden">
-                                <div class="absolute inset-0 flex items-center justify-center">
+                                <video v-if="video.Nombre" 
+                                       :src="video.Nombre" 
+                                       class="w-full h-full object-cover"
+                                       preload="metadata">
+                                </video>
+                                <div v-else class="absolute inset-0 flex items-center justify-center">
                                     <i class="pi pi-video text-6xl text-blue-600"/>
                                 </div>
                                 <div class="absolute inset-0 bg-black bg-opacity-40 flex items-center justify-center">
@@ -369,9 +401,18 @@ async function deleteMultimedia(item) {
                             <Textarea v-model="newVideo.Descripcion" class="w-full" rows="3" />
                         </div>
                         <div>
-                            <label>URL del Video</label>
-                            <InputText v-model="newVideo.Nombre" class="w-full" placeholder="https://..." />
-                            <small class="text-gray-500">Ingresa la URL del video (YouTube, Vimeo, etc.)</small>
+                            <label class="font-bold mb-2 block">Video (MP4/WebM/OGG)</label>
+                            <div class="border-2 border-dashed border-gray-400 rounded-xl p-4 flex flex-col items-center justify-center text-center cursor-pointer hover:border-blue-400 transition"
+                                 @click="$refs.videoInputNew?.click()">
+                                <i class="pi pi-video text-4xl mb-2 text-gray-500" />
+                                <span class="text-gray-600">Haz clic aquí para seleccionar un video</span>
+                                <small class="text-gray-400">Formatos permitidos: .mp4, .webm, .ogg</small>
+                                <input type="file" ref="videoInputNew" accept="video/mp4,video/webm,video/ogg" @change="handleVideoFile"
+                                       class="hidden" />
+                            </div>
+                            <div v-if="newVideo.NombrePreview" class="mt-4">
+                                <video :src="newVideo.NombrePreview" controls class="w-full rounded-lg shadow-md border border-gray-300" />
+                            </div>
                         </div>
                     </div>
                     <template #footer>
@@ -428,9 +469,18 @@ async function deleteMultimedia(item) {
                     </div>
                 </div>
                 <div v-else-if="editingMultimedia.Tipo === 'Video'">
-                    <label>URL del Video</label>
-                    <InputText v-model="editingMultimedia.Nombre" class="w-full" placeholder="https://..." />
-                    <small class="text-gray-500">Ingresa la URL del video (YouTube, Vimeo, etc.)</small>
+                    <label class="font-bold mb-2 block">Video (MP4/WebM/OGG)</label>
+                    <div class="border-2 border-dashed border-gray-400 rounded-xl p-4 flex flex-col items-center justify-center text-center cursor-pointer hover:border-blue-400 transition"
+                         @click="$refs.editVideoInput?.click()">
+                        <i class="pi pi-video text-4xl mb-2 text-gray-500" />
+                        <span class="text-gray-600">Haz clic aquí para seleccionar un nuevo video</span>
+                        <small class="text-gray-400">Formatos permitidos: .mp4, .webm, .ogg</small>
+                        <input type="file" ref="editVideoInput" accept="video/mp4,video/webm,video/ogg" @change="handleEditVideoFile"
+                               class="hidden" />
+                    </div>
+                    <div v-if="editingMultimedia.NombrePreview" class="mt-4">
+                        <video :src="editingMultimedia.NombrePreview" controls class="w-full rounded-lg shadow-md border border-gray-300" />
+                    </div>
                 </div>
             </div>
             <template #footer>

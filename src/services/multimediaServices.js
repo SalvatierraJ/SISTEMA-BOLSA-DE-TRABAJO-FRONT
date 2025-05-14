@@ -7,6 +7,9 @@ export default {
     getVideos() { 
         return api.get('/multimedia-tipo/Video');
     },
+    getMultimediaByType(tipo) { 
+        return api.get(`/multimedia-tipo/${tipo}`);
+    },
     deleteMultimedia(id) { 
         return api.delete(`/multimedia/${id}`);
     },

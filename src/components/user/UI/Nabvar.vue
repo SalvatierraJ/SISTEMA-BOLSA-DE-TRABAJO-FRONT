@@ -28,35 +28,35 @@
           <router-link to="/internships" class="text-gray-700 hover:text-[#cf152d]" :class="{ 'text-[#cf152d] font-semibold': $route.path === '/internships' }">
             Pasantías
           </router-link>
-          <span v-if="$route.path === '/internships'" class="absolute bottom-0 left-0 right-0 h-[2px] bg-[#cf152d] rounded-full"></span>
+          <span v-if="$route.path.startsWith('/internships')" class="absolute top-7 left-3 right-3 h-[3px] bg-[#cf152d] rounded-full"></span>
         </div>
 
         <div class="relative px-4" v-if="isLog">
           <router-link to="/jobs" class="text-gray-700 hover:text-[#cf152d]" :class="{ 'text-[#cf152d] font-semibold': $route.path === '/jobs' }">
             Trabajos
           </router-link>
-          <span v-if="$route.path === '/jobs'" class="absolute bottom-0 left-0 right-0 h-[2px] bg-[#cf152d] rounded-full"></span>
+          <span v-if="$route.path.startsWith('/jobs')" class="absolute top-7 left-3 right-3 h-[3px] bg-[#cf152d] rounded-full"></span>
         </div>
 
         <div class="relative px-4" v-if="isLog">
           <router-link to="/companies" class="text-gray-700 hover:text-[#cf152d]" :class="{ 'text-[#cf152d] font-semibold': $route.path === '/companies' }">
             Empresas
           </router-link>
-          <span v-if="$route.path === '/companies'" class="absolute bottom-0 left-0 right-0 h-[2px] bg-[#cf152d] rounded-full"></span>
+          <span v-if="$route.path.startsWith('/companies')" class="absolute top-7 left-3 right-3 h-[3px] bg-[#cf152d] rounded-full"></span>
         </div>
 
         <div class="relative px-4" v-if="isLog">
           <router-link to="/Profile" class="text-gray-700 hover:text-[#cf152d]" :class="{ 'text-[#cf152d] font-semibold': $route.path === '/Profile' }">
             Perfil
           </router-link>
-          <span v-if="$route.path === '/Profile'" class="absolute bottom-0 left-0 right-0 h-[2px] bg-[#cf152d] rounded-full"></span>
+          <span v-if="$route.path === '/Profile'" class="absolute top-7 left-3 right-3 h-[3px] bg-[#cf152d] rounded-full"></span>
         </div>
 
         <div class="relative px-4" v-if="isLog">
           <router-link to="/curriculum" class="text-gray-700 hover:text-[#cf152d]" :class="{ 'text-[#cf152d] font-semibold': $route.path === '/curriculum' }">
             Curriculum
           </router-link>
-          <span v-if="$route.path === '/curriculum'" class="absolute bottom-0 left-0 right-0 h-[2px] bg-[#cf152d] rounded-full"></span>
+          <span v-if="$route.path === '/curriculum'" class="absolute top-7 left-3 right-3 h-[3px] bg-[#cf152d] rounded-full"></span>
         </div>
 
         <a href="#" class="bg-[#cf152d] text-white px-4 py-2 rounded-lg hover:bg-[#cf152d] transition" @click="toggleLogin" ref="loginButton">{{buttonLogin}}</a>

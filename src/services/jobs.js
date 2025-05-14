@@ -12,7 +12,19 @@ export default {
   deleteJob(id) {
     return api.delete(`/job/${id}`);
   },
-  updatejob(data, id) {
-    return api.post(`/job/${id}`, data, { method: "put" });
+  updatejob(id, data) {
+    return api.post(`/job/${id}`, data);
   },
+  jobInterships() {
+    return api.get(`/jobs/${0}/type`);
+  },
+  getJobs() {
+    return api.get(`/jobs/${1}/type`);
+  },
+  getById(id) {
+    return api.get(`/job/${id}`);
+  },
+  getLastJobs(){
+    return api.get("/lastJobs");
+  }
 };

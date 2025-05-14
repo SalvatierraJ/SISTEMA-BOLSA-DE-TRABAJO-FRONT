@@ -21,37 +21,33 @@ export const useAuthStore = defineStore("auth", {
             this.error = null;
             
             try {
-                console.log("Iniciando proceso de login...");
+                
                 const loginRes = await api.post("/login", {
                     Usuario: usuario,
                     Clave: clave,
                 });
 
-                console.log("Respuesta de login recibida:", loginRes.data);
+                
 
                 if (loginRes.data.token) {
-                    console.log("Token recibido, guardando...");
+                    
                     this.token = loginRes.data.token;
                     localStorage.setItem("token", loginRes.data.token);
                     
-                    // Configurar el token en el header de axios
+                   
                     api.defaults.headers.common['Authorization'] = `Bearer ${loginRes.data.token}`;
-                    console.log("Token configurado en headers de axios");
                     
-                    // Obtener información del usuario
-                    console.log("Obteniendo información del usuario...");
+                    
                     const userRes = await api.get("/user");
-                    console.log("Información del usuario recibida:", userRes.data);
                     
                     this.user = userRes.data.user;
                     localStorage.setItem("Rol", userRes.data.user.rol.Nombre);
 
-                    // Redirigir según el rol
                     if (userRes.data.user.rol.Nombre === "Administrador") {
-                        console.log("Redirigiendo a /admin");
+                        
                         router.push("/admin");
                     } else if (userRes.data.user.rol.Nombre === "Estudiante") {
-                        console.log("Redirigiendo a /");
+                        
                         router.push("/");
                     }
 
@@ -74,9 +70,9 @@ export const useAuthStore = defineStore("auth", {
         async logout() {
             try {
                 if (this.token) {
-                    console.log("Iniciando logout...");
+                    
                     await api.post("/logout");
-                    console.log("Logout exitoso en el backend");
+                    
                 }
             } catch (e) {
                 console.warn("No se pudo invalidar el token en el backend:", e);
@@ -94,19 +90,18 @@ export const useAuthStore = defineStore("auth", {
 
         async fetchUser() {
             if (!this.token) {
-                console.log("No hay token, no se puede obtener información del usuario");
                 return null;
             }
             
             try {
-                console.log("Obteniendo información del usuario...");
+                
                 const res = await api.get("/user");
-                console.log("Información del usuario recibida:", res.data);
+                
                 this.user = res.data.user;
                 localStorage.setItem("Rol", res.data.user.rol.Nombre);
                 return this.user;
             } catch (err) {
-                console.error("Error al obtener información del usuario:", err);
+                
                 this.logout();
                 return null;
             }
@@ -114,27 +109,25 @@ export const useAuthStore = defineStore("auth", {
 
         async checkAuth() {
             if (!this.token) {
-                console.log("No hay token, usuario no autenticado");
+                
                 return false;
             }
             
             try {
-                console.log("Verificando autenticación...");
+                
                 await this.fetchUser();
-                console.log("Autenticación verificada correctamente");
+               
                 return true;
             } catch (err) {
-                console.error("Error al verificar autenticación:", err);
+
                 this.logout();
                 return false;
             }
         },
 
         initializeAuth() {
-            console.log("Inicializando autenticación...");
             const token = localStorage.getItem("token");
             if (token) {
-                console.log("Token encontrado en localStorage");
                 this.token = token;
                 api.defaults.headers.common['Authorization'] = `Bearer ${token}`;
                 this.fetchUser();

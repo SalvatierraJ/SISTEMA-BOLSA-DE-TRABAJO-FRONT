@@ -1,89 +1,115 @@
 <template>
-    <form id="profileUpdateForm" method="POST" class="mx-auto rounded-xl space-y-4 mt-5">
-        <div class="mx-3">
-            <!-- TITULO -->
-            <h2 class="text-2xl font-bold text-gray-800 mb-6">Información Personal</h2>
+  <form @submit.prevent="guardarPerfil" class="mx-auto rounded-xl space-y-4 mt-5">
+    <div class="mx-3">
+      <h2 class="text-2xl font-bold text-gray-800 mb-6">Información Personal</h2>
 
-            <section class="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <!-- Nombre -->
-                <div class="p-1 md:mb-3">
-                    <label for="name" class="label-estilo">Nombre</label>
-                    <input type="text" name="name" id="name" placeholder="Lucía Alejandra"
-                        class="input-estilo" />
-                </div>
-            <!-- Apellido -->
-                <div class="p-1 md:mb-3">
-                    <label for="apellidos" class="label-estilo">Apellidos</label>
-                    <input type="text" name="apellidos" id="apellidos" placeholder="González Pérez"
-                        class="input-estilo" />
-                </div>
-            </section>
-
-            <!-- Carrera -->
-            <div class="mb-3 p-1">
-                <label for="carrera" class="label-estilo">Carrera</label>
-                <input type="text" name="carrera" id="carrera" placeholder="Ingeniería en Sistemas Computacionales"
-                    class="input-estilo" />
-            </div>
-
-            <!-- Ubicación -->
-            <div class="mb-3 p-1">
-                <label for="ubicacion" class="label-estilo">Ubicación</label>
-                <input type="text" name="ubicacion" id="ubicacion" placeholder="México, Ciudad de México"
-                    class="input-estilo" />
-            </div>
-
-            <!-- Teléfono -->
-            <div class="mb-3 p-1">
-                <label for="telefono" class="label-estilo">Teléfono</label>
-                <input type="text" name="telefono" id="telefono" placeholder="55 1234 5678"
-                    class="input-estilo" />
-            </div>
-
-            <!-- Correo --> 
-            <div class="mb-3 p-1">
-                <label for="correo" class="label-estilo">Correo electrónico</label>
-                <input type="email" name="correo" id="correo" placeholder="ejemplo@gmail.com"
-                    class="input-estilo" />
-            </div>
-
-            <!-- Género -->
-            <div class="mb-3 p-1">
-                <label for="genero" class="label-estilo">Género</label>
-                <input type="text" name="genero" id="genero" placeholder="Femenino"
-                    class="input-estilo" />
-            </div>
-
-            <!-- Botón enviar -->
-            <div class="pt-4 text-center">
-                <button type="submit"
-                    class="bg-[#cf152d] hover:bg-[#cf152d] text-white font-semibold py-2 px-4 rounded-lg transition">
-                    Guardar Cambios
-                </button>
-            </div>
+      <section class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="p-1 md:mb-3">
+          <label for="nombre" class="label-estilo">Nombre</label>
+          <input type="text" id="nombre" v-model="perfil.nombre" class="input-estilo" />
         </div>
-    </form>
+
+        <div class="p-1 md:mb-3">
+          <label for="apellidos" class="label-estilo">Apellidos</label>
+          <input type="text" id="apellidos" v-model="perfil.apellidos" class="input-estilo" />
+        </div>
+      </section>
+
+      <section class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="mb-3 p-1">
+          <label for="carrera" class="label-estilo">Carrera</label>
+          <input type="text" id="carrera" v-model="perfil.carrera" class="input-estilo" />
+        </div>
+
+        <div class="mb-3 p-1">
+          <label for="telefono" class="label-estilo">Teléfono</label>
+          <input type="text" id="telefono" v-model="perfil.telefono" class="input-estilo" />
+        </div>
+
+        <div class="mb-3 p-1">
+          <label for="correo" class="label-estilo">Correo electrónico</label>
+          <input type="email" id="correo" v-model="perfil.correo" class="input-estilo" />
+        </div>
+
+        <div class="mb-3 p-1">
+          <label for="ci" class="label-estilo">CI</label>
+          <input type="text" id="ci" v-model="perfil.ci" class="input-estilo" />
+        </div>
+
+        <div class="mb-3 p-1">
+          <label for="genero" class="label-estilo">Género</label>
+          <select id="genero" v-model="perfil.genero" class="input-estilo">
+            <option value="">Selecciona una opción</option>
+            <option value="Masculino">Masculino</option>
+            <option value="Femenino">Femenino</option>
+          </select>
+        </div>
+      </section>
+
+      <div class="pt-4 text-center">
+        <button type="submit" class="bg-[#cf152d] hover:bg-[#cf152d] text-white font-semibold py-2 px-4 rounded-lg transition">
+          Guardar Cambios
+        </button>
+      </div>
+    </div>
+  </form>
 </template>
+
+<script setup>
+import { ref, onMounted } from 'vue'
+import axios from 'axios'
+import { useAuthStore } from '@/stores/auth'
+
+const authUser = useAuthStore()
+const perfil = ref({
+  nombre: '',
+  apellidos: '',
+  carrera: '',
+  telefono: '',
+  correo: '',
+  ci: '',
+  genero: ''
+})
+
+onMounted(async () => {
+  const response = await authUser.fetchUser();
+  const user = response
+  console.log('Respuesta del backend:', user)
+  const persona = user.personas?.[0]; 
+  const estudiante = persona?.estudiantes?.[0]; 
+  const carrera = estudiante?.carreras?.[0]?.Nombre || ''; 
+
+perfil.value = {
+  nombre: persona?.Nombre || '',
+  apellidos: persona?.Apellido1 || '',
+  carrera: carrera, 
+  telefono: persona?.telefonos?.[0]?.numero || '',
+  correo: persona?.Correo || '',
+  ci: persona?.CI || '',
+  genero: persona?.Genero === true ? 'Masculino' : 'Femenino'
+};
+})
+</script>
 
 <style scoped>
 .input-estilo {
   width: 100%;
-  border: 1px solid #d1d5db; 
-  border-radius: 0.5rem; 
-  padding: 0.5rem 1rem; 
+  border: 1px solid #d1d5db;
+  border-radius: 0.5rem;
+  padding: 0.5rem 1rem;
   outline: none;
   transition: box-shadow 0.2s ease-in-out;
 }
 
 .input-estilo:focus {
-  box-shadow: 0 0 0 2px #60a5fa; 
+  box-shadow: 0 0 0 2px #60a5fa;
 }
 
 .label-estilo {
-  display: block;                 
-  font-size: 0.875rem;            
-  font-weight: 500;               
-  color: #374151;                 
-  margin-bottom: 0.5rem;         
+  display: block;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: #374151;
+  margin-bottom: 0.5rem;
 }
 </style>
