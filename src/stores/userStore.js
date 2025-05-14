@@ -193,7 +193,16 @@ export const useUserStore = defineStore('user', {
                 this.error = error.response?.data || 'Error al actualizar credenciales de administrador';
                 throw error;
             }
-        }
+        },
+        async updateImageStudent(data) {
+            try {
+                const response = await UserService.updateImageStudent(data);
+                return response.data;
+            } catch (error) {
+                this.error = error.response?.data || 'Error al actualizar imagen de estudiante';
+                throw error;
+            }
+        },
 
     }
 });

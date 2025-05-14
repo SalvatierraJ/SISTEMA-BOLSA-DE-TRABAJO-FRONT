@@ -58,7 +58,9 @@
 <script setup>
 import { ref, onMounted } from 'vue'
 import axios from 'axios'
+import { useAuthStore } from '@/stores/auth'
 
+const authUser = useAuthStore()
 const perfil = ref({
   nombre: '',
   apellidos: '',
@@ -70,37 +72,22 @@ const perfil = ref({
 })
 
 onMounted(async () => {
-  try {
-    const token = localStorage.getItem('token')
-    if (!token) throw new Error('No se ha encontrado el token')
-
-    const response = await axios.get('http://sistema-bolsa-de-trabajo-backend.test/api/user', {
-      headers: {
-        Authorization: `Bearer ${token}`
-      }
-    })
-
-    const user = response.data.user
-    console.log('Respuesta del backend:', user)
-
-    // Acceder a la primera persona del arreglo "personas"
-    const persona = user.personas?.[0]; // Accede a la primera persona
-const estudiante = persona?.estudiantes?.[0]; // Accede al primer estudiante
-const carrera = estudiante?.carreras?.[0]?.Nombre || ''; // Accede a la primera carrera
+  const response = await authUser.fetchUser();
+  const user = response
+  console.log('Respuesta del backend:', user)
+  const persona = user.personas?.[0]; 
+  const estudiante = persona?.estudiantes?.[0]; 
+  const carrera = estudiante?.carreras?.[0]?.Nombre || ''; 
 
 perfil.value = {
   nombre: persona?.Nombre || '',
   apellidos: persona?.Apellido1 || '',
-  carrera: carrera, // Solo una carrera
+  carrera: carrera, 
   telefono: persona?.telefonos?.[0]?.numero || '',
   correo: persona?.Correo || '',
   ci: persona?.CI || '',
   genero: persona?.Genero === true ? 'Masculino' : 'Femenino'
 };
-  } catch (error) {
-    console.error('Error al cargar perfil:', error.response?.data || error.message)
-    alert('No se pudieron cargar los datos')
-  }
 })
 </script>
 

@@ -13,18 +13,16 @@ export const useEmpresaStore = defineStore("empresa", {
         async fetchEmpresas() {
             this.loading = true;
             try {
-              const response = await companieService.getAll();
-              this.empresas = response.data.companys.map(empresa => {
-                return empresa;
-              });
+                const response = await companieService.getAll();
+                this.empresas = response.data.companys;
             } catch (error) {
-              this.error = error;
-              console.error("Error al cargar empresas:", error);
+                this.error = error;
+                console.error("Error al cargar empresas:", error);
             } finally {
-              this.loading = false;
+                this.loading = false;
             }
-          },
-      
+        },
+
         async addEmpresa(data) {
             try {
                 const response = await companieService.create(data);

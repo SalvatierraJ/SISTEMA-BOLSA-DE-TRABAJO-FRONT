@@ -30,32 +30,19 @@
 
 <script setup>
 import { ref, onMounted } from 'vue'
-import axios from 'axios'
 
-const usuario = ref('') // Variable para el usuario
-const contrasena = ref('') // Variable para la contraseña (puedes dejarla vacía por seguridad)
+import { useAuthStore } from '@/stores/auth';
+
+const authUser = useAuthStore()
+const usuario = ref('') 
+const contrasena = ref('') 
 
 onMounted(async () => {
-  try {
-    const token = localStorage.getItem('token')
-    if (!token) throw new Error('No se ha encontrado el token')
-
-    const response = await axios.get('http://sistema-bolsa-de-trabajo-backend.test/api/user', {
-      headers: {
-        Authorization: `Bearer ${token}`
-      }
-    })
-
-    const user = response.data.user
+    const response = await authUser.fetchUser();
+    const user = response
     console.log('Datos del usuario:', user)
-
-    // Asignar valores al formulario
-    usuario.value = user.Usuario || ''
-    contrasena.value = '' // Por seguridad, no se debe mostrar la contraseña real
-  } catch (error) {
-    console.error('Error al cargar los datos del usuario:', error.response?.data || error.message)
-    alert('No se pudieron cargar los datos del usuario')
-  }
+    usuario.value = user.Usuario || '';
+  
 })
 </script>
 

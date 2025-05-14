@@ -81,5 +81,8 @@ export const UserService = {
   },
   updateAdministratorCredentials(id,data){
     return api.post(`/user-credential-admin/${id}`,data);
-  }
+  },
+  updateImageStudent(data){
+    return api.post(`/userImageUpdate`,data);
+  },
 };
