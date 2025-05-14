@@ -111,8 +111,10 @@
                 @change="() => seleccionarCVGuardado(cv)" />
               <span class="text-gray-800">{{ cv.Titulo }}</span>
             </div>
-
-            <Button icon="pi pi-eye" text severity="danger" @click="previewCVGuardado(cv.Nombre)" label="Vista previa" class="text-red-600 hover:text-red-700" />
+            <div class="flex gap-2">
+              <Button icon="pi pi-trash" text severity="danger" @click="confirmarEliminacion(cv.Id_Multimedia)" label="Eliminar" class="text-red-600 hover:text-red-700" />
+              <Button icon="pi pi-eye" text severity="danger" @click="previewCVGuardado(cv.Nombre)" label="Vista previa" class="text-red-600 hover:text-red-700" />
+            </div>
           </div>
         </div>
 
@@ -134,6 +136,51 @@
   <template #default>
     <div class="h-full w-full">
       <iframe v-if="previewUrl" :src="previewUrl" class="w-full h-full border-0" />
+    </div>
+  </template>
+</Dialog>
+
+<!-- Diálogo de Confirmación de Eliminación -->
+<Dialog
+  v-model:visible="mostrarConfirmacionEliminacion"
+  modal
+  header="¿Eliminar Currículum?"
+  :style="{ width: '500px' }"
+  :pt="{
+    header: { class: 'bg-red-600 text-white text-lg font-semibold' },
+    content: { class: 'bg-white' },
+    footer: { class: 'bg-gray-50' }
+  }"
+>
+  <div class="p-4 text-gray-700 space-y-3">
+    <p>
+      Estás a punto de eliminar este currículum de forma permanente. Esta acción
+      <span class="font-semibold text-red-600">no se puede deshacer</span>.
+    </p>
+    <p>
+      <span class="font-semibold">Importante:</span> Si ya postulaste a alguna oferta laboral activa con este CV,
+      <span class="text-red-600 font-semibold">la empresa ya no podrá visualizarlo</span>.
+    </p>
+    <p>¿Deseas continuar con la eliminación?</p>
+  </div>
+
+  <template #footer>
+    <div class="flex justify-end gap-2 px-4 pb-4">
+      <Button
+        label="Cancelar"
+        icon="pi pi-times"
+        text
+        severity="danger"
+        @click="mostrarConfirmacionEliminacion = false"
+        class="text-red-600 hover:text-red-700"
+      />
+      <Button
+        label="Eliminar"
+        icon="pi pi-trash"
+        severity="danger"
+        class="bg-red-600 hover:bg-red-700 border-none text-white"
+        @click="confirmarEliminarCV" :loading="loading"
+      />
     </div>
   </template>
 </Dialog>
@@ -168,6 +215,8 @@ export default {
   setup() {
     const mostrarDialogo = ref(false);
     const mostrarPreview = ref(false);
+    const mostrarConfirmacionEliminacion = ref(false);
+    const cvAEliminar = ref(null);
     const postulado = ref(false);
     const cvSeleccionado = ref(null);
     const cvsGuardados = ref([]);
@@ -270,6 +319,28 @@ export default {
 
       postulado.value = yaPostulado;
     };
+    const confirmarEliminacion = (id) => {
+      cvAEliminar.value = id;
+      mostrarConfirmacionEliminacion.value = true;
+    };
+
+    const confirmarEliminarCV = async () => {
+      loading.value = true;
+      if (cvAEliminar.value) {
+        console.log(cvAEliminar.value);
+        await postulacionesStore.eliminarCurriculum(cvAEliminar.value);
+        await postulacionesStore.getCurriculum();
+        mostrarConfirmacionEliminacion.value = false;
+        cvAEliminar.value = null;
+        loading.value = false;
+        toast.add({
+          severity: 'success',
+          summary: 'CV Eliminado',
+          detail: 'El CV ha sido eliminado exitosamente',
+          life: 3000
+        });
+      }
+    };
 
     onMounted(async () => {
       await postulacionesStore.getCurriculum();
@@ -282,11 +353,14 @@ export default {
     return {
       mostrarDialogo,
       mostrarPreview,
+      mostrarConfirmacionEliminacion,
       postulado,
       cvSeleccionado,
       cvsGuardados,
       previewUrl,
       loading,
+      confirmarEliminacion,
+      confirmarEliminarCV,
       enviarPostulacion,
       handleFileUpload,
       previewCV,

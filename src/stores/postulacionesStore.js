@@ -1,5 +1,6 @@
 import { defineStore } from "pinia";
 import postulacionesServices from "@/services/postulacionesServices";
+import multimediaService from "@/services/multimediaServices";
 
 export const usePostulacionesStore = defineStore("postulaciones", {
   state: () => ({
@@ -47,5 +48,17 @@ export const usePostulacionesStore = defineStore("postulaciones", {
         this.loading = false;
       }
     },
+    async eliminarCurriculum(id) {
+      this.loading = true;
+      this.error = null;
+      try {
+        await multimediaService.deleteMultimedia(id);
+        this.curriculum = this.curriculum.filter(curriculum => curriculum.Id_Curriculum !== id);
+      } catch (error) {
+        this.error = error;
+      } finally {
+        this.loading = false;
+      }
+    } 
   },
 });
