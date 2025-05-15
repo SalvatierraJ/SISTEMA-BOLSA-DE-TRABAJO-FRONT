@@ -4,6 +4,10 @@ import { useRoute } from "vue-router";
 import { useAuthStore } from "@/stores/auth";
 import AppMenuItem from "./AppMenuItem.vue";
 import { useToast } from "primevue/usetoast";
+import { useAuth0 } from "@auth0/auth0-vue";
+
+const { logout } = useAuth0();
+
 
 const router = useRoute();
 const auth = useAuthStore();
@@ -15,8 +19,11 @@ function showLogoutDialog() {
 
 async function confirmLogout() {
   try {
-    await auth.logout();
-    router.push("/");
+    await logout({
+      logoutParams: {
+        returnTo: window.location.origin,
+      },
+    });
   } catch (error) {
     console.error("Error al cerrar sesión:", error);
     toast.add({
