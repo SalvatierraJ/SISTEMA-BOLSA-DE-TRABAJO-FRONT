@@ -35,6 +35,24 @@
         </template>
       </button>
 
+      <div class="mt-4 flex justify-center gap-4">
+        <!-- Botón solo icono Google -->
+        <button type="button" @click="loginWithGoogle"
+          class="bg-white text-red-600 border border-black rounded-full p-3 hover:bg-gray-100 transition"
+          :disabled="isLoading" aria-label="Login con Google">
+          <i class="pi pi-google text-xl"></i>
+        </button>
+
+        <!-- Botón solo icono Microsoft -->
+        <button type="button" @click="loginWithMicrosoft"
+          class="bg-black text-white border border-white rounded-full p-3 hover:bg-gray-800 transition"
+          :disabled="isLoading" aria-label="Login con Microsoft">
+          <i class="pi pi-microsoft text-xl"></i>
+        </button>
+      </div>
+
+
+
       <p v-if="error" class="mt-3 text-red-500 text-sm text-center">{{ error }}</p>
     </form>
   </div>
@@ -44,7 +62,9 @@
 const props = defineProps(
   { isLog: Boolean, buttonLogin: String }
 );
-import { ref } from 'vue';
+import { useToast } from 'primevue/usetoast';
+
+import { onMounted, ref, watch } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 const Usuario = ref('');
 const Clave = ref('');
@@ -53,8 +73,11 @@ const router = useRouter();
 const auth = useAuthStore();
 const isLoading = ref(false);
 import { useRouter } from 'vue-router';
+import { useAuth0 } from '@auth0/auth0-vue';
 const route = useRouter();
-const emit = defineEmits(['update:isLog', 'update:buttonLogin', 'close']); 
+const emit = defineEmits(['update:isLog', 'update:buttonLogin', 'close']);
+const toast = useToast();
+const { isAuthenticated, isLoading: auth0Loading, getAccessTokenSilently, loginWithRedirect } = useAuth0();
 
 
 
@@ -63,7 +86,7 @@ const handleLogin = async () => {
   error.value = '';
 
   try {
-    const userData = await auth.login(Usuario.value, Clave.value); 
+    const userData = await auth.login(Usuario.value, Clave.value);
     Usuario.value = '';
     Clave.value = '';
 
@@ -79,7 +102,49 @@ const handleLogin = async () => {
 
   }
 };
+const loginWithGoogle = () => {
+  loginWithRedirect({
+    connection: 'google-oauth2',
+    authorizationParams: {
+      prompt: 'login'
+    }
+  });
+};
 
+const loginWithMicrosoft = () => {
+  loginWithRedirect({
+    connection: 'windowslive',
+    authorizationParams: {
+      prompt: 'login'
+    }
+  });
+};
+
+watch(
+  () => auth0Loading.value,
+  async (loading) => {
+    if (!loading && isAuthenticated.value && !auth.token) {
+      try {
+        const auth0Token = await getAccessTokenSilently();
+        await auth.loginToBackend(auth0Token);
+        emit('update:isLog', true);
+        emit('update:buttonLogin', 'Log out');
+        emit('close');
+      } catch (err) {
+        console.error('Error al procesar login con Google:', err);
+        const msg = err?.response?.data?.error || 'No se pudo iniciar sesión';
+        toast.add({
+          severity: 'error',
+          summary: 'Inicio de sesión fallido',
+          detail: msg,
+          life: 5000
+        });
+
+        error.value = msg;
+      }
+    }
+  }
+);
 // Función para manejar el olvido de contraseña
 const handleForgotPassword = () => {
   console.log('El usuario olvidó la contraseña.');

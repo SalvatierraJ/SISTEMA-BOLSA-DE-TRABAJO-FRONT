@@ -1,6 +1,8 @@
 import { defineStore } from "pinia";
 import api from "@/services/api";
 import router from "@/router"; 
+import { useAuth0 } from '@auth0/auth0-vue';
+
 
 export const useAuthStore = defineStore("auth", {
     state: () => ({
@@ -68,25 +70,36 @@ export const useAuthStore = defineStore("auth", {
         },
 
         async logout() {
+            const { logout: logoutAuth0, isAuthenticated } = useAuth0();
+          
             try {
-                if (this.token) {
-                    
-                    await api.post("/logout");
-                    
-                }
+             
+              if (this.token) {
+                await api.post("/logout");
+              }
             } catch (e) {
-                console.warn("No se pudo invalidar el token en el backend:", e);
+              console.warn("No se pudo invalidar el token en el backend:", e);
             } finally {
-                console.log("Limpiando estado local...");
-                this.token = null;
-                this.user = null;
-                this.error = null;
-                delete api.defaults.headers.common['Authorization'];
-                localStorage.removeItem("token");
-                localStorage.removeItem("Rol");
+    
+              this.token = null;
+              this.user = null;
+              this.error = null;
+              delete api.defaults.headers.common['Authorization'];
+              localStorage.removeItem("token");
+              localStorage.removeItem("Rol");
+          
+              if (isAuthenticated.value) {
+                logoutAuth0({
+                  logoutParams: {
+                    returnTo: window.location.origin, 
+                  },
+                });
+              } else {
                 router.push("/");
+              }
             }
-        },
+          },
+          
 
         async fetchUser() {
             if (!this.token) {
@@ -134,6 +147,39 @@ export const useAuthStore = defineStore("auth", {
             } else {
                 console.log("No hay token en localStorage");
             }
-        }
+        },
+        async loginToBackend(auth0Token) {
+            this.loading = true;
+            this.error = null;
+      
+            try {
+              const res = await api.post("/auth/social-login", { token: auth0Token });
+      
+              this.token = res.data.token;
+              this.user = res.data.user;
+      
+              localStorage.setItem("token", this.token);
+              localStorage.setItem("Rol", this.user.rol);
+              api.defaults.headers.common["Authorization"] = `Bearer ${this.token}`;
+      
+              if (this.user.rol === "Administrador") {
+                router.push("/admin");
+              } else {
+                router.push("/");
+              }
+            } catch (err) {
+              console.error("Error al autenticar con backend:", err);
+              this.token = null;
+              this.user = null;
+              localStorage.removeItem("token");
+              localStorage.removeItem("Rol");
+              this.error = err.response?.data?.message || "Error al autenticar";
+              throw this.error;
+            } finally {
+              this.loading = false;
+            }
+          }
+      
     },
+    
 });
